@@ -10,8 +10,11 @@ Live preview (GitHub Pages): https://tejas20002.github.io/kfffdt/
   (one pin each), `X3D_MONTHS` = the month-by-month season notes. The projects, events and centres come from the
   Trust's Google Sheet – see "Updating the map" below. Visitors can search any of the 958 villages (or click one on
   the map) to see the Trust's work there, share any view, and support a project.
-  Deep links: `explore.html#fruit`, `explore.html#fruit/beej-rath`, `explore.html#village/mandvi/nani-khakhar`,
-  `explore.html#taluka/abdasa`; add `?month=aug` to open on a month.
+  The "Events" button shows every event on one map in date order, with a year slider and Play. Pins are shaped by type
+  (round = project, flag with its year = event, house = centre); when more than 30 pins are on screen and you are zoomed
+  out, they merge into one bubble per taluka (Jal Mandir bubbles count tanks) – tap one to zoom in.
+  Deep links: `explore.html#fruit`, `explore.html#fruit/beej-rath`, `explore.html#events`, `explore.html#events/<id>`,
+  `explore.html#village/mandvi/nani-khakhar`, `explore.html#taluka/abdasa`; add `?month=aug` to open on a month.
 - `new/map/<id>/` – one small page per program and project, made by the build. Shared links point here so WhatsApp and
   others show that project's title, text and photo; the page then opens the 3D map. `SITE` in `build_new.py` must be the
   public address of `new/` (change it when the site moves to kfffdt.org.in).
@@ -48,7 +51,7 @@ The projects, events and centres on the 3D map live in a Google Sheet that the T
 |---|---|
 | Show on map | `yes`, or `no` to keep a draft row off the map |
 | Title | Full name, e.g. "Watershed project, Lathedi" |
-| Pin label | Short label on the map pin (under ~22 letters); empty = the title |
+| Pin label | Short name of the project or event on the map pin (under ~22 letters), without the village – the pin shows the village on a second line; empty = the title |
 | Type | `Project`, `Event` or `Centre` |
 | Programs | One or more of: Jal Mandir, Check dams, Drinking water, Fodder, Fruit & seeds, Forest, Animal health, Rebuilding, Schools, Our centres (comma between them) |
 | Village or place | The village name. With no Latitude/Longitude the pin goes in the middle of that village (Census 2001 spelling; small differences are fine) |
@@ -63,6 +66,11 @@ The projects, events and centres on the 3D map live in a Google Sheet that the T
 | Approximate location | `yes` if the position is only roughly known |
 | Outline | Empty = the village outline at the pin; a Census village name to pick another; `taluka` = the whole taluka; `none` |
 | ID | Leave empty on a new row (made from the title). Once a row is on the map, don't change its ID – shared links use it |
+
+The sheet started with 173 rows: the original 27, 17 new projects and events from the Trust's 2026 brochure, notes and
+press clippings, and one row per village with a Jal Mandir tank from 2022 onwards (129 villages, 235 tanks) built from the
+Jal Mandir spreadsheets. 29 places in those spreadsheets – mostly herders' hamlets (wandh) with no Census outline – still
+need a Latitude/Longitude to appear. The source documents are kept locally in `rawdataforkfffdtwebsite/` (not in git).
 
 A row with a problem (unknown program or taluka, a village name that isn't on the Census map, …) is left off and
 listed in the run's summary, and the run is marked failed so GitHub sends an email; the other rows still publish.

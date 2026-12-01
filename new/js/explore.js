@@ -455,16 +455,20 @@ async function init() {
   const pinLayer = q('.xpins'), labLayer = q('.xlabels'), panel = q('.xpanel'), toast = q('.xtoast'), body = q('.xp-body');
   const dockBtns = [...stage.querySelectorAll('.xd-places button')];
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  function mkPin(cls, color, svg, label, badge, aria, onClick) {
+  function mkPin(cls, color, svg, label, badge, aria, onClick, sub) {   // sub: a second, smaller line (the village)
     const b = document.createElement('button');
     b.type = 'button'; b.className = cls; b.tabIndex = -1; b.style.setProperty('--c', color);
-    b.innerHTML = `<i>${svg}</i><span>${esc(label)}</span>` + (badge != null ? `<em>${badge}</em>` : '');
+    b.innerHTML = `<i>${svg}</i><span>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>` + (badge != null ? `<em>${badge}</em>` : '');
     b.setAttribute('aria-label', aria);
     b.addEventListener('click', onClick);
     pinLayer.appendChild(b); return b;
   }
   const hubPins = PROG.map((d, i) => { const el = mkPin('xpin', d.color, d.svg, d.short, d.n, `${d.kick} – ${d.n} on the map`, () => { tour(false); openProg(i); }); el._a = hubs[i].anchor; return el; });
-  const itemPins = ITEMS.map((it, j) => { const el = mkPin('xpin xi', '#2e5b3b', TYPES[it.type].svg, it.short, null, it.title, () => { tour(false); openItem(j, cpl || undefined); }); el._a = marks[j].anchor; el._item = true; el.hidden = true; return el; });
+  const itemPins = ITEMS.map((it, j) => {
+    const el = mkPin('xpin xi k-' + it.type, '#2e5b3b', TYPES[it.type].svg, it.short, null, `${it.title}, ${it.vil}${it.yr && it.type === 'event' ? ', ' + it.when : ''}`, () => { tour(false); openItem(j, cpl || undefined); }, it.vil);
+    if (it.type === 'event' && it.yr) el.insertAdjacentHTML('afterbegin', `<em class="yr">${it.yr}</em>`);   // events: a flag with their year
+    el._a = marks[j].anchor; el._item = true; el.hidden = true; return el;
+  });
   let active = hubPins.slice();
   const labels = meta.places.concat([{ name: 'Dhordo', kind: 'town', ...ll(23.833, 69.644) }]).map(p => {
     const el = document.createElement('div'); el.className = 'xlab ' + p.kind; el.textContent = p.name; labLayer.appendChild(el);
@@ -474,7 +478,8 @@ async function init() {
   dockBtns.forEach((b, i) => b.addEventListener('click', () => { tour(false); openProg(i); }));
 
   let cp = -1, ci = -1, list = [], fly = null, lastAct = performance.now(), introDone = REDUCE;
-  let cpl = null, backTo = null;   // the open village/taluka {k: 'v'|'t', i}; where "back" goes from a project opened from it
+  let cpl = null, backTo = null, evMode = false;   // evMode: the Events view (all events, in date order)
+  const KEY = '<p class="xp-key"><span class="k1"><i></i>Project</span><span class="k2"><i></i>Event</span><span class="k3"><i></i>Centre</span></p>';   // the open village/taluka {k: 'v'|'t', i}; where "back" goes from a project opened from it
   const inProg = (it, pid) => it.program.includes(pid);
   const placeTxt = it => it.place + (it.taluka && !it.place.includes(it.taluka) ? `, ${it.taluka} taluka` : '');
   const mini = () => q('.xtitle').classList.add('mini');
@@ -488,7 +493,7 @@ async function init() {
   const VO = { x: 0, y: 0, tx: 0, ty: 0, fw: .95 };
   const applyVO = () => { if (VO.x || VO.y) camera.setViewOffset(W.w, W.h, VO.x, VO.y, W.w, W.h); else camera.clearViewOffset(); };
   function aimVO() {
-    const narrow = W.w < 760, open = cp >= 0 || !!cpl;
+    const narrow = W.w < 760, open = panel.classList.contains('open');
     const left = 152, right = W.w - 22 - Math.min(380, W.w - 44) - 12;   // between the month rail and the panel
     VO.tx = open && !narrow ? Math.max(0, Math.round(W.w / 2 - (left + right) / 2)) : 0; VO.ty = open && narrow ? Math.round(W.h * .26) : 0;
     VO.fw = open && !narrow ? Math.max(.3, (right - left) / W.w) : .95;
@@ -500,13 +505,13 @@ async function init() {
     flyTo(t.clone().add(dir.multiplyScalar((narrow ? 48 : 38) * far)).add(new THREE.Vector3(0, (narrow ? 34 : 27) * far, 0)), t);
   }
   // frame a group of places inside the free area
-  function flyToGroup(pts) {
+  function flyToGroup(pts, maxD = 540) {
     if (pts.length === 1) return flyToSpot(pts[0], 2.3);
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const s of pts) { x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); z0 = Math.min(z0, s.z); z1 = Math.max(z1, s.z); }
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), ext = Math.max(x1 - x0, (z1 - z0) * 1.3) + 12;
     const fw = Math.max(.25, VO.fw - 170 / W.w), fh = W.w < 760 ? .44 - 50 / W.h : .74 - 60 / W.h;   // leave room for the pin labels
-    const d = THREE.MathUtils.clamp(Math.max(ext / (2 * tanH * camera.aspect * fw), ext / (2 * tanH * fh * 1.35)), 75, 540);
+    const d = THREE.MathUtils.clamp(Math.max(ext / (2 * tanH * camera.aspect * fw), ext / (2 * tanH * fh * 1.35)), 75, maxD);
     const tgt = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2), dir = horizDir(tgt);
     flyTo(tgt.clone().addScaledVector(dir, d * .685).add(new THREE.Vector3(0, d * .729, 0)), tgt);
   }
@@ -601,6 +606,7 @@ async function init() {
       if (!REDUCE) { el.classList.remove('pop'); void el.offsetWidth; el.style.setProperty('--d', Math.min(k * .045, .6).toFixed(3) + 's'); el.classList.add('pop'); }
     });
     active = pins;
+    pinLayer.classList.toggle('many', pins.length > 40);   // dozens of glass pins are costly to blur: plain ones instead
   }
   function showMarks(js, colorOf) {   // js: the items to mark on the ground (null: the program hubs instead)
     for (const h of hubs) h.ring.visible = h.beam.visible = h.gem.visible = js == null;
@@ -610,12 +616,13 @@ async function init() {
   function showPanel(color, mode) {   // mode: 'prog', 'item' or 'place'
     closeMenu();
     panel.style.setProperty('--c', color);
-    panel.classList.toggle('item', mode === 'item'); panel.classList.toggle('place', mode === 'place');
+    panel.classList.toggle('item', mode === 'item'); panel.classList.toggle('place', mode === 'place' || mode === 'events'); panel.classList.toggle('evm', evMode);
     panel.classList.add('open'); panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
     panel.setAttribute('aria-hidden', 'false'); panel.inert = false; stage.classList.add('pan'); aimVO();
     q('.xp-in').scrollTop = 0;
   }
   function markDock() {
+    evBtn.setAttribute('aria-pressed', evMode ? 'true' : 'false');
     dockBtns.forEach((b, k) => { b.classList.toggle('on', k === cp); b.setAttribute('aria-current', k === cp ? 'true' : 'false'); });
     const box = q('.xd-places'), db = dockBtns[cp];   // scroll only the dock row, never the page
     if (db) box.scrollTo({ left: db.offsetLeft - box.offsetLeft - (box.clientWidth - db.offsetWidth) / 2, behavior: REDUCE ? 'auto' : 'smooth' });
@@ -623,7 +630,7 @@ async function init() {
 
   // level 1: a program, with only its own projects and events on the map
   function openProg(i, flyMode = 'fly') {
-    cp = (i + PROG.length) % PROG.length; ci = -1; cpl = null; backTo = null; setSel(null); mini();
+    cp = (i + PROG.length) % PROG.length; ci = -1; cpl = null; backTo = null; evMode = false; evPlay(false); setSel(null); mini();
     const d = PROG[cp];
     list = ITEMS.map((it, j) => j).filter(j => inProg(ITEMS[j], d.id));
     q('.xp-kick').textContent = d.kick;
@@ -635,7 +642,7 @@ async function init() {
     body.innerHTML = `<h2 class="xp-title">${esc(d.title)}</h2><p class="xp-where"><span>${esc(d.where)}</span></p>`
       + `<div class="xp-stat"><b>${esc(d.stat[0])}</b><span>${esc(d.stat[1])}</span></div><p class="xp-text">${esc(d.text)}</p>`
       + `<div class="xp-facts">${d.facts.map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>`
-      + `<div class="xp-list"><h3>Projects &amp; events <b>${list.length}</b></h3>`
+      + `<div class="xp-list"><h3>Projects &amp; events <b>${list.length}</b></h3>${KEY}`
       + (list.length ? `<ul>${rows}</ul>` : '<p class="none">Projects and events for this program will appear here.</p>') + '</div>';
     body.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => { tour(false); openItem(+b.dataset.j); }));
     const a = q('.xp-go'); a.href = d.link; a.textContent = d.link_label;
@@ -644,7 +651,7 @@ async function init() {
     showPanel(d.color, 'prog'); markDock();
     for (const j of list) itemPins[j].style.setProperty('--c', d.color);
     itemPins.forEach(p => p.classList.remove('on'));
-    setActive(list.map(j => itemPins[j])); showMarks(list, () => d.color); drawHi(list.map(j => ITEMS[j].area), d.color, null);
+    showItems(list); showMarks(list, () => d.color); drawHi(list.map(j => ITEMS[j].area), d.color, null);
     if (flyMode === 'fly') flyToGroup(list.length ? list.map(j => marks[j]) : [hubs[cp]]);
     history.replaceState(null, '', '#' + d.id);
     lastAct = performance.now();
@@ -652,12 +659,13 @@ async function init() {
   // level 2: one project, event or centre
   const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>';
   function openItem(j, from) {
-    const it = ITEMS[j], ret = from === undefined ? backTo : from;
-    if (cp < 0 || !inProg(it, PROG[cp].id)) openProg(PROG.findIndex(d => inProg(it, d.id)), 'none');
-    ci = j; backTo = ret; mini();
-    const d = PROG[cp], T = TYPES[it.type], M = it.month ? MONTHS[it.month - 1] : null;
-    const bk = backTo ? placeName(backTo.k, backTo.i) : d.short;
-    q('.xp-back span').textContent = bk; q('.xp-back').setAttribute('aria-label', 'Back to ' + (backTo ? bk : d.kick));
+    const it = ITEMS[j], inEv = evMode && from === undefined && EVS.includes(j), ret = from === undefined ? backTo : from;
+    if (inEv) { cp = -1; cpl = null; list = EVS; }
+    else { evMode = false; evPlay(false); if (cp < 0 || !inProg(it, PROG[cp].id)) openProg(PROG.findIndex(d => inProg(it, d.id)), 'none'); }
+    ci = j; backTo = inEv ? null : ret; mini();
+    const d = inEv ? PROG[PI[it.program[0]]] : PROG[cp], T = TYPES[it.type], M = it.month ? MONTHS[it.month - 1] : null;
+    const bk = inEv ? 'All events' : backTo ? placeName(backTo.k, backTo.i) : d.short;
+    q('.xp-back span').textContent = bk; q('.xp-back').setAttribute('aria-label', 'Back to ' + (inEv || backTo ? bk : d.kick));
     q('.xp-count').textContent = `${list.indexOf(j) + 1} / ${list.length}`;
     body.innerHTML = `<div class="xp-type"><i>${T.svg}</i>${esc(T.label)}${it.when ? `<span>· ${esc(it.when)}</span>` : ''}</div>`
       + `<h2 class="xp-title">${esc(it.title)}</h2>`
@@ -672,15 +680,16 @@ async function init() {
     else setGive('support.html?project=' + it.id, it.type === 'centre' ? 'Support this centre' : 'Support this project');
     q('.xp-prev').setAttribute('aria-label', 'Previous place'); q('.xp-next').setAttribute('aria-label', 'Next place');
     showPanel(d.color, 'item');
+    if (inEv) { evShow(); evDim(it.yr || +evYear.value); }
     itemPins.forEach((p, k) => p.classList.toggle('on', k === j));
     drawHi(list.map(k => ITEMS[k].area), d.color, it.area);
     flyToSpot(marks[j]);
-    history.replaceState(null, '', `#${d.id}/${it.id}`);
+    history.replaceState(null, '', inEv ? `#events/${it.id}` : `#${d.id}/${it.id}`);
     lastAct = performance.now();
   }
   // a village or taluka: the Trust's work there and in the rest of its taluka
   function openPlace(k, i) {
-    cp = -1; ci = -1; list = []; cpl = { k, i }; backTo = null; mini();
+    cp = -1; ci = -1; list = []; cpl = { k, i }; backTo = null; evMode = false; evPlay(false); mini();
     const t = k === 'v' ? VIL[i].t : i, tn = TAL[t] ? TAL[t].n : '', all = ITEMS.map((_, j) => j);
     const here = k === 'v' ? all.filter(j => itemVil[j] === i) : [];
     const inTal = all.filter(j => itemTal[j] === t && !here.includes(j));
@@ -690,7 +699,8 @@ async function init() {
     let html = `<div class="xp-type"><i>${DATA.icons[k === 'v' ? 'village' : 'taluka']}</i>${k === 'v' ? esc(tn) + ' taluka' : vilCount[i] + ' villages'}</div>`
       + `<h2 class="xp-title">${esc(placeName(k, i))}</h2>`
       + `<p class="xp-bnd"><i></i>${k === 'v' ? 'Village boundary from the Census of India 2001 maps' : 'Taluka boundary from OpenStreetMap'}</p>`;
-    const none = w => `<p class="xp-note">No project of the Trust is marked ${w} on this map yet. The Trust works in 200+ villages – <a href="contact.html">ask the team</a> about work near you.</p>`;
+    const none = w => `<p class="xp-note">No project of the Trust is marked ${w} on this map yet. The Trust works in 250+ villages – <a href="contact.html">ask the team</a> about work near you.</p>`;
+    if (here.length || inTal.length) html += KEY;
     if (k === 'v') html += here.length ? block('The Trust\u2019s work here', here) : none('in this village');
     if (inTal.length) html += block(k === 'v' ? 'In ' + esc(tn) + ' taluka' : 'The Trust\u2019s work here', inTal);
     else if (k === 't') html += none('in this taluka');
@@ -702,7 +712,7 @@ async function init() {
     const js = here.concat(inTal);
     js.forEach(j => itemPins[j].style.setProperty('--c', progC(j)));
     itemPins.forEach((p, n) => p.classList.toggle('on', here.includes(n)));
-    setActive(js.map(j => itemPins[j])); showMarks(js, progC);
+    showItems(js); showMarks(js, progC);
     const area = k === 'v' ? { v: i } : { t: i };
     drawHi([area].concat(k === 'v' ? js.map(j => ITEMS[j].area).filter(a => a && a.v != null) : js.map(j => ITEMS[j].area)), PLACE_C, area);
     setSel(k === 'v' ? VIL[i].rings : TAL[i].rings);
@@ -712,15 +722,16 @@ async function init() {
     lastAct = performance.now();
   }
   function close(reset = true) {
-    cp = -1; ci = -1; list = []; cpl = null; backTo = null; setSel(null); closeMenu();
-    panel.classList.remove('open', 'item', 'place'); panel.setAttribute('aria-hidden', 'true'); panel.inert = true; stage.classList.remove('pan');
+    cp = -1; ci = -1; list = []; cpl = null; backTo = null; evMode = false; evPlay(false); setSel(null); closeMenu();
+    panel.classList.remove('open', 'item', 'place', 'evm'); panel.setAttribute('aria-hidden', 'true'); panel.inert = true; stage.classList.remove('pan');
     markDock(); itemPins.forEach(p => p.classList.remove('on'));
-    setActive(hubPins); showMarks(null); aimVO(); drawHi([], '#000', null);
+    shown = []; setActive(hubPins); showMarks(null); aimVO(); drawHi([], '#000', null);
     history.replaceState(null, '', location.pathname + location.search);
     if (reset) flyTo(HOME_POS, HOME_TGT, 1500);
   }
   const step = k => { if (ci >= 0 && list.length) openItem(list[(list.indexOf(ci) + k + list.length) % list.length]); else if (cp >= 0) openProg(cp + k); };
-  const back = () => { if (ci >= 0 && backTo) openPlace(backTo.k, backTo.i); else if (ci >= 0) openProg(cp); else if (cp >= 0 || cpl) close(); };
+  // (in the Events view `list` is the events in date order, so Next/Prev and the arrow keys walk through time)
+  const back = () => { if (ci >= 0 && evMode) openEvents(); else if (ci >= 0 && backTo) openPlace(backTo.k, backTo.i); else if (ci >= 0) openProg(cp); else if (cp >= 0 || cpl || evMode) close(); };
   panel.inert = true;
   q('.xp-x').addEventListener('click', () => { tour(false); close(); });
   q('.xp-back').addEventListener('click', () => { tour(false); back(); });
@@ -744,7 +755,76 @@ async function init() {
     if (on) { openProg(cp < 0 ? 0 : cp + 1); tourT = setInterval(() => openProg(cp + 1), 7500); }
   }
   tourBtn.addEventListener('click', () => tour(!tourT));
-  controls.addEventListener('start', () => { mini(); lastAct = performance.now(); if (tourT) tour(false); fly = null; controls.enabled = true; });
+  controls.addEventListener('start', () => { mini(); lastAct = performance.now(); if (tourT) tour(false); if (evT) evPlay(false); fly = null; controls.enabled = true; });
+
+  // ---------------- the Events view: every event on the map, oldest first ----------------
+  const EVS = ITEMS.map((_, j) => j).filter(j => ITEMS[j].type === 'event').sort((a, b) => (ITEMS[a].dk || 1e9) - (ITEMS[b].dk || 1e9));
+  const EV_C = '#c98a2b', evBtn = q('.xd-events'), evPlayBtn = q('.xe-play'), evYear = q('.xe-year'), evOut = q('.xe-out');
+  const EV_PLAY = evPlayBtn.innerHTML, EV_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>';
+  const evYrs = EVS.map(j => ITEMS[j].yr).filter(Boolean);
+  if (evYrs.length) { evYear.min = Math.min(...evYrs); evYear.max = Math.max(...evYrs); }
+  let evT = null;
+  function evDim(y) { evYear.value = y; evOut.textContent = y; EVS.forEach(j => itemPins[j].classList.toggle('later', !!ITEMS[j].yr && ITEMS[j].yr > y)); }   // events after the slider's year fade
+  function evShow() { EVS.forEach(j => itemPins[j].style.setProperty('--c', progC(j))); showItems(EVS); showMarks(EVS, progC); }
+  function openEvents(flyMode = 'fly') {
+    cp = -1; ci = -1; cpl = null; backTo = null; list = EVS; evMode = true; setSel(null); mini(); markDock();
+    q('.xp-kick').textContent = 'Events on the map'; q('.xp-count').textContent = '';
+    let y0 = null;
+    const rows = EVS.map(j => {
+      const it = ITEMS[j], d = PROG[PI[it.program[0]]], head = it.yr !== y0 ? `<li class="yh">${it.yr || 'Date not known'}</li>` : '';
+      y0 = it.yr;
+      return head + `<li><button type="button" data-j="${j}" style="--c:${d.color}"><i>${TYPES[it.type].svg}</i><span><b>${esc(it.title)}</b><small>${esc(it.when || 'Date not known')} · ${esc(it.vil)}</small></span></button></li>`;
+    }).join('');
+    body.innerHTML = `<h2 class="xp-title">What happened, and where</h2><p class="xp-text">${EVS.length} events from the Trust's work, oldest first. Press play to fly from one to the next, or drag through the years.</p>`
+      + `<div class="xp-list"><h3>Events <b>${EVS.length}</b></h3><ul>${rows}</ul></div>`;
+    body.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => { evPlay(false); openItem(+b.dataset.j); }));
+    const a = q('.xp-go'); a.href = 'about.html#timeline'; a.textContent = 'See the full timeline';
+    setGive('support.html', 'Support the Trust\u2019s work');
+    showPanel(EV_C, 'events');
+    itemPins.forEach(p => p.classList.remove('on'));
+    evShow(); evDim(+evYear.max);
+    drawHi(EVS.map(j => ITEMS[j].area), EV_C, null);
+    if (flyMode === 'fly') flyToGroup(EVS.map(j => marks[j]));
+    history.replaceState(null, '', '#events');
+    lastAct = performance.now();
+  }
+  function evPlay(on) {   // fly from event to event, about five seconds each; stops after the last
+    clearInterval(evT); evT = null;
+    evPlayBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); evPlayBtn.innerHTML = on ? EV_PAUSE : EV_PLAY;
+    evPlayBtn.setAttribute('aria-label', on ? 'Pause' : 'Play the events in order');
+    if (!on) return;
+    if (ci < 0 || !EVS.includes(ci) || EVS.indexOf(ci) === EVS.length - 1) openItem(EVS[0]);
+    evT = setInterval(() => { const k = EVS.indexOf(ci); if (k < 0 || k >= EVS.length - 1) return evPlay(false); openItem(EVS[k + 1]); }, 5200);
+  }
+  evPlayBtn.addEventListener('click', () => evPlay(!evT));
+  evYear.addEventListener('input', () => { if (evT) evPlay(false); evDim(+evYear.value); });
+  evYear.addEventListener('change', () => { const y = +evYear.value; openItem(EVS.find(j => ITEMS[j].yr >= y) ?? EVS[EVS.length - 1]); });
+  evBtn.addEventListener('click', () => { tour(false); if (evMode) close(); else openEvents(); });
+
+  // ---------------- many pins: one bubble per taluka while zoomed out ----------------
+  let shown = [], clustered = false;
+  const bub = TAL.map(t => {
+    const el = mkPin('xpin xc', '#3b97cf', '', t.n, null, t.n, () => { if (!el._js) return; tour(false); flyToGroup(el._js.map(j => marks[j]), 200); lastAct = performance.now(); });
+    el.hidden = true; el._a = new THREE.Vector3(); return el;
+  });
+  function refreshPins() {
+    if (!clustered || shown.length <= 30) return setActive(shown.map(j => itemPins[j]));
+    const groups = new Map(), pins = [];
+    for (const j of shown) { const t = itemTal[j]; if (t < 0) pins.push(itemPins[j]); else { if (!groups.has(t)) groups.set(t, []); groups.get(t).push(j); } }
+    groups.forEach((js, t) => {
+      if (js.length < 3) { js.forEach(j => pins.push(itemPins[j])); return; }
+      const el = bub[t], tanks = js.reduce((n, j) => n + (ITEMS[j].tanks || 0), 0), jal = js.every(j => ITEMS[j].tanks), what = jal ? `${tanks} tanks` : `${js.length} places`;
+      let x = 0, z = 0, y = 0; js.forEach(j => { x += marks[j].x; z += marks[j].z; y = Math.max(y, marks[j].y); });
+      el._a.set(x / js.length, y + 7, z / js.length); el._js = js; el._w = 0;
+      el.style.setProperty('--c', progC(js[0]));
+      el.querySelector('i').textContent = jal ? tanks : js.length;
+      el.querySelector('span').innerHTML = `${esc(TAL[t].n)}<small>${what} · zoom in</small>`;
+      el.setAttribute('aria-label', `${TAL[t].n} taluka: ${what}. Zoom in to see them.`);
+      pins.push(el);
+    });
+    setActive(pins);
+  }
+  function showItems(js) { shown = js; refreshPins(); }
 
   let toastT;
   function showToast(html, k) { toast.innerHTML = html; toast.style.setProperty('--k', k || '#2e5b3b'); toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 5200); }
@@ -910,6 +990,7 @@ async function init() {
     const mon = mIdx !== NOW_M ? '?month=' + MONTHS[mIdx].abbr.toLowerCase() : '', here = location.origin + location.pathname;
     if (ci >= 0) { const it = ITEMS[ci]; return { url: new URL(`map/${it.id}/${mon}`, location.href).href, title: it.title, text: `${it.title} – ${placeTxt(it)}` }; }
     if (cp >= 0) { const d = PROG[cp]; return { url: new URL(`map/${d.id}/${mon}`, location.href).href, title: d.title, text: `${d.kick}: ${d.title}` }; }
+    if (evMode) return { url: here + mon + '#events', title: 'Events – Kutch in 3D', text: 'What the Trust did, and where – on the 3D map of Kutch' };
     if (cpl) { const n = placeName(cpl.k, cpl.i), t = cpl.k === 'v' ? `${n}, ${TAL[VIL[cpl.i].t].n} taluka` : n; return { url: here + mon + placeHash(cpl.k, cpl.i), title: n + ' – Kutch in 3D', text: `${t} – on the 3D map of Kutch` }; }
     return { url: here + mon, title: 'Kutch in 3D', text: 'Explore Kutch in 3D' };
   }
@@ -962,7 +1043,9 @@ async function init() {
   const crowdW = el => { if (!el._wc) { el.classList.add('crowd'); el._wc = el.offsetWidth; el.classList.remove('crowd'); } return el._wc; };
   // pins never cover each other: a crowded pin climbs on a longer stem, then drops its label
   function placeUI(dt) {
-    const boxes = [], P = [];
+    const boxes = [], P = [], camD0 = camera.position.distanceTo(controls.target);
+    const want = shown.length > 30 && ci < 0 && (clustered ? camD0 > 235 : camD0 > 265);
+    if (want !== clustered) { clustered = want; refreshPins(); }
     for (const el of active) {
       const p = project(el._a), off = p.behind || p.x < -60 || p.x > W.w + 60 || p.y < -20 || p.y > W.h + 80;
       el.classList.toggle('off', off);
@@ -973,7 +1056,7 @@ async function init() {
     P.sort((a, b) => b.on - a.on);   // the selected pin first, then in list order
     const hit = r => boxes.some(b => r.x0 < b.x1 && r.x1 > b.x0 && r.y0 < b.y1 && r.y1 > b.y0);
     for (const o of P) {
-      const { el, p } = o, sc = THREE.MathUtils.clamp((el._item ? 112 : 130) / o.d, .7, 1.12), h = el._h * sc;
+      const { el, p } = o, sc = THREE.MathUtils.clamp((el._item ? 112 : 130) / o.d, el._item ? .8 : .7, 1.12), h = el._h * sc;
       let best = null;
       for (let pass = 0; pass < 2 && !best; pass++) {
         if (pass && o.on) break;
@@ -1017,7 +1100,7 @@ async function init() {
       camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
       if (k >= 1) { fly = null; controls.enabled = true; }
     }
-    controls.autoRotate = !REDUCE && introDone && cp < 0 && !cpl && !fly && now - lastAct > 7000;
+    controls.autoRotate = !REDUCE && introDone && cp < 0 && !cpl && !evMode && !fly && now - lastAct > 7000;
     controls.update();
     if (VO.x !== VO.tx || VO.y !== VO.ty) {
       const k = Math.min(1, dt * 4.5); VO.x += (VO.tx - VO.x) * k; VO.y += (VO.ty - VO.y) * k;
@@ -1042,7 +1125,7 @@ async function init() {
       for (const g of cows) g.userData.head.position.y = .95 - (Math.sin(t * 1.3 + g.userData.ph) > .6 ? .35 : 0);
       flag.rotation.y = Math.sin(t * 2.4) * .25;
       for (const g of flocks) if (g.visible) g.rotation.y += g.userData.v * dt;
-      if (cp < 0 && !cpl) hubs.forEach((s, i) => {
+      if (cp < 0 && !cpl && !evMode) hubs.forEach((s, i) => {
         s.gem.position.y = s.y + 9 + Math.sin(t * 1.6 + i) * .5; s.gem.rotation.y = t * .9 + i;
         const p = (t * .6 + i * .13) % 1; s.ring.scale.setScalar(1 + p * .5); s.ring.material.opacity = .8 * (1 - p);
       });
@@ -1065,6 +1148,7 @@ async function init() {
   const [hp, hi, h2] = location.hash.slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   const tp = PROG.findIndex(d => d.id === hp), ti = hi ? ITEMS.findIndex(it => it.id === hi) : -1;
   const openHash = () => {
+    if (hp === 'events') { openEvents(hi ? 'none' : 'fly'); const k = hi ? ITEMS.findIndex(it => it.id === hi) : -1; if (k >= 0 && EVS.includes(k)) openItem(k); return; }
     if (hp === 'village') { const k = vilSlug.indexOf(hi + '/' + h2); if (k >= 0) openPlace('v', k); return; }
     if (hp === 'taluka') { const k = TAL.findIndex(t => slug(t.n) === hi); if (k >= 0) openPlace('t', k); return; }
     if (tp < 0) return;
@@ -1081,8 +1165,8 @@ async function init() {
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (e.key === '/' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); sIn.focus(); }
-    else if (e.key === 'Escape' && (cp >= 0 || cpl)) { tour(false); back(); }
-    else if (e.key === 'ArrowRight' && cp >= 0) { tour(false); step(1); }
-    else if (e.key === 'ArrowLeft' && cp >= 0) { tour(false); step(-1); }
+    else if (e.key === 'Escape' && (cp >= 0 || cpl || evMode)) { tour(false); evPlay(false); back(); }
+    else if (e.key === 'ArrowRight' && (cp >= 0 || (evMode && ci >= 0))) { tour(false); evPlay(false); step(1); }
+    else if (e.key === 'ArrowLeft' && (cp >= 0 || (evMode && ci >= 0))) { tour(false); evPlay(false); step(-1); }
   });
 }

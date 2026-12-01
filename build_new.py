@@ -6,8 +6,11 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "new")
 E = html.escape
 PHONE1, PHONE2, MAIL = "98258 58919", "91065 82919", "kfffdt@gmail.com"
 SITE = "https://tejas20002.github.io/kfffdt/new/"   # public address of new/: link previews (WhatsApp, Facebook) need full image links. Change it when the site moves.
-LEGAL_REGS = [("Trust Registration No.", "E-940 Kutch, 28.03.1989"), ("80G Certificate No.", "AAATK 7287 RF 2021401, 28.05.2021"), ("12AA Certificate No.", "AAATK 7287 RE 2021401, 28.05.2021"), ("PAN", "AAATK 7287 R"), ("CSR-1 Registration No.", "CSR00000198 / 02.04.2021"), ("NGO Darpan ID", "GJ/2021/0288976")]
-BANKS = [("Bank of Baroda", "Vijay Nagar Branch, Bhuj 370001", "78160100013737", "BARB0VJBHUJ"), ("AU Small Finance Bank", "Jubilee Circle, Bhuj 370001", "1981212024998751", "AUBL0002120")]
+LEGAL_REGS = [("Trust Registration No.", "E-940 Kutch, 28.03.1989"), ("80G Certificate No.", "AAATK 7287 RF 2021401, 28.05.2021"), ("12AA Certificate No.", "AAATK 7287 RE 2021401, 28.05.2021"),
+              ("80G(5) renewal", "AAATK7287R25AD02 – valid AY 2027-28 to 2031-32"), ("12AB(1)(b) renewal", "AAATK7287R25AD01 – valid AY 2027-28 to 2031-32"), ("PAN", "AAATK 7287 R"), ("CSR-1 Registration No.", "CSR00000198 / 02.04.2021"), ("NGO Darpan ID", "GJ/2021/0288976"),
+              ("Annual auditor", "Jitendra Thacker & Associates"), ("Legal advisers", "I. H. Desai & Co. · Shri Atul I. Desai")]
+# the account given in the Trust's 2026 brochure and "Brief about the KFFFDT" (an AU Small Finance Bank account on the old site is not in them)
+BANKS = [("Bank of Baroda", "Vijay Nagar Branch, Lal Tekri, Bhuj 370001", "78160100013737", "BARB0VJBHUJ", "370012063")]
 ADDR = "102, Kaushik Apartment, Bhanushali Nagar, Bhuj – Kutch, Gujarat 370001"
 
 NAV = [("index.html", "Home"), ("about.html", "About"), ("projects.html", "Programs"),
@@ -16,48 +19,69 @@ NAV = [("index.html", "Home"), ("about.html", "About"), ("projects.html", "Progr
 PROGRAMS = {
  "water-conservation": dict(title="Water Conservation", img="g04", tag="Rain is rare in Kutch. We make every drop count.",
    intro="Kutch receives little rain, and most of it runs off. We build storage tanks, percolation tanks and check dams so that water stays in the village, and recharge groundwater.",
+   figures=[("241", "rainwater harvesting structures"), ("₹882.97 lakh", "invested in them"), ("200+", "villages covered"), ("20,000+", "households benefited")], figures_src="KFFFDT brochure 2026",
    bullets=["Roof Top Rain Water Harvesting", "Artificial Ground Water Recharging", "Kutch Jal Mandir Abhiyan – revival of traditional drinking water sources", "Farm Bunding, Farm Pond", "Land ploughing for moisture conservation", "Guidance for micro-irrigation systems for better use of natural resources"],
+   sections=[("Soil & moisture conservation", ["Contour trenches: 6,03,739 running metres", "Dry stone boulder structures: 20,788 cubic metres", "Farm bunding: 2,98,450 running metres for 585 farmer families, on about 4,680 acres"])],
    table=(["", "Description", "Numbers", "Rs. in Lacs"], [["a","Construction of Storage Tank","141","509.47"],["b","Construction of Percolation Tank","48","131.90"],["c","Construction of Check Dams","16","195.58"],["d","Construction of Sub Surface Check Dams","8","12.19"],["e","Roof Top Rain Water Harvesting","9","14.63"],["f","Artificial Ground Water Recharging Tube Wells","19","19.20"]])),
  "kutch-jal-mandir-abhiyan": dict(title="Kutch Jal Mandir Abhiyan", img="g11", tag="Reviving traditional drinking water sources with the community.",
    intro="Kutch averages 312 mm of rain over just 13 rainy days, and about 70% of it flows to the sea. Jal Mandir Abhiyan revives old village storage tanks (talavs) for drinking water, for recharging water sources and for all flora and fauna.",
+   figures=[("392", "tanks revived"), ("196", "villages"), ("₹650.05 lakh", "total cost"), ("45%", "paid by the villagers")], figures_src="KFFFDT brochure 2026",
+   sections=[("Where the tanks are", ["Lakhpat – declared 'no source' for drinking water – has more tanks than any other taluka", "In Bhuj taluka, 22 tanks at Sedata, Bharapar, Surajpar and Sanosara for village herds and wildlife", "Two tanks for camels from Sheh village in Lakhpat to the Bhachau coast, and one for wild asses at Hanuman Bet in Khadir", "A tank at Malu Wandh in Jatawada panchayat, Rapar – 49 km from Rapar, close to the border – for families living far from any town", "The 3D map shows every village with a tank from 2022 onwards"])],
    bullets=["Village selection: need based", "People's participation: must", "Panchayat resolution: must", "Project funds an excavator for 100–150 hours depending on site conditions", "Village community provides tractors to carry the excavated material (people's contribution)", "Excavated material strengthens existing bunds and is used in agriculture", "Daily work is logged in a work book; payment is by bank transfer only", "A name plate with project details and the donor's name is fixed at each site"],
-   table=(["No.", "Project profile 2012–2024", "Qty", "Unit"], [["1","Existing storage tanks (Jal Mandir) revived","332","Number"],["2","Water storage capacity increase","8835.93","Lac litre"],["3","Total project expenditure","525.32","Rs. in Lac"],["4","Project support","297.49","Rs. in Lac"],["5","People's contribution in form of tractors","227.83","Rs. in Lac"],["6","Cost per litre of rain water","0.059","Rs. in Lac"]]),
+   table=(["Season", "Tanks", "Project support (Rs. lakh)", "Villagers' share (Rs. lakh)", "Total (Rs. lakh)"], [["2012 – 2021","112","94.39","75.35","169.74"],["2022","160","128.63","134.50","263.13"],["2023 – 2024","61","62.25","43.83","106.08"],["Dec 2024 – June 2025","56","71.30","39.80","111.10"],["Total 2012 – 2025","389","356.57","293.48","650.05"]]),
    table2=(["No.", "Implementing agency", "Role"], [["1","Kutch Fodder Fruit & Forest Development Trust","Overall implementation and monitoring"],["2","Kutch Nav Nirman Abhiyan","Support agency"],["3","Setu Abhiyan","Village level support"],["4","Gram Panchayat","Village level support"],["5","Village Committee","Implementing & monitoring"]]),
-   table3=(["No.", "Funding group", "Foundation"], [["1","Aarti Industries, Mumbai","Aarti Foundation"],["2","Leshark Global LLP, Tirupur (Tamil Nadu)","Concern India Foundation, Mumbai"],["3","Agrocel Industries Private Limited, Bhuj","Agrocel, Bhuj"],["4","Kutchhi Jain Foundation, Mumbai","Foundation"],["5","Shri Gunvantbhai Shah, Mumbai","Individual"],["6","Mitsu Chem Plast Ltd, Mumbai","Mitsu Foundation"],["7","Kachchhi Oswal Jain living in North America","KOJAINA"],["8","Many individual donors from Kachchhi Jain Mahajan","KVO Jain Mahajan"]])),
+   table3=(["No.", "Funding group", "Foundation"], [["1","Aarti Industries, Mumbai","Aarti Foundation"],["2","Leshark Global LLP, Tirupur (Tamil Nadu)","Concern India Foundation, Mumbai"],["3","Agrocel Industries Private Limited, Bhuj","Agrocel, Bhuj"],["4","Kutchhi Jain Foundation, Mumbai","Foundation"],["5","Shri Gunvantbhai Shah, Mumbai","Individual"],["6","Mitsu Chem Plast Ltd, Mumbai","Mitsu Foundation"],["7","Kachchhi Oswal Jain living in North America","KOJAINA"],["8","Many individual donors from Kachchhi Jain Mahajan","KVO Jain Mahajan"],["9","Meghdhar Welfare Foundation","Foundation"],["10","Shri Vishrambhai Patel, Surya Varsani Academy, Kutch","Individual"]]),
+   note="Season figures: Jal Mandir records 2012–2025. In 2022 alone 160 tanks were revived – 135 with the Trust and 25 through linked schemes such as Sujalam Sufalam – and the villagers paid 51% of that season's cost."),
  "agriculture-development": dict(title="Agriculture Development", img="g16", tag="Seeds, soil and fodder for rainfed farmers.",
    intro="Support for rainfed farmers through traditional seeds, chemical-free farming, soil and water testing, fodder security and grazing land development.",
+   figures=[("84,800 kg", "native seed to 3,360 farmers"), ("2,860", "farmers at 3 Bio Resource Centres"), ("18 lakh+", "Napier cuttings to 1,464 farmers"), ("12,000+", "native trees at 15 sites")], figures_src="KFFFDT brochure 2026",
    sections=[
-     ("Anmol Beej Bank – largest traditional seed bank of Gujarat", ["Conservation and promotion of traditional seeds", "Distribution of fodder seeds to rainfed farmers for dry fodder security", "Support traditional seed grower farmers", "Encourage rainfed farmers to use traditional instead of hybrid seeds"]),
+     ("Krishi Seva Kendras – field centres", ["Samriddhi Krishi Seva Kendra, Nani Khakhar (Mandvi) – with Tata Power", "Wel Netrutva Krishi Seva Kendra, Nani Nagalpar (Anjar) – with Welspun Foundation", "Khadir Vistar Vikas Kendra, Ratanpar (Bhachau) – with Aarti Foundation", "A Farmer Producer Company at Kothara with 438 farmers", "Samriddhi Agri Services: a market platform for chemical-free farm produce"]),
+     ("Anmol Beej Bank – largest traditional seed bank of Gujarat", ["Conservation and promotion of traditional seeds", "Distribution of fodder seeds to rainfed farmers for dry fodder security", "Support traditional seed grower farmers", "Encourage rainfed farmers to use traditional instead of hybrid seeds", "Native seeds kept: jowar, bajra, moong, til, guvar and math (moth), with local varieties such as Kavasiyo and Bhuratiyo bajra", "84,800 kg of seed given to 3,360 farmers so far, for about 21,200 acres; 28,868 kg in 2022–23 alone", "More than 160 dryland farmers now grow native seed themselves"]),
      ("Farm Bunding & Farm Pond", ["Farm bunding for in-situ moisture conservation and to prevent soil erosion", "Farm ponds to store rainwater for critical irrigation if rain is delayed"]),
-     ("Bio Resource Centre – first of its kind in Gujarat", ["Promotion of chemical-free farming", "Better soil health through bacterial solutions and on-field support", "Integrated Pest Management for biological control of pests and insects"]),
+     ("Bio Resource Centres – first of their kind in Gujarat", ["Three centres: Samriddhi at Nani Khakhar (Mandvi), Wel Netrutva at Nani Nagalpar (Anjar, opened August 2023) and SPM Farm on Punadi Road (Mandvi)", "Low-cost bio-inputs: Micro BX for soil life, Micro BXP for crop protection, Bhu Shakti granular manure, micronutrient kits and nano nutrients", "Training in natural farming, composting and making bio-inputs, with demonstration plots on farmers' fields", "2,860 farmers in 51+ villages; for them, fertiliser cost fell 88%, production rose 26% and income 41% on average"]),
+     ("Integrated Pest Management", ["At Pantiya (Anjar), with Welspun Foundation, farmers protect their crops on 350 acres with pheromone and sticky traps instead of pesticide – a first in Kutch", "In all: 185+ farmers, 925 acres, 15+ villages; pesticide cost down 67%"]),
      ("Soil & Water Testing", ["Lab at Krishi Sewa Kendra testing EC, TDS, pH of irrigation water and EC, pH, organic carbon of soil", "Macro and micro nutrient testing via GSFC and IFFCO laboratories", "Area-specific micro-nutrient consortia for better production"]),
      ("Bio Gas Plants & Composting of Agriculture Waste", ["Linkage with Government and CSR projects", "Demonstration of composting agricultural waste using various bacteria"]),
-     ("Green Fodder Security", ["Distribution of Napier Hybrid Bajra cuttings to irrigated farmers for green fodder security at farm level"]),
-     ("Grazing Land Development & Tree Plantation", ["Support for Gauchar (grazing) land development", "Tree plantation with the community and with the Indian Army, Bhuj", "Seed ball broadcasting"])]),
+     ("Green Fodder Security", ["Distribution of Napier Hybrid Bajra cuttings to irrigated farmers for green fodder security at farm level", "18 lakh+ cuttings to 1,464 farmers – an estimated 1,360 tonnes of green fodder a year"]),
+     ("Grazing Land Development", ["Gando Baval (Prosopis juliflora) is removed, the land is levelled, fenced and sown with jowar, Napier grass and maize, with water for drip irrigation", "The Gram Panchayat owns the land; the village's Gauseva Samiti runs and protects it", "4 villages, 160 acres, 4,500+ animals benefited", "Pilot at Nani Khakhar (Mandvi) with Tata Power", "Bhada (Mandvi): 125 acres of gauchar revived; Napier and jowar on 40 acres for four years, 200 gunda trees, micro-drip on 15 acres with Concern India Foundation and Reliance Foundation – and the village now sells 700 litres of milk a day"]),
+     ("Tree Plantation", ["On Gram Panchayat land: the Trust clears Gando Baval, prepares the land, fences it and provides compost; the village digs pits, brings saplings from the Forest Department nurseries, plants and waters them", "90% of the trees are native and give fruit and fodder for birds and wildlife", "Villages: Kumbhardi and Jangi (Bhachau); Budharmora, Ajapar and Nagalpar (Anjar); Nani Khakhar, Moti Khakhar, Nana Bhadiya and Bhada (Mandvi); Bhuj Military Station and the Chamunda Mataji temple at Sanosara (Bhuj)", "With the Indian Army at Bhuj, with Galaxy Surfactants", "12,000+ native trees at 15 sites; 35,000+ seed balls broadcast on open land"])]),
  "animal-health-care": dict(title="Animal Health Care", img="g13", tag="Healthy livestock, healthy families.",
    intro="Pashupalak Mitra animal health care centres serve pastoral communities, with a focus on preventing Brucella disease.",
+   figures=[("25,000+", "animals cared for in the lumpy outbreak (Mandvi, Mundra)"), ("25", "Abdasa villages in brucellosis control with NDDB"), ("3", "livestock service centres"), ("20", "villages' milk centres with our herders' handbook")], figures_src="KFFFDT brochure 2026; Divya Bhaskar",
+   sections=[("Brucellosis control", ["Started with the National Dairy Development Board in 25 villages of Abdasa, then extended to Mandvi and Mundra with Tata Power and Adani Foundation", "Kutch's programme with NDDB, Kutch Nav Nirman Abhiyan and partner NGOs has vaccinated more than 45,000 female animals since 2012", "100% vaccination completed in Moti Bhujpur, Nani Bhujpur and Pratappar (Mundra)"]),
+             ("Pashupalak Mitra", ["First animal-health centre at Kothara (Abdasa); livestock service centres at Kothara, Nani Khakhar and Ratanpar (Khadir)", "A mobile vet van for about 17 villages of Mandvi and Mundra, with Tata Power", "Vaccination against FMD, HS and brucellosis, deworming, drenching of small ruminants, artificial insemination and primary care", "2024: a handbook of traditional remedies and good animal husbandry, with Welspun Foundation, for the milk collection centres of 20 villages"])],
    bullets=["Vaccination of female calves – cattle & buffaloes", "Milk and blood sample collection and testing – animal Brucella", "Human blood collection and testing – human Brucella", "Community-level awareness about Brucella", "Deworming, drenching and primary health care of small ruminants", "Primary health care and awareness during the Lumpy virus attack"],
    note="Partners: National Dairy Development Board, Government Animal Health Dept., Indian Immunological Laboratory (Hyderabad), Shri Krishna Medical College, Karamsad."),
  "natural-disaster-management": dict(title="Natural Disaster Management", img="g21", tag="Relief and rebuilding when disaster strikes.",
    intro="From the 2001 Kutch earthquake to COVID-19, the Trust has coordinated with disaster authorities to deliver relief and rebuild.",
    sections=[
+     ("Cyclone – 1999", ["Relief work for the families of Abdasa hit by the cyclone"]),
+     ("Heavy rain and cyclones", ["Safe disposal of animal carcasses", "Ration kits and tarpaulin sheets", "Primary survey of damaged houses, with the Disaster Management Authority"]),
      ("Kutch Earthquake – 2001", ["Distribution of tarpaulin sheets and relief materials", "Primary survey of damaged houses", "Coordination with Disaster Management Authority", "Temporary shelters for affected families", "134 permanent houses built and 24 repaired/retrofitted; primary school, community centre, drinking water scheme, 100% sanitation and solar street lights, with support of Castrol Oil India Limited"]),
      ("COVID-19", ["Awareness among village communities; posters at village level", "Primary health kits", "Oxygen concentrators at cluster level", "Ration kits for poor families"])]),
  "decentralized-drinking-water-supply-scheme-project": dict(title="Decentralized Drinking Water Supply", img="g22", tag="Community-managed drinking water and sanitation.",
    intro="Community Managed Drinking & Sanitation Programme under the WASMO project.",
-   bullets=["Roof top rain water harvesting at school level", "Awareness on village-level cleanliness and total sanitation for Nirmal Gram – Swachh Bharat Mission"]),
+   bullets=["Decentralised drinking-water schemes in more than 56 villages of Abdasa, Nakhatrana and Lakhpat, with WASMO (a Government of India and Gujarat scheme)", "Each village water committee (pani samiti) plans, builds and runs its own scheme", "Drinking-water quality training at pani samiti level", "Artificial recharge of the drinking-water sources of village and regional schemes", "Roof top rain water harvesting at school level", "Awareness on village-level cleanliness and total sanitation for Nirmal Gram – Swachh Bharat Mission"],
+   note="In 2007 Kandhay Juth Gram Panchayat (Abdasa), where the Trust had worked for years, became Abdasa's first Nirmal Gram and won the national Nirmal Gram Puraskar for total sanitation."),
  "primary-education-for-unreached-community": dict(title="Primary Education for the Unreached", img="g20", tag="Van Shala – schools where none existed.",
-   intro="Education: reaching the unreached. Van Shala (forest school) at Kalara Wandh, Lakhpat – Kutch."),
+   intro="Education: reaching the unreached. Van Shala (forest school) at Kalara Wandh, Lakhpat – Kutch.",
+   sections=[("Schools", ["Van Shala for Maldhari (herder) children at Kalara Wandh, Lakhpat: the school began in 2017; it now has three rooms and 60 pupils in classes 1–8, with support from Concern India Foundation and Setu Abhiyan", "In June 2025 the teacher and pupils planted 2,000 trees around it – the 'Sundar Van Bal Vatika'", "Agariya (Sagar) Shala for the children of salt-pan workers at Kadol, in the Rann of Kutch", "Teachers for primary and secondary schools in remote areas", "Digital literacy and vocational training at Bidada (Mandvi), with Head Held High, Bangalore"]),
+             ("Community development & infrastructure", ["Village plans with roads, school repairs and water storage tanks, with Powerica Renewable Infra (CSR)", "New homes for Parkara Koli families in Rapar taluka (Parkara Awas Yojana), with Kutch Nav Nirman Abhiyan", "Food security for Parkara Koli families by improving their farm land, with Concern India Foundation"])]),
 }
 ORDER = ["water-conservation", "kutch-jal-mandir-abhiyan", "agriculture-development", "animal-health-care", "decentralized-drinking-water-supply-scheme-project", "natural-disaster-management", "primary-education-for-unreached-community"]
 
 ACT = [
- ("Water conservation", "705", "1,421.67", [("Storage tanks / check dams","141 nos","509.47"),("Percolation tanks","48 nos","131.90"),("Underground check dams","8 nos","12.19"),("Kutch Jal Mandir Abhiyan","332 nos","525.32"),("Raising capacity of minor irrigation scheme","1 no","8.45"),("Renovation of storage tanks","6 nos","19.56"),("Cement concrete check dams","16 nos","195.58"),("Recharge tube wells","19 nos","19.20"),("Farm ponds","134 nos","33.50")]),
- ("Soil & moisture conservation", "", "92.44", [("Contour & staggered trenches","603,739 RMt","29.25"),("Loose boulder check dams","20,788 CMt","21.81"),("Farm bunding","204,150 RMt","41.38")]),
- ("WASMO – village water supply schemes", "", "620.82", [("Villages","37","601.25"),("Drinking water wells","7 nos","4.94"),("Roof top rain water harvesting","9 nos","14.63")]),
- ("Reconstruction of earthquake-affected villages", "", "189.65", [("Temporary shelters","174 nos","13.05"),("Permanent shelters & other infrastructure","1 village","164.35"),("Model housing project","3 nos","12.25")]),
- ("Agriculture & fodder development", "", "320.43", [("Promotion of horticulture","21,725 plants","4.30"),("Fodder security project","1,090 farmers","21.80"),("Fodder bank","1 no","1.63"),("Gauchar land development","170 acres","37.80"),("Agriculture extension project","1,400 farmers","65.85"),("Promotion of NB21 as green fodder","1,421,800 cuttings","21.33"),("Anmol Deshi Beej Bank","2 projects","65.00"),("Tree plantation","8 projects","26.25"),("Bio Resource Centre","1,870 farmers","34.50"),("Samriddhi Krishi Seva Kendra","1 centre","24.50"),("Fodder storage shed","278 farmers","17.47")]),
+ ("Water conservation", "765", "", [("Storage tanks / check dams","141 nos","509.47"),("Percolation tanks","48 nos","131.90"),("Underground check dams","8 nos","12.19"),("Kutch Jal Mandir Abhiyan, 2012–2025","392 nos","650.05"),("Raising capacity of minor irrigation scheme","1 no","8.45"),("Renovation of storage tanks","6 nos","19.56"),("Cement concrete check dams","16 nos","195.58"),("Recharge tube wells","19 nos","19.20"),("Farm ponds","134 nos","33.50")]),
+ ("Soil & moisture conservation", "", "", [("Contour & staggered trenches","603,739 RMt","29.25"),("Loose boulder check dams","20,788 CMt","21.81"),("Farm bunding","204,150 RMt","41.38")]),
+ ("WASMO – village water supply schemes", "", "", [("Villages","37","601.25"),("Drinking water wells","7 nos","4.94"),("Roof top rain water harvesting","9 nos","14.63")]),
+ ("Reconstruction of earthquake-affected villages", "", "", [("Temporary shelters","174 nos","13.05"),("Permanent shelters & other infrastructure","1 village","164.35"),("Model housing project","3 nos","12.25")]),
+ ("Agriculture & fodder development", "", "", [("Promotion of horticulture","21,725 plants","4.30"),("Fodder security project","1,090 farmers","21.80"),("Fodder bank","1 no","1.63"),("Gauchar land development","170 acres","37.80"),("Agriculture extension project","1,400 farmers","65.85"),("Promotion of NB21 as green fodder","1,421,800 cuttings","21.33"),("Anmol Deshi Beej Bank","2 projects","65.00"),("Tree plantation","8 projects","26.25"),("Bio Resource Centre","1,870 farmers","34.50"),("Samriddhi Krishi Seva Kendra","1 centre","24.50"),("Fodder storage shed","278 farmers","17.47")]),
 ]
+# amounts in Rs. lakh; each group's subtotal and the grand total are added up from the rows
+ACT_SUM = {name: round(sum(float(c.replace(",", "")) for _, _, c in items), 2) for name, _, _, items in ACT}
+ACT_TOTAL = round(sum(ACT_SUM.values()), 2)
+lakh = lambda v: "{:,.2f}".format(v)
 FUNDERS = ["Ministry of Rural Development, GoI", "Ministry of Wasteland Development, GoI", "Ministry of Water Resources, GoG", "Castrol India", "UNDP – ABHIYAN", "WASMO", "Aarti Foundation", "Concern India Foundation", "Adani Foundation", "TATA Power CSR", "NDDB", "Agrocel"]
 GALLERY = ["g%02d" % i for i in range(1, 20)]
 
@@ -157,11 +181,30 @@ canvas.rain{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-e
 .tank .wv{animation:wv2 5s linear infinite}@keyframes wv2{to{transform:translateX(-80px)}}
 .tl{position:relative;max-width:860px;margin:0 auto;padding:10px 0}
 .tl:before,.tl .fill{content:"";position:absolute;left:50%;top:0;width:4px;margin-left:-2px;border-radius:4px;background:var(--line)}.tl:before{bottom:0}
-.tl .fill{background:linear-gradient(var(--green2),var(--ochre));height:calc(var(--p,0)*100%);z-index:1}
-.ev{position:relative;width:50%;padding:0 44px 46px 0;text-align:right}.ev:nth-child(even){margin-left:50%;padding:0 0 46px 44px;text-align:left}
+.tl .fill{background:linear-gradient(var(--green2),var(--green2) calc(100% - 160px),#5fa8d3);height:calc(var(--p,0)*100%);z-index:1}
+.tl .drop{position:absolute;left:50%;top:calc(var(--p,0)*100%);z-index:4;width:24px;height:31px;margin:-32px 0 0 -12px;pointer-events:none;opacity:0;transition:opacity .35s;filter:drop-shadow(0 3px 4px rgba(30,90,130,.35))}
+.tl.run .drop{opacity:1}.tl .drop svg{display:block;width:100%;height:100%;transform-origin:50% 100%;animation:dropbob 1.4s ease-in-out infinite}
+@keyframes dropbob{50%{transform:translateY(-2px) scale(.94,1.07)}}
+.ev:before{content:"";position:absolute;right:-9px;top:6px;width:18px;height:18px;border-radius:50%;border:2px solid #5fa8d3;opacity:0;z-index:1;pointer-events:none}.ev.alt:before{right:auto;left:-9px}
+.ev.hit:before{animation:ripple 1.1s ease-out}@keyframes ripple{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(3.4)}}
+.tl .ev.reveal{opacity:0;transform:scale(.55);transform-origin:100% 15px;transition:opacity .55s,transform .85s cubic-bezier(.2,.8,.2,1)}
+.tl .ev.reveal.alt{transform:scale(.55);transform-origin:0 15px}.tl .ev.reveal.in{opacity:1;transform:none}
+.tlsw{display:flex;flex-direction:row-reverse;align-items:center;gap:8px;margin:5px 0 1px}.ev.alt .tlsw{flex-direction:row}
+.tls{display:block;flex:none;height:5px;width:var(--w);border-radius:5px;background:linear-gradient(270deg,var(--green2),#5fa8d3);transform:scaleX(0);transform-origin:100% 50%;transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .4s}
+.ev.alt .tls{background:linear-gradient(90deg,var(--green2),#5fa8d3);transform-origin:0 50%}.tls.on{-webkit-mask:linear-gradient(270deg,#000 70%,transparent);mask:linear-gradient(270deg,#000 70%,transparent)}
+.ev.alt .tls.on{-webkit-mask:linear-gradient(90deg,#000 70%,transparent);mask:linear-gradient(90deg,#000 70%,transparent)}.ev.in .tls{transform:none}
+.tlsw small{font:600 .72rem/1 Inter,sans-serif;color:var(--muted);opacity:0;transition:opacity .5s 1.2s}.ev.in .tlsw small{opacity:1}
+.ev[data-t=event].in .tlt{animation:tpulse 1s .5s ease-out both}@keyframes tpulse{0%{transform:scale(.7);box-shadow:0 0 0 0 rgba(201,138,43,.55)}45%{transform:scale(1.14)}100%{transform:none;box-shadow:0 0 0 14px rgba(201,138,43,0)}}
+.ev{position:relative;width:50%;padding:0 44px 46px 0;text-align:right}.ev.alt{margin-left:50%;padding:0 0 46px 44px;text-align:left}.ev[hidden]{display:none}
 .ev:after{content:"";position:absolute;right:-9px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--card);border:4px solid var(--ochre);z-index:2;transition:.5s}
-.ev:nth-child(even):after{right:auto;left:-9px}.ev.in:after{background:var(--green);border-color:var(--green);box-shadow:0 0 0 8px rgba(63,122,79,.18)}
+.ev.alt:after{right:auto;left:-9px}.ev.hit:after{background:var(--green);border-color:var(--green);box-shadow:0 0 0 8px rgba(63,122,79,.18)}
+.ev.hit[data-t=event]:after{background:var(--ochre);border-color:var(--ochre);box-shadow:0 0 0 8px rgba(201,138,43,.2)}
 .ev b{font:700 1.7rem Fraunces,serif;color:var(--clay);display:block}.ev p{margin:.2em 0 0;color:var(--muted)}
+.ev h3{font-size:1.2rem;margin:.25em 0 .15em}.tlt{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:99px;font:700 .68rem/1.7 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.tlt.t-project{background:#dfeee2;color:var(--green)}.tlt.t-event{background:#f6e6c8;color:#875a12}
+.tlm{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 14px;margin-top:8px;font-size:.8rem;color:var(--muted)}.ev.alt .tlm{justify-content:flex-start}
+.tlp{display:inline-flex;align-items:center;gap:5px;font-weight:600}.tlp svg{width:14px;height:14px;flex:none}a.tlp:hover{text-decoration:underline}.tlm small{font-size:.76rem;opacity:.85}
+.tl-more{text-align:center;margin:10px 0 0}#timeline{scroll-margin-top:60px}#timeline .fchips{justify-content:center}
 .sprout{width:46px;height:46px;vertical-align:middle;margin-right:8px}.sprout path{stroke-dasharray:60;stroke-dashoffset:60}.in .sprout path,.in.sprout path{animation:dr 1.8s .3s forwards}@keyframes dr{to{stroke-dashoffset:0}}
 .leaf-f{position:absolute;top:-30px;width:22px;height:22px;opacity:.0;background:var(--green2);border-radius:0 100% 0 100%;animation:fall linear infinite}
 @keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.5}100%{transform:translate(80px,520px) rotate(300deg);opacity:0}}
@@ -170,7 +213,9 @@ canvas.rain{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-e
 .map .tabs{display:flex;gap:8px;padding:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 .map .tabs button{font:inherit;font-size:.92rem;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--sand);cursor:pointer}.map .tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
 .req{color:var(--clay)}.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:900px){.rain-box,.fr{grid-template-columns:1fr}.tl:before,.tl .fill{left:14px}.ev,.ev:nth-child(even){width:100%;margin-left:0;padding:0 0 38px 44px;text-align:left}.ev:after,.ev:nth-child(even):after{left:5px;right:auto}.hero{min-height:78vh}}
+@media(max-width:900px){.rain-box,.fr{grid-template-columns:1fr}.tl:before,.tl .fill{left:14px}.ev,.ev.alt{width:100%;margin-left:0;padding:0 0 38px 44px;text-align:left}.ev:after,.ev.alt:after,.ev:before,.ev.alt:before{left:5px;right:auto}.tl .drop{left:16px}
+.tl .ev.reveal,.tl .ev.reveal.alt{transform:scale(.55);transform-origin:0 15px}.tlsw,.ev.alt .tlsw{flex-direction:row}.tls,.ev.alt .tls{background:linear-gradient(90deg,var(--green2),#5fa8d3);transform-origin:0 50%}
+.tls.on,.ev.alt .tls.on{-webkit-mask:linear-gradient(90deg,#000 70%,transparent);mask:linear-gradient(90deg,#000 70%,transparent)}.ev .tlm{justify-content:flex-start}#timeline .fchips{justify-content:flex-start}.hero{min-height:78vh}}
 /* --- hero slider: 5 slides, each with its own effect --- */
 .hero.slider:after{display:none}
 .slide{position:absolute;inset:0;display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity 1.1s,visibility 0s 1.1s}
@@ -213,6 +258,8 @@ canvas.rain{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-e
 .yr.play i.r{animation:lite .9s var(--d) both}@keyframes lite{0%{transform:scale(1)}50%{transform:scale(2.4);background:#9fd3ee;box-shadow:0 0 0 4px rgba(95,168,211,.3)}100%{transform:scale(1.3);background:#2f86c0}}
 .tankcol{text-align:center}.tankcol .tank{max-width:300px}.tbig{font:700 2.6rem/1.1 Fraunces,serif;color:var(--green);margin-top:10px}.tbig small{font:600 1rem Inter,sans-serif;color:var(--muted)}
 .btn.ghost{background:transparent;border:2px solid var(--green);color:var(--green)}.btn.ghost:hover{background:var(--green);color:#fff}
+@media(prefers-reduced-motion:reduce){.tl .drop{display:none}}
+@media(prefers-reduced-motion:reduce){.ev.hit:before,.ev[data-t=event].in .tlt,.tl .drop svg{animation:none}.tls{transform:none;transition:none}.tlsw small{opacity:1;transition:none}}
 @media(prefers-reduced-motion:reduce){.dots i.sea{opacity:.15}.dots i.keep{background:var(--green2)}.yr i.r{background:#2f86c0}}
 @media(max-width:900px){.bigs{gap:22px}.bigs b{font-size:2.2rem}}
 /* --- home: fodder, fruit & forest --- */
@@ -314,6 +361,9 @@ nav a[href="explore.html"]{box-shadow:inset 0 0 0 1.5px var(--ochre)}
 .vwrap video{width:100%;height:100%;display:block}.vwrap .snd{position:absolute;top:18px;right:18px;z-index:2;font:600 .95rem Inter,sans-serif;color:#231a05;background:var(--ochre);border:0;border-radius:99px;padding:11px 20px;cursor:pointer;box-shadow:0 8px 24px -8px rgba(0,0,0,.6);animation:ring 2.2s infinite;transition:opacity .3s,visibility .3s}.vwrap .snd:hover{background:#dc9a37}.vwrap .snd.gone{opacity:0;visibility:hidden}
 .gsec{padding-top:40px}
 .fchips{position:sticky;top:66px;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:12px 2px;margin:0 0 30px;background:var(--sand);scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}
+.pfig{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:0 0 6px}.pfig .stat b{font-size:1.7rem}.pfig .stat span{display:block}
+.psrc{margin:0 0 30px;font-size:.8rem;color:var(--muted)}.pfig.g4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.pfig.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.awards .stat h3{font-size:1.08rem;margin:.35em 0 .25em}.awards .stat span{font-size:.9rem;line-height:1.5}
 .fchips button{flex:none;font:inherit;font-size:.92rem;font-weight:600;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;transition:.2s;white-space:nowrap}
 .fchips button small{opacity:.6;margin-left:3px}.fchips button:hover{border-color:var(--green)}.fchips button.on{background:var(--green);color:#fff;border-color:var(--green)}
 .pgrp{margin-bottom:64px;scroll-margin-top:140px}.pgrp.hide{display:none}
@@ -457,7 +507,10 @@ const loop=()=>{requestAnimationFrame(loop);if(!on||!cv.closest('.slide.on'))ret
  dr=dr.filter(d=>{d.y+=d.v;c.beginPath();c.moveTo(d.x,d.y-16);c.lineTo(d.x,d.y);c.stroke();if(d.y>=d.y1){rip.push({x:d.x,y:d.y1,r:1});return false}return true});
  rip=rip.filter(r=>{r.r+=.7;const a=1-r.r/60;if(a<=0)return false;c.strokeStyle='rgba(255,255,255,'+(a*.55)+')';c.beginPath();c.ellipse(r.x,r.y,r.r,r.r*.32,0,0,7);c.stroke();return true})};loop()})();
 /* timeline progress line */
-(()=>{const t=document.querySelector('.tl');if(!t)return;const f=()=>{const r=t.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.6-r.top)/r.height));t.style.setProperty('--p',p)};addEventListener('scroll',f,{passive:true});f()})();
+(()=>{const t=document.querySelector('.tl');if(!t)return;const evs=[...t.querySelectorAll('.ev')];let q=0;
+const f=()=>{q=0;const r=t.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.6-r.top)/r.height)),y=p*r.height;t.style.setProperty('--p',p);t.classList.toggle('run',p>0&&p<1);
+evs.forEach(e=>{if(!e.hidden)e.classList.toggle('hit',e.offsetTop+15<=y+1)})};const go=()=>{if(!q)q=requestAnimationFrame(f)};
+addEventListener('scroll',go,{passive:true});addEventListener('resize',go);f()})();
 /* hero slider */
 (()=>{const h=document.querySelector('.hero.slider');if(!h)return;const S=[...h.querySelectorAll('.slide')],D=[...h.querySelectorAll('.dts button')];
 let i=0,t=null;const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -560,8 +613,266 @@ def words(t, d0=.15):
 DOTS = "".join('<i class="%s" style="--d:%.2fs"></i>' % ("keep" if (i * 53) % 100 < 30 else "sea", .5 + (i % 10) * .07 + (i // 10) * .05) for i in range(100))
 TANK = '<svg class="tank" viewBox="0 0 200 240" aria-label="Village tank filling with water"><defs><clipPath id="tk"><path d="M30 40h140l-12 170a14 14 0 0 1-14 13H56a14 14 0 0 1-14-13z"/></clipPath></defs><g clip-path="url(#tk)"><rect width="200" height="240" fill="#e8f3f8"/><g class="water"><g class="wv"><path d="M-80 90q20-14 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0V260H-80z" fill="#5fa8d3"/></g></g></g><path d="M30 40h140l-12 170a14 14 0 0 1-14 13H56a14 14 0 0 1-14-13z" fill="none" stroke="#2e5b3b" stroke-width="6" stroke-linejoin="round"/><path d="M22 40h156" stroke="#2e5b3b" stroke-width="8" stroke-linecap="round"/></svg>'
 SPROUT = '<svg class="sprout" viewBox="0 0 48 48" fill="none" stroke="#3f7a4f" stroke-width="3" stroke-linecap="round"><path d="M24 44V22"/><path d="M24 26C24 16 16 12 8 12c0 9 6 14 16 14z"/><path d="M24 22c0-8 6-12 16-12 0 8-6 13-16 12z"/></svg>'
-EVENTS = [("1988–89", "Founders negotiate with the government for cultivable wasteland; the Trust is registered on 28 March 1989 at Kothara, Abdasa."), ("1998 →", "Watershed, drought-proofing and storage-tank works begin across Kutch villages."), ("2001", "Kutch earthquake: temporary shelters, then 134 permanent houses, a school and a drinking-water scheme."), ("2012", "Kutch Jal Mandir Abhiyan starts reviving traditional village water tanks with community tractors."), ("2021", "80G, 12A and CSR-1 registrations – transparent partnerships with CSR funders."), ("2024", "332 Jal Mandir tanks revived and 8,835 lac litres of storage added. The journey continues.")]
-TL = "".join('<div class="ev reveal"><b>%s</b><p>%s</p></div>' % (y, E(t)) for y, t in EVENTS)
+# ---- Our journey: the Trust's timeline (full list on the About page; key=True entries also on the home page) ----
+# Built from the Trust's own papers in rawdataforkfffdtwebsite/ (2026 brochure, "Brief about the KFFFDT", Jal Mandir
+# records, website notes) and dated press clippings. type: "project" = work that runs over months or years,
+# "event" = something that happened on a day (a launch, an award, a news story). place: "Village, Taluka" links to
+# that village on the 3D map; "X taluka" links to the taluka. src: where the fact comes from.
+TIMELINE = [
+    dict(when="1988", type="event", anim="sprout", title="The idea takes root", place="", src="Trust records",
+         text="Seeing trees disappear, rains fail and famines become common, the founders ask the government to allot cultivable wasteland for conservation, regeneration and afforestation."),
+    dict(when="28 March 1989", type="event", key=True, anim="seal", title="The Trust is registered", place="Kothara, Abdasa", src="Registration E-940 Kutch",
+         text="Kutch Fodder Fruit & Forest Development Trust is registered as a public charitable trust at village Kothara."),
+    dict(when="1989 – 1999", type="project", key=True, anim="water", title="Watershed and wasteland work in Abdasa", place="Abdasa taluka", src="KFFFDT brochure 2026",
+         text="Watershed projects on 3,000 hectares in 6 villages and an Integrated Wasteland Development Project on 9,500 hectares in 4 villages of Abdasa – with windmills on irrigation sources, tree plantation, cattle-breed improvement and the first community grass bank (with GEDA)."),
+    dict(when="1999", type="event", anim="wind", title="Cyclone relief in Abdasa", place="Abdasa taluka", src="KFFFDT brochure 2026",
+         text="Relief work for the families of Abdasa hit by the cyclone."),
+    dict(when="1999 – 2009", type="project", anim="health", title="Animal health care", place="Kothara, Abdasa", src="KFFFDT brochure 2026; Brief about KFFFDT",
+         text="The first Pashupalak Mitra animal-health centre opens at Kothara, brucellosis control starts with NDDB in 25 villages of Abdasa (later Mandvi and Mundra, with Tata Power and Adani Foundation), and 438 farmers form a Farmer Producer Company at Kothara."),
+    dict(when="2001", type="project", key=True, anim="quake", title="Rebuilding after the earthquake", place="Abdasa taluka", src="Trust records; KFFFDT brochure 2026",
+         text="After the 26 January earthquake: relief materials and temporary shelters, then – with Castrol India and Save the Children – permanent houses, a primary school, a community centre, a village water supply and revived drinking-water tanks in a village of Abdasa."),
+    dict(when="2000s", type="project", anim="tap", title="Drinking water run by the village", place="", src="Trust records",
+         text="With WASMO, village water committees in Abdasa, Nakhatrana and Lakhpat plan, build and run their own drinking-water schemes, with rooftop rainwater harvesting at schools and water-quality training."),
+    dict(when="13 May 2007", type="event", anim="award", title="Kandhay becomes Abdasa's first Nirmal Gram", place="Kandhay, Abdasa", src="Brief about KFFFDT (certificate)",
+         text="Kandhay Juth Gram Panchayat, where the Trust had worked for years, wins the national Nirmal Gram Puraskar 2007 for total sanitation, and the Trust honours the village."),
+    dict(when="2012", type="project", key=True, since=True, anim="water", title="Kutch Jal Mandir Abhiyan begins", place="", src="Jal Mandir records 2012–2025",
+         text="Villages start reviving their old tanks together: the project pays for the excavator, villagers bring their own tractors and the silt goes back to the fields. 112 tanks are revived by 2021."),
+    dict(when="2017", type="event", anim="book", title="A school at Kalara Wandh", place="Kalara Wandh, Lakhpat", src="Divya Bhaskar, 2 June 2025",
+         text="A primary school starts at Kalara Wandh, a remote settlement of herders in Lakhpat, where the Trust supports the Van Shala."),
+    dict(when="2018", type="project", key=True, since=True, anim="sprout", title="Native seeds come back", place="", src="Divya Bhaskar, 24 July 2026",
+         text="The Anmol Beej Bank's campaign for native (desi) seed – jowar, bajra, moong, guvar, til and math for rainfed farms – grows into a drive across Kutch."),
+    dict(when="Around 2018", type="project", anim="grass", title="Grazing-land pilot at Nani Khakhar", place="Nani Khakhar, Mandvi", src="Brief about KFFFDT (site plaque)",
+         text="The village's common grazing land is cleared, fenced, sown with fodder and planted, with the Gram Panchayat and Tata Power (TPCDT and CGPL) – a model for gauchar work in Kutch."),
+    dict(when="2020 – 2021", type="project", anim="aid", title="COVID-19 relief", place="", src="Trust records",
+         text="Awareness in the villages, primary health kits, oxygen concentrators for village clusters and ration kits for poor families."),
+    dict(when="2021", type="event", anim="seal", title="Registered for tax benefit and CSR", place="", src="Registration certificates",
+         text="CSR-1 registration (2 April 2021) and 80G and 12A registration (28 May 2021) open the way for company and donor partnerships."),
+    dict(when="January – June 2022", type="project", key=True, anim="water", title="160 village tanks in one season", place="", src="Jal Mandir records 2022",
+         text="135 tanks revived with the Trust and 25 more through linked schemes. Villagers carried about half of the ₹263 lakh cost – ₹134.5 lakh in tractors, labour and cash."),
+    dict(when="March 2022", type="event", anim="radio", title="Jal Mandir in 'Mann Ki Baat'", place="", src="Kutchmitra",
+         text="The Prime Minister speaks of rainwater harvesting in his radio programme Mann Ki Baat and mentions the Jal Mandirs of Kutch."),
+    dict(when="2022", type="project", anim="health", title="Caring for herds in the lumpy outbreak", place="", src="KFFFDT brochure 2026",
+         text="During the lumpy skin disease outbreak the Trust's teams care for more than 25,000 animals in Mandvi and Mundra."),
+    dict(when="2022 – 2023", type="project", anim="sprout", title="28,868 kg of native seed in a year", place="", src="Brief about KFFFDT",
+         text="The Anmol Beej Bank gives out 28,868 kg of native jowar, guvar, bajra, moong and math seed to farmers in one season."),
+    dict(when="August 2023", type="event", anim="lab", title="A second Bio Resource Centre", place="Nani Nagalpar, Anjar", src="Kutchmitra (Krushimitra)",
+         text="After the first at Nani Khakhar, a second Bio Resource Centre opens at Nani Nagalpar, bringing low-cost bio-inputs for chemical-free farming to farmers of about 20 villages."),
+    dict(when="2023", type="event", anim="award", title="Kutch Ahimsa Ratna Award", place="", src="KFFFDT brochure 2026",
+         text="The Trust's director Jayesh Lalka receives the Kutch Ahimsa Ratna Award for animal health care."),
+    dict(when="2023 – 2024", type="project", anim="water", title="61 more tanks", place="", src="Jal Mandir records 2023–24",
+         text="61 tanks in Lakhpat, Rapar, Bhuj, Anjar, Bhachau and Mandvi with Concern India Foundation, Aarti Foundation, Mitsu Foundation and Kutch Nav Nirman Abhiyan; villagers carried 41% of the ₹106 lakh cost."),
+    dict(when="April 2024", type="event", anim="house", title="Wel Netrutva Krishi Seva Kendra", place="Nani Nagalpar, Anjar", src="Newspaper clipping",
+         text="With Welspun Foundation, the Krishi Seva Kendra at Nani Nagalpar opens to farmers, aiming to build Gujarat's largest native-seed bank."),
+    dict(when="2024", type="event", anim="award", title="Atulya Varso Identity Award", place="", src="KFFFDT brochure 2026",
+         text="Recognition for conserving Kutch's traditional talavs and wells."),
+    dict(when="7 August 2024", type="event", anim="tree", title="Plantation at Jangi", place="Jangi, Bhachau", src="Divya Bhaskar, 7 August 2024",
+         text="70 women plant 250 saplings – banyan, neem, tamarind, umaro and gulmohar – at the Meghwal community's Nirvan Dham; the Trust provides the fencing with Concern India Foundation."),
+    dict(when="19 August 2024", type="event", anim="book", title="A handbook for herders", place="Anjar taluka", src="Divya Bhaskar, 19 August 2024",
+         text="With Welspun Foundation, the Trust publishes a booklet on traditional remedies and good animal husbandry for the milk collection centres of 20 villages, released by Anjar MLA Trikambhai Chhanga."),
+    dict(when="2024", type="project", key=True, anim="grass", title="Bhada's grazing land comes back", place="Bhada, Mandvi", src="Divya Bhaskar, 9 December 2024",
+         text="Bhada clears 100 acres of its 400-acre gauchar of Gando Baval, stores 4 crore litres of rain in its tank and grows 1,500 maund of fodder – and now sells 700 litres of milk a day."),
+    dict(when="Dec 2024 – June 2025", type="project", anim="water", title="56 tanks in one season", place="", src="Jal Mandir records 2024–25",
+         text="With Concern India Foundation and the villages: 56 tanks, most of them in Lakhpat, for ₹111 lakh – about 7 paise for every litre of new storage."),
+    dict(when="2 June 2025", type="event", anim="tree", title="2,000 trees at Kalara Wandh's school", place="Kalara Wandh, Lakhpat", src="Divya Bhaskar, 2 June 2025",
+         text="Before their new building opens, the teacher and pupils plant 2,000 trees as the 'Sundar Van Bal Vatika'. The school now has three rooms and 60 pupils in classes 1–8, with support from Concern India Foundation, the Trust and Setu Abhiyan."),
+    dict(when="4 August 2025", type="event", anim="news", title="389 tanks, reports Divya Bhaskar", place="", src="Divya Bhaskar, 4 August 2025",
+         text="The paper counts 389 tanks built across Kutch since 2012 for ₹6.50 crore, 45% of it paid by villagers – among them tanks for camels at Sheh, for wild asses at Hanuman Bet in Khadir, and at Malu Wandh near the border. The next target: 501."),
+    dict(when="August 2025", type="project", anim="bug", title="Pest control without poison at Pantiya", place="Pantiya, Anjar", src="Kutchmitra (Krushimitra), 4 August 2025",
+         text="With Welspun Foundation, farmers at Pantiya protect their crops on 350 acres with pheromone and sticky traps instead of pesticide – a first in Kutch."),
+    dict(when="4 October 2025", type="event", anim="news", title="'Water Warriors of Kutch'", place="", src="Indian Masterminds, 4 October 2025",
+         text="Indian Masterminds tells the Jal Mandir story, with former Kutch Collector Remya Mohan and the Trust's director Jayesh Lalka."),
+    dict(when="2026", type="project", key=True, anim="water", title="392 tanks in 196 villages", place="", src="KFFFDT brochure 2026",
+         text="The Kutch Jal Mandir Abhiyan reaches 392 revived tanks in 196 villages, for ₹650 lakh in all – 45% of it from the villagers themselves."),
+    dict(when="24 July 2026", type="event", anim="sprout", title="Native seed season at Nani Nagalpar", place="Nani Nagalpar, Anjar", src="Divya Bhaskar, 24 July 2026",
+         text="With Welspun Foundation, 6,000 kg of native seed is set to go out from Nani Nagalpar this year and 12,000 kg across all centres. More than 160 dryland farmers now grow native seed, and over 1 lakh kg has been shared so far."),
+    dict(when="3 August 2026", type="event", anim="grass", title="Bhada, self-reliant in fodder", place="Bhada, Mandvi", src="Kutchmitra (Krushimitra), 3 August 2026",
+         text="125 acres of Bhada's gauchar are alive again: Napier grass and jowar on 40 acres for four years, 200 gunda trees around the plots, and micro-drip irrigation on 15 acres with Concern India Foundation and Reliance Foundation."),
+]
+
+
+_GEO = None
+
+
+def _tl_link(place):
+    """3D-map link for a timeline place: "Village, Taluka" -> that Census village, "X taluka" -> the taluka."""
+    import re
+    if not place:
+        return ""
+    global _GEO
+    sl = lambda t: re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+    geo = _GEO = _GEO or projects_sheet.Geo()
+    if place.endswith(" taluka") and place[:-7].lower() in geo.tal:
+        return "explore.html#taluka/" + sl(place[:-7])
+    if "," in place:
+        v, t = (x.strip() for x in place.rsplit(",", 1))
+        hits = geo.find(v, geo.tal.get(t.lower()))
+        if len(hits) == 1:
+            return "explore.html#village/%s/%s" % (sl(geo.T[geo.V[hits[0]]["t"]]["n"]), sl(geo.V[hits[0]]["n"]))
+    return ""
+
+
+# ---- one small animated scene per timeline entry, matching what happened (anim= in TIMELINE). They wait, greyed out,
+# until the water drop reaches the entry's dot, then play once (again if you scroll back and down). Classes: .tr = a
+# passing element (falling drop, stamp...) that is hidden when the scene is at rest.
+TL_SCENES = {
+    "water": '<path d="M2 30h9M53 30h9" stroke="#a0784e" stroke-width="3" stroke-linecap="round"/><path d="M9 30q23 34 46 0" fill="#ead9b5" stroke="#a0784e" stroke-width="3" stroke-linejoin="round"/>'
+             '<path class="w1" d="M12.5 32.5q19.5 27 39 0z" fill="#5fa8d3"/><path class="w2 tr" d="M32 2c0 0-5 7-5 10.5a5 5 0 0 0 10 0C37 9 32 2 32 2z" fill="#5fa8d3"/>'
+             '<ellipse class="w3 tr" cx="32" cy="34" rx="11" ry="2.6" fill="none" stroke="#fff" stroke-width="1.8"/><path class="w4" d="M4 30c0-5 2-7 2-7M8 30c0-4 2-6 3-6M60 30c0-5-2-7-2-7M56 30c0-4-2-6-3-6" stroke="#6fa95f" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
+    "tap": '<path d="M6 10h20a4 4 0 0 1 4 4v4h-6v-2H6z" fill="#7f8c92"/><rect x="10" y="6" width="6" height="4" rx="1" fill="#5f6b70"/>'
+           '<path d="M15 40c0-6 5-9 12-9s12 3 12 9c0 9-5 16-12 16s-12-7-12-16z" fill="#c98a2b"/><ellipse cx="27" cy="32" rx="7" ry="2" fill="#7a4f1a"/><path d="M17 44q10 4 20 0" stroke="#e8b665" stroke-width="2" fill="none"/>'
+           '<path class="p1 tr" d="M27 20c0 0-2.5 3.5-2.5 5a2.5 2.5 0 0 0 5 0c0-1.5-2.5-5-2.5-5z" fill="#5fa8d3"/><ellipse class="p3" cx="27" cy="32" rx="6" ry="1.6" fill="#5fa8d3"/>'
+           '<path class="p4" d="M48 18l2 4 4 1-4 1-2 4-2-4-4-1 4-1z" fill="#3b97cf"/>',
+    "sprout": '<path d="M6 52q26-10 52 0v6H6z" fill="#a0784e"/><ellipse class="s1 tr" cx="32" cy="14" rx="3.2" ry="4.6" fill="#c98a2b"/>'
+              '<path class="s2" d="M32 49V27" stroke="#3f7a4f" stroke-width="3" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1"/>'
+              '<path class="s3" d="M32 32c-1-8-8-11-15-9 1 7 8 11 15 9z" fill="#6fa95f"/><path class="s4" d="M32 28c1-8 8-11 15-9-1 7-8 11-15 9z" fill="#7fb04e"/>',
+    "tree": '<path d="M6 54h52" stroke="#a0784e" stroke-width="3" stroke-linecap="round"/><path class="t1" d="M29 54V36h6v18z" fill="#7a5634"/>'
+            '<circle class="t2" cx="22" cy="33" r="10" fill="#5f9e4f"/><circle class="t3" cx="42" cy="33" r="10" fill="#4f8d4f"/><circle class="t4" cx="32" cy="23" r="13" fill="#6fa95f"/>'
+            '<circle class="t5" cx="26" cy="22" r="2.2" fill="#e08326"/><circle class="t5" cx="39" cy="29" r="2.2" fill="#e08326"/>',
+    "grass": '<circle class="g0" cx="50" cy="15" r="7" fill="#e8b33c"/><path d="M4 54q28-8 56 0v6H4z" fill="#a0784e"/>'
+             + "".join('<path class="g" style="--d:%.2fs" d="M%d 52q%d-%d %d-%dq%d %d %d %dz" fill="%s"/>' % (i * .09, x, -1 if i % 2 else 1, h // 2, -4 if i % 2 else 4, h, 6 if i % 2 else -6, h // 2, 4 if i % 2 else -4, h, c)
+                       for i, (x, h, c) in enumerate([(12, 20, "#7fb04e"), (20, 28, "#6fa95f"), (28, 22, "#8fbf5a"), (36, 30, "#5f9e4f"), (44, 24, "#7fb04e"), (52, 18, "#6fa95f")])),
+    "health": '<polyline class="h1" points="4,38 17,38 21,30 26,48 31,18 36,42 40,38 60,38" fill="none" stroke="#a4492b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>'
+              '<path class="h2" d="M49 27c-5-3.5-8-6-8-9a4 4 0 0 1 8-1.8 4 4 0 0 1 8 1.8c0 3-3 5.5-8 9z" fill="#e05a4f"/>',
+    "award": '<path class="a1" d="M24 6l-6 20h8l6-14zM40 6l6 20h-8l-6-14z" fill="#3b97cf"/><circle class="a2" cx="32" cy="38" r="15" fill="#e0a526" stroke="#c98a2b" stroke-width="3"/>'
+             '<path class="a3" d="M32 29l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2-4.5-4.4 6.2-.9z" fill="#fff8dc"/>'
+             '<path class="a4" d="M10 22l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5zM54 18l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5zM52 52l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#e0a526"/>',
+    "book": '<path class="b1" d="M32 18c-6-4-14-5-22-4v32c8-1 16 0 22 4z" fill="#fffdf8" stroke="#7d63b0" stroke-width="2.5" stroke-linejoin="round"/>'
+            '<path class="b2" d="M32 18c6-4 14-5 22-4v32c-8-1-16 0-22 4z" fill="#fffdf8" stroke="#7d63b0" stroke-width="2.5" stroke-linejoin="round"/>'
+            '<path class="b3" d="M15 24q7-1 12 1M15 30q7-1 12 1M15 36q7-1 12 1M37 25q5-2 12-1M37 31q5-2 12-1M37 37q5-2 12-1" stroke="#b7a6d6" stroke-width="2" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1"/>'
+            '<path class="b4" d="M32 3l1.5 3.5 3.5 1.5-3.5 1.5L32 13l-1.5-3.5L27 8l3.5-1.5z" fill="#e0a526"/>',
+    "quake": '<g class="q2 tr"><path d="M12 50V37l10-8 10 8v13z" fill="#c9b79a"/><path d="M10 38l12-10 12 10" stroke="#8a6a48" stroke-width="2.5" fill="none" stroke-linejoin="round"/></g>'
+             '<g class="q3"><path d="M24 50V34h26v16z" fill="#f3ede2" stroke="#8a6a48" stroke-width="2"/><path d="M21 35l16-12 16 12z" fill="#b9563a"/><path d="M34 50v-9h6v9z" fill="#8a6a48"/><rect x="27" y="38" width="5" height="5" fill="#5fa8d3"/><rect x="43" y="38" width="5" height="5" fill="#5fa8d3"/></g>'
+             '<path d="M4 50h56" stroke="#a0784e" stroke-width="3" stroke-linecap="round"/><path class="q1" d="M30 50l3 4-3 3 2 4" stroke="#7a5634" stroke-width="2" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>',
+    "wind": '<path class="c1" d="M32 30m-3 0a3 3 0 1 1 6 0 7 7 0 1 1-14 0 11 11 0 1 1 22 0 15 15 0 1 1-30 0" fill="none" stroke="#5b7fd1" stroke-width="3" stroke-linecap="round"/>'
+            '<path class="c2" d="M14 48l-3 8M26 50l-3 8M40 48l-3 8M52 50l-3 8" stroke="#5fa8d3" stroke-width="2.5" stroke-linecap="round"/>',
+    "seal": '<path d="M14 8h28l8 8v40H14z" fill="#fffdf8" stroke="#1d2a1f" stroke-width="2" stroke-linejoin="round"/><path d="M20 20h18M20 26h22M20 32h16" stroke="#cbbfae" stroke-width="2.5" stroke-linecap="round"/>'
+            '<circle class="r2" cx="34" cy="45" r="7" fill="none" stroke="#a4492b" stroke-width="2.5"/>'
+            '<path class="r3" d="M30.5 45l2.5 2.5 5-5" fill="none" stroke="#a4492b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/>'
+            '<g class="r1 tr"><rect x="28" y="6" width="12" height="7" rx="3" fill="#7a5634"/><rect x="32" y="12" width="4" height="10" fill="#7a5634"/><rect x="26" y="22" width="16" height="6" rx="1.5" fill="#a4492b"/></g>',
+    "radio": '<path d="M16 28l14-12" stroke="#5f6b70" stroke-width="2" stroke-linecap="round"/><rect x="10" y="28" width="34" height="22" rx="4" fill="#c98a2b"/><circle cx="21" cy="39" r="6" fill="#7a4f1a"/>'
+             '<path d="M31 34h8M31 39h8M31 44h8" stroke="#fff3d6" stroke-width="2" stroke-linecap="round"/>'
+             + "".join('<path class="m" style="--d:%.2fs" d="M%d %da%d %d 0 0 1 0 %d" stroke="#3b97cf" stroke-width="2.5" fill="none" stroke-linecap="round"/>' % (i * .22, 46 + i, 20 - 4 * i, 5 + 4 * i, 5 + 4 * i, 10 + 8 * i) for i in range(3)),
+    "news": '<g class="n1"><path d="M8 14h36v36a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#fffdf8" stroke="#1d2a1f" stroke-width="2"/><path d="M44 22h8v28a4 4 0 0 1-8 0" fill="#efe5cf" stroke="#1d2a1f" stroke-width="2"/>'
+            '<rect x="13" y="19" width="26" height="6" rx="1" fill="#a4492b"/><path d="M13 31h12M13 36h12M13 41h12M13 46h12" stroke="#cbbfae" stroke-width="2"/><rect x="28" y="30" width="11" height="17" rx="1" fill="#5fa8d3"/></g>'
+            '<path class="n2" d="M54 4l1.6 3.4 3.4 1.6-3.4 1.6L54 14l-1.6-3.4L49 9l3.4-1.6z" fill="#e0a526"/>',
+    "lab": '<path class="l1" d="M19 40h26l4 8a3 3 0 0 1-2.7 4H17.7a3 3 0 0 1-2.7-4z" fill="#6fa95f"/>'
+           '<path d="M26 8h12M28 8v14L16 46a5 5 0 0 0 4.5 7h23a5 5 0 0 0 4.5-7L36 22V8" fill="none" stroke="#1d2a1f" stroke-width="2.5" stroke-linejoin="round"/>'
+           '<circle class="l2 tr" cx="28" cy="46" r="2" fill="#eaf6e4"/><circle class="l2 tr" style="--d:.25s" cx="35" cy="44" r="1.6" fill="#eaf6e4"/><circle class="l2 tr" style="--d:.5s" cx="31" cy="48" r="1.3" fill="#eaf6e4"/>'
+           '<path class="l3" d="M32 7c0-4 4-6 8-5-1 4-4 6-8 5z" fill="#6fa95f"/>',
+    "house": '<path d="M10 54V28l22-14 22 14v26z" fill="#f3ede2" stroke="#2e5b3b" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 54V40h10v14z" fill="#8a6a48"/>'
+             '<rect x="15" y="32" width="8" height="7" rx="1" fill="#5fa8d3"/><rect x="41" y="32" width="8" height="7" rx="1" fill="#5fa8d3"/>'
+             '<path class="k1 tr" d="M18 46h14" stroke="#e05a4f" stroke-width="3" stroke-linecap="round"/><path class="k2 tr" d="M32 46h14" stroke="#e05a4f" stroke-width="3" stroke-linecap="round"/>'
+             '<path d="M57 30V6" stroke="#5f6b70" stroke-width="2"/><path class="k3" d="M57 7l7 3-7 3z" fill="#e08326"/>',
+    "bug": '<path d="M42 58V31" stroke="#7a5634" stroke-width="3"/><rect x="32" y="9" width="20" height="23" rx="2" fill="#f2d33c" stroke="#c9a21b" stroke-width="2"/>'
+           '<path d="M6 58c2-10 8-14 14-14-2 8-8 12-14 14zM18 58c1-8 6-12 11-12-1 7-6 10-11 12z" fill="#6fa95f"/>'
+           '<g class="u1"><ellipse cx="3.5" cy="2.5" rx="3.5" ry="2.5" fill="#1d2a1f"/><path d="M1.5.5l-2-2.5M5.5.5l2-2.5" stroke="#1d2a1f" stroke-width="1.2" stroke-linecap="round"/></g>',
+    "aid": '<circle class="v2 tr" cx="32" cy="36" r="17" fill="none" stroke="#e05a4f" stroke-width="2"/><rect x="14" y="20" width="36" height="30" rx="4" fill="#fffdf8" stroke="#1d2a1f" stroke-width="2"/>'
+           '<path d="M26 20v-4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4" stroke="#1d2a1f" stroke-width="2" fill="none"/><path class="v1" d="M29 27h6v6h6v6h-6v6h-6v-6h-6v-6h6z" fill="#e05a4f"/>',
+}
+TL_SCENES_CSS = """
+.tla{position:absolute;top:-18px;left:calc(100% + 44px);width:86px;height:86px;border-radius:50%;display:grid;place-items:center;pointer-events:none;
+ background:radial-gradient(circle at 50% 38%,#fffdf8 58%,#f3ead6);border:1px solid var(--line);box-shadow:0 14px 30px -18px rgba(60,45,20,.5)}
+.ev.alt .tla{left:auto;right:calc(100% + 44px)}
+.tla svg{width:62px;height:62px;overflow:visible;opacity:.38;filter:grayscale(1);transition:opacity .45s,filter .45s}.ev.hit .tla svg{opacity:1;filter:none}
+.tla svg *{transform-box:fill-box}.tla .tr{opacity:0}
+.ev.hit .tla{animation:tlapop .6s cubic-bezier(.2,.8,.2,1.3)}@keyframes tlapop{0%{transform:scale(.86)}60%{transform:scale(1.07)}}
+@keyframes kFill{from{transform:scaleY(0)}}@keyframes kGrow{from{transform:scale(0)}}@keyframes kPop{0%{transform:scale(0)}70%{transform:scale(1.16)}}
+@keyframes kDraw{from{stroke-dashoffset:1}}@keyframes kIn{from{opacity:0}}@keyframes kOpen{from{transform:scaleX(.12)}}
+@keyframes kDrop{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(27px)}}
+@keyframes kSeed{0%{opacity:1;transform:none}80%{opacity:1;transform:translateY(32px)}100%{opacity:0;transform:translateY(32px)}}
+@keyframes kRipple{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes kDrip{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(11px)}}
+@keyframes kSpark{0%{transform:scale(0) rotate(-40deg)}55%{transform:scale(1.3)}}
+@keyframes kBeat{0%{transform:scale(0)}25%{transform:scale(1.28)}40%{transform:scale(1)}60%{transform:scale(1.2)}}
+@keyframes kMedal{from{transform:scale(0) rotate(-30deg)}}@keyframes kInDown{from{opacity:0;transform:translateY(-9px)}}
+@keyframes kFall{0%{opacity:1;transform:none}8%{transform:translateX(-2px)}16%{transform:translateX(2px)}24%{transform:translateX(-2px)}32%{transform:translateX(2px)}45%{opacity:1;transform:none}100%{opacity:0;transform:rotate(16deg) translateY(5px)}}
+@keyframes kSpin{from{opacity:0;transform:rotate(560deg) scale(.35)}}@keyframes kRain{0%{opacity:0;transform:translateY(-12px)}}
+@keyframes kStamp{0%{opacity:1;transform:translateY(-14px)}35%,55%{opacity:1;transform:translateY(15px)}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes kMark{from{opacity:0;transform:scale(1.6)}}@keyframes kWave{from{opacity:0;transform:scale(.4)}}
+@keyframes kUnfold{from{opacity:0;transform:scaleX(.15) rotate(-10deg)}}
+@keyframes kBubble{0%{opacity:0;transform:none}25%{opacity:1}100%{opacity:0;transform:translateY(-17px)}}
+@keyframes kCutL{0%,30%{opacity:1;transform:none}100%{opacity:0;transform:rotate(38deg) translateY(4px)}}@keyframes kCutR{0%,30%{opacity:1;transform:none}100%{opacity:0;transform:rotate(-38deg) translateY(4px)}}
+@keyframes kFlag{from{transform:translateY(19px)}}
+@keyframes kBug{0%{transform:translate(4px,46px) rotate(-30deg)}35%{transform:translate(16px,12px) rotate(25deg)}65%{transform:translate(26px,30px) rotate(-15deg)}}
+@keyframes kPulse{0%{transform:scale(.5)}30%{transform:scale(1.22)}50%{transform:scale(1)}70%{transform:scale(1.15)}}
+@keyframes kRing{0%{opacity:.85;transform:scale(.6)}100%{opacity:0;transform:scale(1.35)}}
+.ev.hit .a-water .w2{animation:kDrop .6s ease-in both}.ev.hit .a-water .w1{transform-origin:50% 100%;animation:kFill 1s .4s cubic-bezier(.2,.8,.2,1) both}
+.ev.hit .a-water .w3{transform-origin:50% 50%;animation:kRipple 1s .5s ease-out both}.ev.hit .a-water .w4{transform-origin:50% 100%;animation:kPop .5s 1.2s both}
+.ev.hit .a-tap .p1{animation:kDrip .5s ease-in 3 both}.ev.hit .a-tap .p3{animation:kIn .4s 1.3s both}.ev.hit .a-tap .p4{transform-origin:50% 50%;animation:kSpark .7s 1.5s both}
+.ev.hit .a-sprout .s1{animation:kSeed .6s ease-in both}.ev.hit .a-sprout .s2{animation:kDraw .7s .55s ease-out both}
+.ev.hit .a-sprout .s3{transform-origin:100% 100%;animation:kPop .5s 1.05s both}.ev.hit .a-sprout .s4{transform-origin:0 100%;animation:kPop .5s 1.2s both}
+.ev.hit .a-tree .t1{transform-origin:50% 100%;animation:kFill .5s ease-out both}.ev.hit .a-tree :is(.t2,.t3,.t4,.t5){transform-origin:50% 50%;animation:kPop .5s .4s both}
+.ev.hit .a-tree .t3{animation-delay:.55s}.ev.hit .a-tree .t4{animation-delay:.7s}.ev.hit .a-tree .t5{animation-delay:1.15s}
+.ev.hit .a-grass .g0{animation:kRain 1s .2s ease-out both}.ev.hit .a-grass .g{transform-origin:50% 100%;animation:kFill .6s calc(.3s + var(--d,0s)) cubic-bezier(.2,.8,.2,1.4) both}
+.ev.hit .a-health .h1{animation:kDraw 1s ease-in-out both}.ev.hit .a-health .h2{transform-origin:50% 50%;animation:kBeat 1s .85s both}
+.ev.hit .a-award .a1{animation:kInDown .4s both}.ev.hit .a-award .a2{transform-origin:50% 50%;animation:kMedal .7s .2s cubic-bezier(.2,.8,.2,1.4) both}
+.ev.hit .a-award .a3{transform-origin:50% 50%;animation:kMedal .5s .55s both}.ev.hit .a-award .a4{transform-origin:50% 50%;animation:kSpark .8s .9s both}
+.ev.hit .a-book .b1{transform-origin:100% 50%;animation:kOpen .6s cubic-bezier(.2,.8,.2,1) both}.ev.hit .a-book .b2{transform-origin:0 50%;animation:kOpen .6s cubic-bezier(.2,.8,.2,1) both}
+.ev.hit .a-book .b3{animation:kDraw .8s .5s both}.ev.hit .a-book .b4{transform-origin:50% 50%;animation:kPop .5s 1.2s both}
+.ev.hit .a-quake .q1{animation:kDraw .4s .1s both}.ev.hit .a-quake .q2{transform-origin:50% 100%;animation:kFall 1.1s both}.ev.hit .a-quake .q3{transform-origin:50% 100%;animation:kFill .6s 1s cubic-bezier(.2,.8,.2,1.3) both}
+.ev.hit .a-wind .c1{transform-origin:50% 50%;animation:kSpin 1.5s cubic-bezier(.2,.8,.2,1) both}.ev.hit .a-wind .c2{animation:kRain .45s .5s ease-in 3 both}
+.ev.hit .a-seal .r1{animation:kStamp .9s ease-in-out both}.ev.hit .a-seal .r2{transform-origin:50% 50%;animation:kMark .3s .38s both}.ev.hit .a-seal .r3{animation:kDraw .4s .75s both}
+.ev.hit .a-radio .m{transform-origin:0 50%;animation:kWave .5s calc(.2s + var(--d,0s)) both}
+.ev.hit .a-news .n1{transform-origin:0 50%;animation:kUnfold .7s cubic-bezier(.2,.8,.2,1) both}.ev.hit .a-news .n2{transform-origin:50% 50%;animation:kSpark .7s .75s both}
+.ev.hit .a-lab .l1{transform-origin:50% 100%;animation:kFill .7s both}.ev.hit .a-lab .l2{animation:kBubble .8s calc(.5s + var(--d,0s)) ease-out 2 both}.ev.hit .a-lab .l3{transform-origin:0 100%;animation:kPop .5s 1.5s both}
+.ev.hit .a-house .k1{transform-origin:0 50%;animation:kCutL .8s .2s both}.ev.hit .a-house .k2{transform-origin:100% 50%;animation:kCutR .8s .2s both}.ev.hit .a-house .k3{animation:kFlag .7s .7s cubic-bezier(.2,.8,.2,1) both}
+.a-bug .u1{transform:translate(39px,19px)}.ev.hit .a-bug .u1{animation:kBug 1.3s ease-in-out both}
+.ev.hit .a-aid .v1{transform-origin:50% 50%;animation:kPulse 1.1s both}.ev.hit .a-aid .v2{transform-origin:50% 50%;animation:kRing .9s .1s ease-out 2 both}
+@media(max-width:900px){.tla,.ev.alt .tla{top:-6px;left:auto;right:0;width:56px;height:56px}.tla svg{width:42px;height:42px}.tl .ev b{margin-right:62px}}
+@media(prefers-reduced-motion:reduce){.tla *,.ev.hit .tla{animation:none!important}.tla svg{transition:none}}
+"""
+
+
+def _tl_span(e):
+    """How long a project ran, for its bar: (years, label, ongoing) or None. From "1989 – 1999", "Dec 2024 – June 2025", "January – June 2022"..."""
+    import re
+    if e["type"] != "project":
+        return None
+    MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+    pts = [(int(y), MON.index(m[:3].lower()) if m and m[:3].lower() in MON else None) for m, y in re.findall(r"(?:([A-Za-z]{3,})\s+)?((?:19|20)\d\d)", e["when"])]
+    lead = re.match(r"\s*([A-Za-z]{3,})\s*[–-]", e["when"])                       # "January – June 2022"
+    if e.get("since") and pts:
+        n = 2026 - pts[0][0]
+        return n, "since %d – ongoing" % pts[0][0], True
+    if len(pts) == 2:
+        (y1, m1), (y2, m2) = pts
+        months = (y2 - y1) * 12 + ((m2 or 0) - (m1 or 0)) + (1 if m1 is not None else 0)
+    elif len(pts) == 1 and lead and lead.group(1)[:3].lower() in MON and pts[0][1] is not None:
+        months = pts[0][1] - MON.index(lead.group(1)[:3].lower()) + 1
+    else:
+        return None
+    return months / 12, ("%d months" % months if months < 12 else "1 year" if round(months / 12) == 1 else "%d years" % round(months / 12)), False
+
+
+def timeline_html(entries):
+    out = []
+    for i, e in enumerate(entries):
+        sp = _tl_span(e)
+        bar = (f'<span class="tlsw" aria-hidden="true"><i class="tls{" on" if sp[2] else ""}" style="--w:{max(24, min(190, round(sp[0] * 13)))}px"></i><small>{sp[1]}</small></span>' if sp else "")
+        link = _tl_link(e["place"])
+        pin = ICON["pin"]
+        place = ((f'<a class="tlp" href="{link}" title="See it on the 3D map">{pin}{E(e["place"])}</a>' if link else f'<span class="tlp">{pin}{E(e["place"])}</span>') if e["place"] else "")
+        scene = f'<span class="tla a-{e["anim"]}" aria-hidden="true"><svg viewBox="0 0 64 64">{TL_SCENES[e["anim"]]}</svg></span>' if e.get("anim") in TL_SCENES else ""
+        out.append(f'<div class="ev reveal{" alt" if i % 2 == 0 else ""}" data-t="{e["type"]}">{scene}<b>{E(e["when"])}</b>{bar}'
+                   f'<span class="tlt t-{e["type"]}">{"Project" if e["type"] == "project" else "Event"}</span><h3>{E(e["title"])}</h3><p>{E(e["text"])}</p>'
+                   f'<div class="tlm">{place}<small>{E(e["src"])}</small></div></div>')
+    return "".join(out)
+
+
+TL_JS = r"""
+(()=>{const w=document.getElementById('timeline');if(!w)return;const chips=[...w.querySelectorAll('.fchips button')],evs=[...w.querySelectorAll('.ev')];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,EZ='cubic-bezier(.2,.8,.2,1)';let run=null;
+const apply=f=>{let k=0;evs.forEach(e=>{const s=f==='all'||e.dataset.t===f;e.hidden=!s;if(s)e.classList.toggle('alt',k++%2===0)});dispatchEvent(new Event('scroll'))};
+const near=e=>{const r=e.getBoundingClientRect();return r.bottom>-300&&r.top<innerHeight+300};
+chips.forEach(c=>c.onclick=()=>{const f=c.dataset.f;chips.forEach(x=>{x.classList.toggle('on',x===c);x.setAttribute('aria-pressed',x===c?'true':'false')});
+ if(RM||!c.animate){apply(f);return}
+ const shown=evs.filter(e=>!e.hidden),keep=shown.filter(e=>f==='all'||e.dataset.t===f),leave=shown.filter(e=>!keep.includes(e)&&near(e));
+ const first=new Map(keep.filter(near).map(e=>[e,e.getBoundingClientRect()])),me=run={};
+ const outs=leave.map(e=>e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{duration:230,easing:'ease-in',fill:'forwards'}));
+ Promise.all(outs.map(a=>a.finished.catch(()=>{}))).then(()=>{if(run!==me)return;apply(f);outs.forEach(a=>a.cancel());
+  first.forEach((r0,e)=>{const r1=e.getBoundingClientRect(),dx=r0.left-r1.left,dy=r0.top-r1.top;if(Math.abs(dx)+Math.abs(dy)>1)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:560,easing:EZ})});
+  evs.filter(e=>!e.hidden&&!first.has(e)&&e.classList.contains('in')&&near(e)).forEach((e,i)=>e.animate([{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],{duration:480,delay:140+i*50,easing:EZ,fill:'backwards'}))})})})();
+"""
 
 def slide(img, kick, head, text, btns, fx="", on=False, first=False):
     b = " &nbsp; ".join('<a class="btn%s" href="%s">%s</a>' % (" alt" if k else "", h, t) for k, (h, t) in enumerate(btns))
@@ -573,11 +884,11 @@ FX_LEAVES = '<div class="fx fx-leaves">' + "".join('<span class="lf" style="--x:
 FX_GRASS = '<div class="fx grass">' + "".join('<i style="--x:%.1f%%;--h:%dpx;--t:%.1fs;--d:%.1fs;--g:%s"></i>' % (i * 1.35, 60 + (i * 53) % 110, 2.4 + (i % 5) * .5, -(i % 7) * .4, ["#7fb04e", "#9fcb5f", "#5f9a45"][i % 3]) for i in range(75)) + "</div>"
 FX_SUN = '<div class="fx fx-sun"></div><div class="fx fx-glow"></div>'
 SLIDES = "".join([
-    slide("hero", "Bhuj · Kutch · Gujarat · Since 1989", "Bringing water, green <br> and livelihood back to Kutch.", "Kutch Fodder Fruit &amp; Forest Development Trust helps village communities manage their own natural resources – in 200+ villages.", [("projects.html", "Our programs"), ("contact.html", "Contact us")], '<canvas class="rain"></canvas>', on=True, first=True),
-    slide("g11", "Kutch Jal Mandir Abhiyan", "332 village tanks, <br> brought back to life.", "Traditional drinking-water tanks revived with the villagers' own tractors – adding 8,835 lac litres of storage.", [("p-kutch-jal-mandir-abhiyan.html", "See the project"), ("activities.html", "Our impact")], FX_RISE),
+    slide("hero", "Bhuj · Kutch · Gujarat · Since 1989", "Bringing water, green <br> and livelihood back to Kutch.", "Kutch Fodder Fruit &amp; Forest Development Trust helps village communities manage their own natural resources – in 250+ villages.", [("projects.html", "Our programs"), ("contact.html", "Contact us")], '<canvas class="rain"></canvas>', on=True, first=True),
+    slide("g11", "Kutch Jal Mandir Abhiyan", "392 village tanks, <br> brought back to life.", "Traditional drinking-water tanks revived in 196 villages with the villagers' own tractors – who paid 45% of the cost.", [("p-kutch-jal-mandir-abhiyan.html", "See the project"), ("activities.html", "Our impact")], FX_RISE),
     slide("g17", "Agriculture Development", "Seeds of a <br> greener tomorrow.", "Anmol Beej Bank, chemical-free farming and fodder security for rainfed farmers.", [("p-agriculture-development.html", "Explore agriculture"), ("projects.html", "All programs")], FX_LEAVES),
     slide("g13", "Animal Health Care · Grazing Land", "Healthy herds, <br> richer grazing lands.", "Pashupalak Mitra care centres and Gauchar land development keep Kutch's pastoral families thriving.", [("p-animal-health-care.html", "Animal health care"), ("p-agriculture-development.html", "Grazing land")], FX_GRASS),
-    slide("g09", "Community · Since 1989", "Built by villages, <br> together.", "In 200+ villages, people lead – from the 2001 earthquake rebuild to today's water, farm and school projects.", [("about.html", "Our story"), ("contact.html", "Join us")], FX_SUN),
+    slide("g09", "Community · Since 1989", "Built by villages, <br> together.", "In 250+ villages, people lead – from the 2001 earthquake rebuild to today's water, farm and school projects.", [("about.html", "Our story"), ("contact.html", "Join us")], FX_SUN),
 ])
 SLIDER = '<div class="hero slider" aria-roledescription="carousel" aria-label="Featured programs">%s<div class="hctl"><button class="pv" aria-label="Previous slide">&#8249;</button><span class="dts">%s</span><button class="nx" aria-label="Next slide">&#8250;</button></div>%s</div>' % (SLIDES, "".join('<button aria-label="Slide %d"%s></button>' % (k + 1, ' class="on"' if k == 0 else "") for k in range(5)), WAVE("#f7f1e3"))
 
@@ -597,7 +908,7 @@ YR = "".join('<span class="m">%s</span><div class="mo">%s</div>' % (m, "".join('
 
 # ---- Gallery page: photos grouped by project / event ----
 GROUPS = [
-    ("jal", "Kutch Jal Mandir Abhiyan", "p-kutch-jal-mandir-abhiyan.html", "Reviving traditional village tanks with the community, 2012–2024."),
+    ("jal", "Kutch Jal Mandir Abhiyan", "p-kutch-jal-mandir-abhiyan.html", "Reviving traditional village tanks with the community – 392 tanks in 196 villages since 2012."),
     ("aerial", "Aerial views · 2024", "p-water-conservation.html", "Drone photos of village tanks, Aug–Sep 2024."),
     ("watershed", "Watershed & check dams", "p-water-conservation.html", "Check dams and watershed works holding monsoon water."),
     ("wasmo", "WASMO – drinking water", "p-decentralized-drinking-water-supply-scheme-project.html", "Community-managed drinking water schemes."),
@@ -625,6 +936,8 @@ PHOTOS = [
     ('jal', 'jal-14.jpg', 'Tank full after monsoon', 720, 330),
     ('jal', 'jal-15.jpg', 'Women at the filled tank', 720, 406),
     ('jal', 'jal-16.jpg', 'Cattle drinking at the tank', 720, 332),
+    ('jal', 'jal-17.jpg', 'A revived talav, full after the rains', 720, 720),
+    ('jal', 'jal-18.jpg', 'Still water at a revived talav', 720, 720),
     ('aerial', 'aerial-01.jpg', 'Revived tank from the air', 720, 406),
     ('aerial', 'aerial-02.jpg', 'Tank and embankment, aerial view', 720, 406),
     ('aerial', 'aerial-03.jpg', 'Village tanks after monsoon', 720, 406),
@@ -658,6 +971,7 @@ PHOTOS = [
     ('gauchar', 'gauchar-03.jpg', 'Plantation on Gauchar land', 617, 410),
     ('gauchar', 'gauchar-04.jpg', 'Pilot project inauguration', 705, 366),
     ('gauchar', 'gauchar-05.jpg', 'Tree plantation drive', 720, 474),
+    ('gauchar', 'gauchar-06.jpg', 'Trees and grass on restored common land', 720, 400),
     ('animal', 'animal-01.jpg', 'Livestock health camp', 720, 646),
     ('animal', 'animal-02.jpg', 'Checking sheep', 720, 404),
     ('animal', 'animal-03.jpg', 'Ear tag and vaccine', 475, 338),
@@ -806,7 +1120,11 @@ IMPL_LOGOS = [("setu-logo", "Setu Abhiyan"), ("gss-logo", "Shri Gram Swaraj Sang
 ALL_SUPPORTERS = ["Ministry of Rural Development, GoI", "Ministry of Wasteland Development, GoI", "Ministry of Water Resources, GoG", "Castrol Oil India",
     "Water & Sanitation Management Organisation", "Kutch Nav Nirman Abhiyan", "National Dairy Development Board – NDDB", "Indian Immunological Laboratory – IIL",
     "Tata Power", "Coastal Gujarat Power Limited", "Aarti Foundation, Mumbai", "Concern India Foundation, Mumbai", "Adani Foundation", "HPCL Mittal Foundation",
-    "Welspun Foundation", "Galaxy Surfactants Pvt Ltd", "Indian Military – Bhuj Station", "Mitsu Foundation", "Bhojay Sarvodaya Trust", "SPM Foundation"]
+    "Welspun Foundation", "Galaxy Surfactants Pvt Ltd", "Indian Military – Bhuj Station", "Mitsu Foundation", "Bhojay Sarvodaya Trust", "SPM Foundation",
+    # added from the Trust's 2026 brochure, website notes and Jal Mandir records
+    "Reliance Foundation", "Powerica Renewable Infra Pvt Ltd", "Leshark Global LLP", "JNK Lifters Pvt Ltd", "Agrocel Industries, Bhuj", "Meghdhar Welfare Foundation",
+    "Kutchi Jain Foundation, Mumbai", "Save the Children", "Gujarat Energy Development Agency – GEDA", "Forest Department, Kutch", "Military Engineering Services, Kutch",
+    "Head Held High, Bangalore", "Setu Abhiyan", "Shri Gram Swaraj Sangh", "MANSI, Bidada", "SATVIK", "Shri Pravinbhai Chheda, SPM Group", "Shri Vishrambhai Patel, Surya Varsani Academy"]
 
 def partners_html():
     card = lambda f, n, hidden=False: '<div class="pl"%s title="%s"><img src="img/partners/%s.png" alt="%s" loading="lazy"></div>' % (' aria-hidden="true"' if hidden else "", E(n), f, "" if hidden else E(n))
@@ -816,12 +1134,12 @@ def partners_html():
     return ('<section class="alt-bg partners"><div class="wrap">'
             '<div class="sh reveal"><div><div class="kick">Supporters</div><h2 style="margin:0">Funding &amp; implementing partners</h2>'
             '<p style="margin:.5em 0 0;color:var(--muted);max-width:560px">Government bodies, foundations and CSR partners who have worked with the Trust across Kutch.</p></div>'
-            '<div class="pstats"><div><b data-count="20">0</b><span>supporting agencies</span></div><div><b data-count="15">0</b><span>funding partners</span></div><div><b data-count="4">0</b><span>implementing partners</span></div></div></div>'
+            f'<div class="pstats"><div><b data-count="{len(ALL_SUPPORTERS)}">0</b><span>supporters</span></div><div><b data-count="{len(FUNDING_LOGOS)}">0</b><span>funding partners</span></div><div><b data-count="{len(IMPL_LOGOS) + 2}">0</b><span>implementing partners</span></div></div></div>'
             '<div class="plabel reveal"><span>Funding partners</span><small>Hover to pause</small></div>'
             f'<div class="marquee reveal"><div class="mq-track">{track}</div></div>'
             '<div class="plabel reveal"><span>Implementing partners</span></div>'
             f'<div class="pimpl">{impl}</div>'
-            f'<details class="allsup reveal"><summary><span>View all 20 supporting agencies</span><i></i></summary><div class="supchips">{chips}</div></details>'
+            f'<details class="allsup reveal"><summary><span>View all {len(ALL_SUPPORTERS)} supporters</span><i></i></summary><div class="supchips">{chips}</div></details>'
             '</div></section>')
 
 # ---- Latest updates (news, events, milestones, media) ----
@@ -830,6 +1148,93 @@ def partners_html():
 #   type: story | milestone | event | media             img: card image under new/img (no .jpg)
 #   clip: newspaper clipping under new/img/updates (media posts)   link/link_label: optional button
 UPDATES = [
+    # ---- from the Trust's press clippings and papers (rawdataforkfffdtwebsite/), December 2026 ----
+    dict(slug="bhada-self-reliant-in-fodder", date="2026-08-03", when="3 Aug 2026", type="media", source="Kutchmitra (Krushimitra)",
+         title="Bhada becomes self-reliant in fodder", img="updates/kutchmitra-2026-bhada-fodder", clip="kutchmitra-2026-bhada-fodder",
+         summary="Kutchmitra's farm page tells how Bhada brought 125 acres of its grazing land back to life with the Trust, the panchayat and donors.",
+         body=["Kutchmitra's Krushimitra page called Bhada, in Mandvi taluka, 'self-reliant in cow fodder'. With the Trust, the Gram Panchayat, donors and other organisations working together, 125 acres of the village's common grazing land (gauchar) have been brought back to life.",
+               "For four years Napier grass and jowar have been grown on 40 acres, and 200 gunda trees have been planted around the fodder plots. Micro-drip irrigation on 15 acres was set up with the support of Concern India Foundation and Reliance Foundation.",
+               "Bhada no longer has to buy fodder from outside for its cattle – a model, the paper says, of what a village, its panchayat and its donors can do together."],
+         link="p-agriculture-development.html", link_label="Grazing land development"),
+    dict(slug="native-seed-season-nani-nagalpar", date="2026-07-24", when="24 Jul 2026", type="media", source="Divya Bhaskar",
+         title="Native seed distribution begins at Nani Nagalpar", img="updates/bhaskar-2026-native-seed-nani-nagalpar", clip="bhaskar-2026-native-seed-nani-nagalpar",
+         summary="With Welspun Foundation, the Wel Netrutva Krishi Seva Kendra began giving out native seed: 6,000 kg from Nani Nagalpar this year, and over 12,000 kg across all centres.",
+         body=["Divya Bhaskar reported that the distribution of native (desi) seed began at the Wel Netrutva Krishi Seva Kendra at Nani Nagalpar, Anjar taluka – organised by KFFFDT with the support of Welspun Foundation – to bring back traditional seeds that were disappearing.",
+               "The Trust has run this campaign on a large scale since 2018. According to the report, more than one lakh kg of native seed has been shared so far, and more than 160 dryland farmers now grow native seed themselves.",
+               "This year 6,000 kg is to go out from Nani Nagalpar and more than 12,000 kg through all the centres – seeds such as Gundri jowar, Gulabi guvar, til, desi bajra, moong and math that suit Kutch's rainfed farms."],
+         link="p-agriculture-development.html", link_label="Anmol Beej Bank"),
+    dict(slug="jal-mandir-392-tanks", date="2026-01-01", when="2026", type="milestone", source="KFFFDT brochure 2026",
+         title="Kutch Jal Mandir Abhiyan: 392 tanks in 196 villages", img="gal/jal-17",
+         summary="The campaign has now revived 392 village tanks in 196 villages, for ₹650.05 lakh – 45% of it paid by the villagers themselves.",
+         body=["According to the Trust's 2026 brochure, the Kutch Jal Mandir Abhiyan has revived 392 traditional village tanks in 196 villages since 2012.",
+               "The total cost is ₹650.05 lakh: ₹356.55 lakh as project support (54.85%) and ₹293.5 lakh from the communities (45.15%), mostly as tractors, labour and cash. The brochure counts more than 4 lakh animals and 3 lakh people who benefit.",
+               "Season by season, from the Jal Mandir records: 112 tanks from 2012 to 2021, 160 in 2022, 61 in 2023–24 and 56 between December 2024 and June 2025."],
+         link="p-kutch-jal-mandir-abhiyan.html", link_label="See the project"),
+    dict(slug="water-warriors-of-kutch", date="2025-10-04", when="4 Oct 2025", type="media", source="Indian Masterminds",
+         title="'Water Warriors of Kutch' – Indian Masterminds", img="gal/jal-15",
+         summary="Indian Masterminds told the Jal Mandir story with former Kutch Collector Remya Mohan and the Trust's director Jayesh Lalka: nearly 390 ponds since 2012, and a goal of 500.",
+         body=["Indian Masterminds wrote about the Kutch Jal Mandir Abhiyan as a people-led answer to drought: since 2012 nearly 390 ponds have been built or renovated across Kutch, with a goal of more than 500.",
+               "“When we started this program in 2012, we called upon people to support us,” the Trust's director Jayesh Lalka told the magazine. “All excavation material, transportation, support of tractors, everything came from the people – villagers, farmers, and livestock owners.”",
+               "Former Kutch Collector Remya Mohan recalled the drought of 2017, “like one that occurs once in 30 years”, when the administration extended the community campaign into a drive for a drought-free Kutch. Villagers said that when bore wells run dry the ponds still hold water, so herds no longer have to migrate far in search of it."],
+         link="p-kutch-jal-mandir-abhiyan.html", link_label="See the project"),
+    dict(slug="389-tanks-across-kutch", date="2025-08-04", when="4 Aug 2025", type="media", source="Divya Bhaskar",
+         title="389 tanks across Kutch, built with the villages", img="updates/bhaskar-2025-389-tanks", clip="bhaskar-2025-389-tanks",
+         summary="Divya Bhaskar counted 389 Jal Mandir tanks built across Kutch from 2012 to 2025 – ₹6.50 crore in all, 45% paid by the villagers – and a next target of 501.",
+         body=["In its 'Monday Positive' feature, Divya Bhaskar reported that from 2012 to 2025 the Kutch Jal Mandir Abhiyan built 389 tanks across the district for people, herds and wildlife, working every month from March to July with machines, engineering help and voluntary labour from nearby villages.",
+               "The villagers trusted the campaign and paid ₹2.93 crore – 45% of the ₹6.50 crore cost – while donors gave ₹3.57 crore.",
+               "Lakhpat, declared 'no source' for drinking water, got the most tanks. In Bhuj taluka 22 were built at Sedata, Bharapar, Surajpar and Sanosara; two serve camels, one at Hanuman Bet in Khadir serves wild asses, and one at Malu Wandh – 49 km from Rapar, near the border – serves families far from any town. The next target is 501 tanks."],
+         link="p-kutch-jal-mandir-abhiyan.html", link_label="See the project"),
+    dict(slug="pest-traps-at-pantiya", date="2025-08-04", when="4 Aug 2025", type="media", source="Kutchmitra (Krushimitra)",
+         title="Pheromone traps instead of pesticide at Pantiya", img="updates/kutchmitra-2025-ipm-pantiya", clip="kutchmitra-2025-ipm-pantiya",
+         summary="With Welspun Foundation, the Trust brought integrated pest management to 350 acres at Pantiya in Anjar – a first in Kutch.",
+         body=["Kutchmitra's farm page reported that at Pantiya village in Anjar taluka the Trust and Welspun Foundation set up pheromone traps and sticky pads on 350 acres – the first such effort in Kutch.",
+               "The traps catch pests before they multiply, so farmers need far less chemical pesticide – part of the Trust's push for chemical-free farming through its Bio Resource Centres."],
+         link="p-agriculture-development.html", link_label="Agriculture development"),
+    dict(slug="kalara-wandh-pupils-plant-trees", date="2025-06-02", when="2 Jun 2025", type="media", source="Divya Bhaskar",
+         title="Kalara Wandh's pupils plant 2,000 trees", img="updates/bhaskar-2025-kalara-wandh-trees", clip="bhaskar-2025-kalara-wandh-trees",
+         summary="Before their new school building opened, the teacher and pupils of Kalara Wandh in Lakhpat planted 2,000 trees as the 'Sundar Van Bal Vatika'.",
+         body=["Divya Bhaskar reported that the children of Kalara Wandh, a small herders' settlement in Lakhpat taluka, spent their summer holiday planting about 2,000 trees around their school with its only teacher and the villagers, before the building was inaugurated.",
+               "The primary school started in 2017. After years of studying in the open, the children now have three rooms; 60 pupils study in classes 1 to 8.",
+               "The planting – palms, neem, tamarind, date palms, jamun, gulmohar and more – was supported by Concern India Foundation, with KFFFDT and Setu Abhiyan. A fence, a gate and a pipeline from the nearby tank keep the young trees safe and watered."],
+         link="p-primary-education-for-unreached-community.html", link_label="Education"),
+    dict(slug="bhada-stores-rain-grows-fodder", date="2024-12-09", when="9 Dec 2024", type="media", source="Divya Bhaskar",
+         title="Bhada stores 4 crore litres of rain and grows its own fodder", img="updates/bhaskar-2024-bhada-gauchar", clip="bhaskar-2024-bhada-gauchar",
+         summary="Divya Bhaskar told how Bhada cleared 100 acres of its gauchar, grew 1,500 maund of fodder and now sells 700 litres of milk a day.",
+         body=["In its 'Monday Positive' feature, Divya Bhaskar described how the small village of Bhada in Mandvi taluka, working together, deepened its tank to hold about 4 crore litres more rainwater and cleared 100 acres of its 400-acre gauchar of Gando Baval with a JCB, with the help of the Trust's Jayesh Lalka.",
+               "For three years about 1,500 maund of fodder has grown there each year, and the village now sells about 700 litres of milk a day.",
+               "Gifts from villagers and supporters pay for the work. Reliance Foundation set up drip irrigation on three acres, and Concern India Foundation fenced 20 acres."],
+         link="p-agriculture-development.html", link_label="Grazing land development"),
+    dict(slug="handbook-for-herders", date="2024-08-19", when="19 Aug 2024", type="media", source="Divya Bhaskar",
+         title="A handbook on traditional animal care", img="updates/bhaskar-2024-herders-handbook", clip="bhaskar-2024-herders-handbook",
+         summary="With Welspun Foundation, the Trust prepared a booklet on traditional remedies, vaccination and good animal husbandry for the milk collection centres of 20 villages.",
+         body=["Under Welspun Foundation's Wel-Netrutva programme, KFFFDT prepared a booklet on traditional veterinary remedies, vaccination and good animal husbandry. Anjar MLA Trikambhai Chhanga released it, with Welspun's Sanjeev Ranjan and Girish Mathur and the Trust's Jayesh Lalka present.",
+               "Copies are kept at the milk collection centres of 20 villages, so herders can treat common ailments at home with plants they already have, vaccinate on time and save on costly treatment."],
+         link="p-animal-health-care.html", link_label="Animal health care"),
+    dict(slug="jangi-women-plant-trees", date="2024-08-07", when="7 Aug 2024", type="media", source="Divya Bhaskar",
+         title="70 women plant trees at Jangi", img="updates/bhaskar-2024-jangi-plantation", clip="bhaskar-2024-jangi-plantation",
+         summary="Jangi Gram Panchayat held a plantation at the Meghwal community's Nirvan Dham: 70 women planted 250 saplings, with fencing from the Trust.",
+         body=["Divya Bhaskar reported a tree-planting programme by Jangi Gram Panchayat (Bhachau taluka) at the Meghwal community's Nirvan Dham. Led by the sarpanch and to the beat of the dhol, about 70 women planted some 250 saplings – banyan, neem, tamarind, umaro, gulmohar and more.",
+               "The Trust, with Concern India Foundation, provided the wire fencing that protects them; drip irrigation is to follow after the rains. Setu Abhiyan and Unnati also took part."],
+         link="p-agriculture-development.html", link_label="Tree plantation"),
+    dict(slug="bio-resource-centre-nani-nagalpar", date="2024-07-01", when="2024", type="media", source="Kutchmitra (Krushimitra)",
+         title="Bio Resource Centre at Nani Nagalpar: feeding the soil", img="updates/kutchmitra-2024-brc-nani-nagalpar", clip="kutchmitra-2024-brc-nani-nagalpar",
+         summary="Kutchmitra's farm page visited the Trust's second Bio Resource Centre, at Nani Nagalpar, which serves farmers of about 20 villages.",
+         body=["Kutchmitra's Krushimitra page described the Trust's work to bring the soil back to life with chemical-free farming. The first Bio Resource Centre opened at Nani Khakhar in Mandvi taluka – the first in Gujarat – and a second at Nani Nagalpar in Anjar taluka in August 2023, now used by farmers of about 20 villages.",
+               "The centres make bio-inputs such as Micro BX for soil microbes, Micro BXP for crop protection and Bhu Shakti granular manure, along with micronutrient mixes. A litre of Micro BX, enough for an acre, costs about ₹1,500 in the market but ₹120 at the centre.",
+               "Project manager Rajubhai Chavda and agriculture expert Dhruti Panchani guide the farmers, under the direction of the Trust's Jayesh Lalka."],
+         link="p-agriculture-development.html", link_label="Bio Resource Centres"),
+    dict(slug="krishi-seva-kendra-nani-nagalpar", date="2024-04-07", when="Apr 2024", type="media", source="Newspaper clipping",
+         title="Krishi Seva Kendra opens at Nani Nagalpar", img="updates/clipping-2024-ksk-nani-nagalpar", clip="clipping-2024-ksk-nani-nagalpar",
+         summary="With Welspun Foundation, the Wel Netrutva Krishi Seva Kendra opened at Nani Nagalpar (Anjar), aiming to build Gujarat's largest native seed bank.",
+         body=["A newspaper report from Anjar described the opening of the Wel Netrutva Krishi Seva Kendra at Nani Nagalpar, set up by Welspun Foundation with the Gram Panchayat and KFFFDT. Welspun Foundation's director Harishchandra Gupta, sarpanch Shamjibhai Hirani and Welspun's Sanjeev Ranjan inaugurated it.",
+               "The centre promotes native seeds and chemical-free farming, and its Bio Resource Centre trains farmers in using beneficial bacteria, integrated pest management and soil and water testing. Welspun Foundation spoke of building Gujarat's largest native seed bank, and the guests planted trees by the village tank."],
+         link="p-agriculture-development.html", link_label="Agriculture development"),
+    dict(slug="native-seeds-lifeline-of-dry-farming", date="2022-02-28", when="28 Feb 2022", type="media", source="Kutchmitra",
+         title="Native seeds: a lifeline for dry farming", img="updates/kutchmitra-2022-native-seeds", clip="kutchmitra-2022-native-seeds",
+         summary="Kutchmitra wrote about the Trust's campaign with Aarti Foundation to bring native seeds back to the dry farms of the Khadir area.",
+         body=["Kutchmitra's farm column called native seed 'the lifeline of dry farming' and reported on a new campaign by KFFFDT and Aarti Foundation in the villages of the Khadir area, where farmers growing native seed were pleased with their harvests.",
+               "Native varieties of millet, sorghum, pulses and oilseeds need little water and no chemical inputs, and give fodder as well as grain – which is why the Trust's Anmol Beej Bank keeps and shares them."],
+         link="p-agriculture-development.html", link_label="Anmol Beej Bank"),
     dict(slug="story-video-dry-beds-to-full-tanks", date="2026-11-21", when="Nov 2026", type="story", source="KFFFDT",
          title="New story video: From dry beds to full tanks", img="updates/story-video",
          summary="A 75-second film, with voice-over, on how Kutch's villages bring their old tanks back to life – made from our own field photos.",
@@ -870,7 +1275,7 @@ UPDATES = [
          title="Brucellosis vaccination for livestock in 11 villages of Mundra", img="updates/bhaskar-brucellosis-vaccination", clip="bhaskar-brucellosis-vaccination",
          summary="Divya Bhaskar reported a vaccination drive to protect dairy animals from brucellosis in 11 villages, with the support of Adani Foundation and other organisations.",
          body=["Divya Bhaskar reported that, under Adani Foundation's CSR programme in Mundra, dairy animals in 11 villages were being vaccinated against brucellosis – a bacterial disease that can cause abortion in cattle and buffaloes and can also spread to people.",
-               "The work is carried out by Kutch Fodder Fruit & Forest Development Trust with the National Dairy Development Board, Kutch Nav Nirman Abhiyan and other organisations. According to the report, the programme has run since 2012 and more than 45,000 female animals have been vaccinated."],
+               "The work is carried out by Kutch Fodder Fruit & Forest Development Trust in the foundation's villages. According to the report, Kutch's brucellosis programme with the National Dairy Development Board, Kutch Nav Nirman Abhiyan and partner NGOs has run since 2012 in about 200 villages and has vaccinated more than 45,000 female animals; the Trust has also done this work for five years in 19 villages of Mandvi taluka with Tata Power."],
          link="p-animal-health-care.html", link_label="Animal health care"),
     dict(slug="pabasari-jal-mandir-kumbhardi", date=None, when="", type="event", source="Newspaper report",
          title="Pabasari Jal Mandir revival begins at Kumbhardi, Bhachau", img="updates/pabasari-kumbhardi-jal-mandir", clip="pabasari-kumbhardi-jal-mandir",
@@ -879,6 +1284,7 @@ UPDATES = [
                "The idea to deepen the tank and clear the surrounding waste and babool came from the village sarpanch, Devshibhai Rabari. Setu Abhiyan and the Gram Panchayat supported the work, and villagers contributed tractors. Jayesh Lalka praised the community's participation."],
          link="p-kutch-jal-mandir-abhiyan.html", link_label="Kutch Jal Mandir Abhiyan"),
 ]
+UPDATES.sort(key=lambda u: u["date"] or "", reverse=True)   # newest first; undated clippings last
 UTYPE = {"story": "Story", "milestone": "Milestone", "event": "Event", "media": "In the media"}
 UPDATES.sort(key=lambda u: u["date"] or "0000", reverse=True)
 
@@ -940,7 +1346,7 @@ RAIN_SECTION = f"""<section class="alt-bg"><div class="wrap"><div class="sub-h r
 <div class="bigs"><div class="g"><b data-count="13">0</b><span>rainy days in a typical year</span></div><div><b data-count="352">0</b><span>days with no rain at all</span></div></div>
 <div class="legend"><span><b style="background:#2f86c0"></b>rainy day (monsoon; dates illustrative)</span><span><b style="background:#d9cdb0"></b>dry day · one row per month</span><button class="replay" type="button">↻ Replay</button></div></div>
 </div>
-<div class="tankcol">{TANK}<div class="tbig">+<b data-count="8835">0</b> <small>lac litres</small></div><p style="margin:.2em 0 .6em"><b style="color:var(--green)"><span data-count="332">0</span> village tanks</b> revived since 2012</p>
+<div class="tankcol">{TANK}<div class="tbig"><b data-count="392">0</b> <small>village tanks</small></div><p style="margin:.2em 0 .6em"><b style="color:var(--green)">in <span data-count="196">0</span> villages</b> revived since 2012</p>
 <p style="color:var(--muted);font-size:.95rem">Every Jal Mandir gets a name plate with the donor's name.</p>
 <a class="btn" href="support.html?program=jal">Fund a Jal Mandir tank</a> &nbsp; <a class="btn ghost" href="p-kutch-jal-mandir-abhiyan.html">See the project</a></div></div></div></section>"""
 
@@ -1020,18 +1426,18 @@ FFF_ICON = {
 FFF_TABS = [
     dict(key="fodder", label="Fodder", scene=_fodder, tag="Fodder security", h="Green fodder for the dry months",
          p="Livestock needs fodder all year, even when the rain fails. We give fodder seeds to rainfed farmers and Napier (NB21) green-fodder cuttings to irrigated farmers, develop village grazing land (gauchar) and help families build fodder storage sheds.",
-         big=("1421800", 0, "green-fodder cuttings given to farmers"),
-         mini=[("1090", "farmers in the fodder security project"), ("170", "acres of grazing land developed"), ("278", "farmers with fodder storage sheds")],
+         big=("1800000", 0, "Napier green-fodder cuttings given out – 18 lakh and counting"),
+         mini=[("1464", "farmers growing Napier"), ("160", "acres of grazing land in 4 villages"), ("278", "farmers with fodder storage sheds")],
          links=[("p-agriculture-development.html", "See agriculture &amp; fodder")]),
     dict(key="fruit", label="Fruit", scene=_fruit, tag="Horticulture", h="Fruit trees on dry farms",
          p="Fruit plants give rainfed farms a crop that lasts for years. Alongside saplings, farmers get soil and water testing at our Krishi Seva Kendra and chemical-free farming support from the Bio Resource Centre.",
          big=("21725", 0, "fruit plants promoted with farmers"),
-         mini=[("1870", "farmers supported by the Bio Resource Centre"), ("1400", "farmers in agriculture extension"), ("1", "Krishi Seva Kendra with a soil &amp; water lab")],
+         mini=[("2860", "farmers at our 3 Bio Resource Centres"), ("1400", "farmers in agriculture extension"), ("1", "Krishi Seva Kendra with a soil &amp; water lab")],
          links=[("p-agriculture-development.html", "See agriculture")]),
     dict(key="forest", label="Forest", scene=_forest, tag="Tree plantation", h="Bringing the trees back",
-         p="The Trust began in 1989 because trees were disappearing from Kutch, and rainfall and harvests suffered with them. Today we plant trees with villages and with the Indian Army in Bhuj, and broadcast seed balls on open land.",
-         big=("8", 0, "tree-plantation projects"),
-         mini=[("26.25", "Rs. lacs invested in plantation", 2), ("=1989", "the year we began, to bring the green back"), ("=Seed balls", "broadcast on open grazing land")],
+         p="The Trust began in 1989 because trees were disappearing from Kutch, and rainfall and harvests suffered with them. Today villages plant native trees on panchayat land with our help, we plant with the Indian Army in Bhuj, and we broadcast seed balls on open land.",
+         big=("12000", 0, "native trees planted at 15 sites"),
+         mini=[("35000", "seed balls broadcast on open land"), ("26.25", "Rs. lacs invested in plantation", 2), ("=1989", "the year we began, to bring the green back")],
          links=[("about.html", "Why we began"), ("p-agriculture-development.html", "See tree plantation")]),
 ]
 
@@ -1097,46 +1503,46 @@ X3D_SVG = lambda k: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 
 # Programs: one pin each on the 3D map. lat/lon is where the program's pin (and its 3D props) sit.
 X3D = [
-    dict(id="jal", short="Jal Mandir", kick="Kutch Jal Mandir Abhiyan", title="Village tanks, revived together", lat=23.343, lon=70.263, where="332 village tanks across Kutch, 2012–2024", color="#3b97cf",
-         stat=["332", "village tanks revived since 2012"],
+    dict(id="jal", short="Jal Mandir", kick="Kutch Jal Mandir Abhiyan", title="Village tanks, revived together", lat=23.343, lon=70.263, where="392 village tanks in 196 villages, 2012–2026", color="#3b97cf",
+         stat=["392", "village tanks revived in 196 villages since 2012"],
          text="Old village tanks are desilted with the community: the project pays for an excavator, villagers bring their tractors, and the silt goes back to strengthen bunds and fields.",
-         facts=[["8,835 lac L", "water storage added"], ["43%", "of the cost carried by villagers"]], link="p-kutch-jal-mandir-abhiyan.html", link_label="Open Jal Mandir"),
+         facts=[["₹650 lakh", "spent on the tanks so far"], ["45%", "of it paid by the villagers"]], link="p-kutch-jal-mandir-abhiyan.html", link_label="Open Jal Mandir"),
     dict(id="water", short="Check dams", kick="Water conservation", title="Holding the rain where it falls", lat=22.993, lon=69.026, where="Watershed works in Abdasa and across Kutch", color="#2f86c0",
          stat=["705", "water structures built"],
          text="Storage and percolation tanks, check dams, farm ponds and recharge wells keep rainwater in the village and push it back into the ground.",
          facts=[["141", "storage tanks"], ["134", "farm ponds"]], link="p-water-conservation.html", link_label="Open water conservation"),
     dict(id="drink", short="Drinking water", kick="Drinking water · WASMO", title="Water schemes run by the village", lat=23.350, lon=69.265, where="Abdasa, Nakhatrana and Lakhpat talukas", color="#4aa7bf",
-         stat=["37", "villages with community-run water schemes"],
+         stat=["56+", "villages with community-run water schemes"],
          text="Under WASMO, village committees build and manage their own drinking-water schemes, with roof-top rainwater harvesting at schools.",
-         facts=[["₹620.82 lac", "invested in village schemes"], ["9", "roof-top harvesting systems"]], link="p-decentralized-drinking-water-supply-scheme-project.html", link_label="Open drinking water"),
+         facts=[["2007", "Kandhay: Abdasa's first Nirmal Gram"], ["9", "roof-top harvesting systems"]], link="p-decentralized-drinking-water-supply-scheme-project.html", link_label="Open drinking water"),
     dict(id="fodder", short="Fodder", kick="Fodder security", title="Green fodder for village cattle", lat=22.879, lon=69.516, where="Farmers across Kutch; grazing-land pilot at Nani Khakhar", color="#5f9e4f",
-         stat=["14,21,800", "Napier (NB21) green-fodder cuttings"],
+         stat=["18 lakh+", "Napier (NB21) green-fodder cuttings"],
          text="Fodder seeds for rainfed farmers, Napier cuttings for irrigated farms, grazing land for the village herd and sheds to store dry fodder.",
-         facts=[["1,090", "farmers in the fodder project"], ["170 acres", "grazing land developed"]], link="p-agriculture-development.html", link_label="Open agriculture"),
-    dict(id="fruit", short="Fruit & seeds", kick="Agriculture development", title="Orchards, seeds and healthy soil", lat=22.843, lon=69.275, where="Krishi Seva Kendras and native-seed centres across Kutch", color="#e08326",
-         stat=["21,725", "fruit plants promoted"],
+         facts=[["1,464", "farmers growing Napier"], ["160 acres", "grazing land in 4 villages"]], link="p-agriculture-development.html", link_label="Open agriculture"),
+    dict(id="fruit", short="Fruit & seeds", kick="Agriculture development", title="Orchards, seeds and healthy soil", lat=22.843, lon=69.275, where="Krishi Seva Kendras, Bio Resource Centres and native-seed centres across Kutch", color="#e08326",
+         stat=["84,800 kg", "native seed given to 3,360 farmers"],
          text="Anmol Beej Bank – Gujarat's largest traditional seed bank – keeps local seeds alive, and the Bio Resource Centre helps farmers move to chemical-free farming.",
-         facts=[["1,870", "farmers at the Bio Resource Centre"], ["26", "villages on the Beej Rath route"]], link="p-agriculture-development.html", link_label="Open agriculture"),
+         facts=[["2,860", "farmers at 3 Bio Resource Centres"], ["88%", "lower fertiliser cost for them"]], link="p-agriculture-development.html", link_label="Open agriculture"),
     dict(id="forest", short="Forest", kick="Tree plantation", title="Bringing the trees back", lat=23.30, lon=69.73, where="With villages, and with the Indian Army in Bhuj", color="#3f7a4f",
-         stat=["8", "tree-plantation projects"],
+         stat=["12,000+", "native trees planted at 15 sites"],
          text="The Trust began in 1989 because trees were disappearing from Kutch. We plant with villages and with the Indian Army in Bhuj, and broadcast seed balls on open land.",
-         facts=[["₹26.25 lac", "invested in plantation"], ["1989", "the year we began"]], link="about.html", link_label="Why we began"),
+         facts=[["35,000+", "seed balls broadcast"], ["90%", "native trees in panchayat plantations"]], link="p-agriculture-development.html", link_label="Plantation & grazing land"),
     dict(id="animal", short="Animal health", kick="Animal health care", title="Healthy herds, healthy families", lat=22.839, lon=69.725, where="Pashupalak Mitra and livestock centres; 11 villages in Mundra", color="#a4492b",
-         stat=["45,000+", "animals vaccinated against brucellosis in Mundra since 2012"],
+         stat=["25,000+", "animals cared for in Mandvi and Mundra during the lumpy outbreak"],
          text="Pashupalak Mitra centres vaccinate female calves, test milk and blood for Brucella and run awareness camps with pastoral families.",
-         facts=[["3", "livestock service centres"], ["NDDB", "among our animal-health partners"]], link="p-animal-health-care.html", link_label="Open animal health"),
+         facts=[["25", "Abdasa villages in brucellosis control with NDDB"], ["3", "livestock service centres"]], link="p-animal-health-care.html", link_label="Open animal health"),
     dict(id="rebuild", short="Rebuilding", kick="Disaster management", title="After the 2001 earthquake", lat=23.17, lon=70.12, where="Earthquake relief and a village rebuilt", color="#c98a2b",
          stat=["134", "permanent houses built"],
          text="After the 2001 earthquake the Trust put up temporary shelters, then rebuilt a village with a school, community centre, drinking water, sanitation and solar street lights.",
          facts=[["174", "temporary shelters"], ["24", "houses repaired and retrofitted"]], link="p-natural-disaster-management.html", link_label="Open disaster relief"),
-    dict(id="school", short="Schools", kick="Primary education", title="A school where there was none", lat=23.66, lon=68.86, where="Lakhpat taluka and the edge of the Rann", color="#7d63b0",
+    dict(id="school", short="Schools", kick="Primary education", title="A school where there was none", lat=23.66, lon=68.86, where="Lakhpat taluka, the edge of the Rann and Bidada", color="#7d63b0",
          stat=["2", "schools for children the system missed"],
          text="Reaching the unreached: a Van Shala (forest school) at Kalara Wandh in Lakhpat, and a school for the children of salt-pan workers at Kadol, on the edge of the Rann.",
-         facts=[["Van Shala", "forest school, Lakhpat"], ["Agariya Shala", "for salt-pan workers' children"]], link="p-primary-education-for-unreached-community.html", link_label="Open education"),
-    dict(id="centres", short="Our centres", kick="Offices & field centres", title="Where the Trust works from", lat=23.130, lon=68.940, where="Registered at Kothara, run from Bhuj, field centres in three talukas", color="#2e5b3b",
-         stat=["200+", "villages in seven talukas of Kutch"],
-         text="Field centres bring farm advice, native seeds and animal care close to the villages: Samriddhi Krishi Seva Kendra at Nani Khakhar, Wel Netrutva Krishi Seva Kendra at Nani Nagalpar and Khadir Vistar Vikas Kendra at Ratanpar.",
-         facts=[["1989", "registered at Kothara, Abdasa"], ["5", "offices and field centres"]], link="contact.html", link_label="Addresses & contact"),
+         facts=[["60", "pupils at Kalara Wandh, classes 1–8"], ["2,000", "trees planted by the school, 2025"]], link="p-primary-education-for-unreached-community.html", link_label="Open education"),
+    dict(id="centres", short="Our centres", kick="Offices & field centres", title="Where the Trust works from", lat=23.130, lon=68.940, where="Registered at Kothara, run from Bhuj, field centres in four places", color="#2e5b3b",
+         stat=["250+", "villages in eight talukas of Kutch"],
+         text="Field centres bring farm advice, native seeds and animal care close to the villages: Samriddhi Krishi Seva Kendra at Nani Khakhar, Wel Netrutva Krishi Seva Kendra at Nani Nagalpar, Khadir Vistar Vikas Kendra at Ratanpar and the SPM Farm Bio Resource Centre near Punadi.",
+         facts=[["1989", "registered at Kothara, Abdasa"], ["6", "offices and field centres"]], link="contact.html", link_label="Addresses & contact"),
 ]
 for _d in X3D:
     _d["icon"] = _d["id"]
@@ -1187,11 +1593,27 @@ X3D_CSS = """
 .xcred{margin-top:9px;font-size:.64rem;line-height:1.4;color:#6b766c}.xtitle.mini .xlegend{display:none}.xtitle.mini .xcred{margin-top:4px}
 .xpin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:99px;border:1px solid rgba(255,255,255,.75);background:rgba(255,252,244,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:600 .8rem/1 Inter,sans-serif;color:var(--ink);white-space:nowrap;cursor:pointer;transform-origin:50% 100%;box-shadow:0 10px 24px -12px rgba(0,0,0,.45);transition:opacity .3s,background .3s,box-shadow .3s;will-change:transform}
 .xpin[hidden]{display:none}
+.xpins.many .xpin{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,252,244,.93)}.xpins.many .xpin.on,.xpins.many .xpin:hover{background:#fff}
 .xpin i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}.xpin svg{width:15px;height:15px}
 .xpin em{font-style:normal;min-width:20px;height:20px;padding:0 6px;margin:0 -5px 0 1px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,#fff);color:color-mix(in srgb,var(--c) 75%,#1d2a1f);font:700 .7rem/20px Inter,sans-serif;text-align:center}
 .xpin:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:calc(10px + var(--lift,0px));margin-left:-1px;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.25))}
 .xpin:hover,.xpin.on{background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent),0 14px 30px -12px rgba(0,0,0,.5)}
-.xpin.xi{gap:6px;padding:4px 10px 4px 4px;font-size:.74rem}.xpin.xi i{width:22px;height:22px}.xpin.xi svg{width:12px;height:12px}
+.xpin.xi{gap:6px;padding:4px 10px 4px 4px;font-size:.74rem}.xpin.xi span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.xpin.xi small{font:600 .68rem/1.2 Inter,sans-serif;color:#4c584d;margin-top:1px}.xpin.xi i{width:22px;height:22px}.xpin.xi svg{width:12px;height:12px}
+/* pin shapes: projects round, events a flag with their year, centres a house; taluka bubbles group many pins */
+.xpin.xi.k-event i{border-radius:4px 3px 3px 4px;clip-path:polygon(0 0,100% 0,78% 50%,100% 100%,0 100%)}.xpin.xi.k-centre i{border-radius:3px;clip-path:polygon(50% 0,100% 38%,100% 100%,0 100%,0 38%)}
+.xpin .yr{order:-1;font:700 .62rem/1 Inter,sans-serif;font-style:normal;padding:3px 6px;margin:0 2px 0 -2px;border-radius:99px;background:#1d2a1f;color:#fff;min-width:0;height:auto}
+.xpin.xi.later{opacity:.35}
+.xpin.xc{gap:8px;padding:5px 12px 5px 5px;background:rgba(255,252,244,.95)}.xpin.xc i{width:34px;height:34px;font:700 .78rem/1 Inter,sans-serif;color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.xpin.xc span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;font-size:.8rem}.xpin.xc small{font:600 .68rem/1.2 Inter,sans-serif;color:#4c584d}
+.xp-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-2px 0 10px;font-size:.74rem;color:#5d6a5e}.xp-key span{display:inline-flex;align-items:center;gap:5px}
+.xp-list .xp-key i,.xp-key i{width:12px;height:12px;border-radius:0;background:var(--c);box-shadow:none}.xp-key .k1 i{border-radius:50%}.xp-key .k2 i{clip-path:polygon(0 0,100% 0,78% 50%,100% 100%,0 100%)}.xp-key .k3 i{clip-path:polygon(50% 0,100% 38%,100% 100%,0 100%,0 38%)}
+.xp-evbar{display:none;align-items:center;gap:10px;margin:10px 0 4px;padding:8px 12px 8px 8px;border-radius:99px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85)}.xpanel.evm .xp-evbar{display:flex}
+.xe-play{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--c);color:#fff;display:grid;place-items:center;cursor:pointer}.xe-play svg{width:13px;height:13px}
+.xe-year{flex:1;min-width:0;accent-color:var(--c)}.xe-out{flex:none;min-width:38px;text-align:right;font:700 .9rem Fraunces,serif;color:color-mix(in srgb,var(--c) 75%,#1d2a1f)}
+.xp-list .yh{margin:8px 2px 2px;font:700 .72rem/1 Inter,sans-serif;letter-spacing:.08em;color:#6b766c;list-style:none}
+.xd-events{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border:0;border-radius:18px;background:rgba(255,255,255,.5);font:600 .82rem Inter,sans-serif;color:var(--ink);cursor:pointer;transition:background .25s}
+.xd-events:hover{background:#fff}.xd-events svg{width:16px;height:16px}.xd-events[aria-pressed=true]{background:#c98a2b;color:#fff}
 .xpin.crowd{gap:0;padding:4px}.xpin.crowd span,.xpin.crowd em{display:none}
 .xpin.pop{animation:xpop .6s cubic-bezier(.2,.8,.2,1.35) var(--d,0s) both}@keyframes xpop{from{opacity:0;scale:.3}}
 .xpin.off{opacity:0;pointer-events:none}
@@ -1206,7 +1628,7 @@ X3D_CSS = """
 .xp-back{display:none;align-items:center;gap:6px;max-width:62%;border:0;background:rgba(255,255,255,.65);border-radius:99px;padding:7px 13px 7px 9px;font:600 .8rem Inter,sans-serif;color:color-mix(in srgb,var(--c) 70%,#1d2a1f);cursor:pointer}
 .xp-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xp-back svg{width:15px;height:15px;flex:none}.xp-back:hover{background:#fff}
 .xpanel.item .xp-back{display:inline-flex}.xpanel.item .xp-kick{display:none}
-.xp-count{margin-left:auto;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.xp-count{margin-left:auto;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .xp-x{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.07);font-size:1.3rem;line-height:1;cursor:pointer;color:var(--ink)}.xp-x:hover{background:rgba(0,0,0,.13)}
 .xp-title{position:relative;font:700 1.6rem/1.15 Fraunces,serif;margin:10px 0 12px;color:var(--ink)}
 .xp-where{position:relative;display:flex;gap:8px;align-items:flex-start;margin:-4px 0 12px;font-size:.84rem;line-height:1.4;color:#4c584d}
@@ -1305,9 +1727,9 @@ X3D_CSS = """
 .xpanel{left:12px;right:12px;top:auto;bottom:100px;width:auto;transform:translateY(24px)}.xpanel.open{transform:none}
 .xp-in{padding:16px 18px;border-radius:24px;max-height:calc((100svh - var(--hh)) * .48)}.xpanel:not(.item) :is(.xp-stat,.xp-text,.xp-facts){display:none}.xp-img{aspect-ratio:2/1}.xtitle{transition:opacity .35s}.x3d.pan .xtitle{opacity:0;pointer-events:none}
 .xp-title{font-size:1.3rem;margin:6px 0 8px}.xp-stat b{font-size:1.5rem}.xp-text{font-size:.86rem;margin:10px 0}.xp-facts{margin-bottom:12px}
-.xpin span,.xpin em{display:none}.xpin,.xpin.xi{gap:0;padding:4px}.xpin.on span{display:inline}.xpin.on{gap:6px;padding-right:10px}
+.xpin span,.xpin em,.xpin.xi span{display:none}.xpin,.xpin.xi{gap:0;padding:4px}.xpin.on span{display:inline}.xpin.xi.on span{display:flex}.xpin.xi .yr{display:block;margin:0 3px 0 1px}.xpin.xc span{display:none}.xpin.on{gap:6px;padding-right:10px}
 .xdock{left:10px;right:10px;bottom:10px;transform:none;max-width:none;width:auto}.xd-places{flex:1}
-.xd-places button{width:62px;font-size:.64rem}.xd-places em{left:calc(50% + 7px)}.xd-tour span{display:none}.xd-tour,.xd-reset{padding:0 10px}
+.xd-places button{width:62px;font-size:.64rem}.xd-places em{left:calc(50% + 7px)}.xd-tour span,.xd-events span{display:none}.xd-events{padding:0 10px}.xd-tour,.xd-reset{padding:0 10px}
 .xmonths{left:auto;right:8px;bottom:auto;top:50%;transform:translateY(-42%);width:auto;padding:5px;border-radius:18px}
 .xm-head{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 0 4px}.xm-toggle{justify-content:center;padding:5px}.xm-season{order:1;padding:0}.xm-play{order:2}.xm-lab,.xm-season .xm-s,.xm-season .xm-dot{display:none}
 .xmonths:not(.closed) .xm-cur{display:inline}.xm-season{margin:0;font-size:.68rem}.xm-play{width:28px;height:28px}
@@ -1319,12 +1741,37 @@ X3D_CSS = """
 """
 
 
+def _when_key(it):
+    """yr: the year an item's date starts in (0 if undated); dk: YYYYMMDD for sorting events; tanks: Jal Mandir tanks in the row."""
+    import re
+    MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+    m = re.search(r"(?:(\d{1,2})\s+)?(?:([A-Za-z]{3,})\s+)?((?:19|20)\d\d)", it["when"])
+    yr = dk = 0
+    if m:
+        d, mon, y = m.groups()
+        mi = MON.index(mon[:3].lower()) + 1 if mon and mon[:3].lower() in MON else 0
+        yr, dk = int(y), int(y) * 10000 + mi * 100 + (int(d) if d and mi else 0)
+    n = re.match(r"(\d+) tanks", it["text"])
+    return dict(yr=yr, dk=dk, tanks=(int(n.group(1)) if n else 1) if "jal" in it["program"] else 0)
+
+
+def _pin_place(it):
+    """The second line of a map pin: the village (as the sheet spells it), or "X taluka" for taluka-wide work."""
+    import re
+    p = it["place"]
+    if (it["area"] and "t" in it["area"]) or re.match(r"(Villages|Milk centres) of", p):
+        return it["taluka"] + " taluka" if it["taluka"] else p
+    if len(p) > 18:
+        p = re.sub(r"\s*\(.*?\)", "", p).strip()
+    return p.split(",")[0] if len(p) > 24 else p
+
+
 def explore_body():
     n = {d["id"]: sum(d["id"] in it["program"] for it in X3D_ITEMS) for d in X3D}
     places = "".join('<button type="button" style="--c:%s" aria-current="false" aria-label="%s – %d on the map"><i>%s</i><span>%s</span><em aria-hidden="true">%d</em></button>'
                      % (d["color"], E(d["kick"]), n[d["id"]], X3D_SVG(d["icon"]), E(d["short"]), n[d["id"]]) for d in X3D)
     data = dict(programs=[dict(d, svg=X3D_SVG(d["icon"]), n=n[d["id"]]) for d in X3D],
-                items=[{k: it[k] for k in X3D_ITEM_KEYS} for it in X3D_ITEMS],
+                items=[dict({k: it[k] for k in X3D_ITEM_KEYS}, vil=_pin_place(it), **_when_key(it)) for it in X3D_ITEMS],
                 icons={k: X3D_SVG(k) for k in ("village", "taluka", "chat", "link", "mail", "more")},
                 types={k: dict(label=v, svg=X3D_SVG("t-" + k)) for k, v in X3D_TYPES.items()},
                 months=[dict(name=m, abbr=a, season=s, color=X3D_SEASON[s], text=t) for m, a, s, t in X3D_MONTHS])
@@ -1352,6 +1799,8 @@ def explore_body():
             '<div class="xp-top"><button class="xp-back" type="button">' + back + '<span></span></button><span class="xp-kick"></span><span class="xp-count"></span>'
             '<button class="xp-share" type="button" aria-label="Share" aria-haspopup="menu" aria-expanded="false" title="Share">' + X3D_SVG("share") + '</button>'
             '<button class="xp-x" type="button" aria-label="Close">×</button><div class="xp-menu" role="menu" hidden></div></div>'
+            '<div class="xp-evbar"><button class="xe-play" type="button" aria-pressed="false" aria-label="Play the events in order" title="Play">' + play + '</button>'
+            '<input class="xe-year" type="range" min="1989" max="2026" step="1" value="1989" aria-label="Year"><output class="xe-out">1989</output></div>'
             '<div class="xp-body"></div>'
             '<div class="xp-act"><a class="xp-give" href="support.html">' + X3D_SVG("heart") + '<span>Support this project</span></a>'
             '<div class="xp-row"><a class="xp-go" href="#"></a><button class="xp-prev" type="button" aria-label="Previous">←</button><button class="xp-next" type="button">Next →</button></div></div>'
@@ -1361,6 +1810,7 @@ def explore_body():
             '<button class="xm-play" type="button" aria-pressed="false" aria-label="Play the year, month by month" title="Play the year">' + play + '</button><b class="xm-season"></b></div><div class="xm-wrap">'
             '<div class="xm-list" id="xm-list" role="radiogroup" aria-label="Month shown on the map" style="--i:0"><span class="xm-glide"></span>' + months + '</div></div></div>'
             '<div class="xdock xg" role="toolbar" aria-label="Programs and view controls"><div class="xd-places">' + places + '</div><span class="xd-sep"></span>'
+            '<button class="xd-events" type="button" aria-pressed="false" title="All events, in date order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Events</span></button>'
             '<button class="xd-tour" type="button" aria-pressed="false">' + play + '<span>Tour</span></button>'
             '<button class="xd-reset" type="button" aria-label="Show all programs" title="Show all programs">' + reset + '</button></div>'
             '<div class="xload"><div class="xl-ring"></div><span>Building Kutch…</span></div>'
@@ -1392,7 +1842,7 @@ SUPPORT_CSS = """
 .sup-for .kick{color:color-mix(in srgb,var(--c) 75%,#1d2a1f)}.sup-for h2{font-size:1.4rem;margin:.15em 0 .2em}.sup-for p{margin:0 0 12px;color:var(--muted);font-size:.94rem;line-height:1.5}
 .sup-for label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.84rem;color:var(--muted)}
 .sup-for select{flex:1 1 200px;width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;font:500 .9rem Inter,sans-serif;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-.banks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.banks{display:grid;grid-template-columns:minmax(0,560px);gap:14px}
 .bank{padding:16px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line)}.bank h3{margin:0 0 2px;font-size:1.05rem}.bank .br{margin:0 0 10px;font-size:.84rem;color:var(--muted)}
 .bank dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:.9rem}.bank dt{color:var(--muted)}.bank dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .cp{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font:600 .74rem/1.6 Inter,sans-serif;color:var(--green);cursor:pointer}.cp:hover{border-color:var(--green)}.cp.ok{background:var(--green);border-color:var(--green);color:#fff}
@@ -1469,13 +1919,13 @@ def support_body():
     opts = ('<option value="">Where it is needed most</option><optgroup label="Programs">' + "".join('<option value="program:%s">%s</option>' % (d["id"], E(d["kick"])) for d in X3D)
             + '</optgroup><optgroup label="Projects and centres">' + "".join('<option value="project:%s">%s</option>' % (it["id"], E("%s (%s)" % (it["title"], _place(it)))) for it in give) + "</optgroup>")
     banks = "".join(f'<div class="bank"><h3>{E(b)}</h3><p class="br">{E(br)}</p><dl><dt>A/c no.</dt><dd>{ac}</dd><button class="cp" type="button" data-copy="{ac}" aria-label="Copy account number">Copy</button>'
-                    f'<dt>IFSC</dt><dd>{ifsc}</dd><button class="cp" type="button" data-copy="{ifsc}" aria-label="Copy IFSC">Copy</button></dl></div>' for b, br, ac, ifsc in BANKS)
+                    f'<dt>IFSC</dt><dd>{ifsc}</dd><button class="cp" type="button" data-copy="{ifsc}" aria-label="Copy IFSC">Copy</button><dt>MICR</dt><dd>{micr}</dd><span></span></dl></div>' for b, br, ac, ifsc, micr in BANKS)
     regs = dict(LEGAL_REGS)
     return (hero_page("Support our work", "Your gift goes to work in Kutch's villages – reviving tanks, growing fodder and keeping herds healthy, with the villagers themselves.")
             + f'<section><div class="wrap sup"><div class="sup-main">'
             '<div class="sup-for"><div class="ph"></div><div><div class="kick">You are supporting</div><h2>Where it is needed most</h2><p></p>'
             f'<label>Change: <select id="sup-sel">{opts}</select></label></div></div>'
-            '<h2><b>1</b>Transfer your gift</h2><p>By bank transfer (NEFT, RTGS or IMPS) to either of the Trust\'s accounts:</p>'
+            '<h2><b>1</b>Transfer your gift</h2><p>By bank transfer (NEFT, RTGS or IMPS) to the Trust\'s savings account:</p>'
             f'<div class="banks">{banks}</div><p class="acct">Account name: <b>Kutch Fodder Fruit &amp; Forest Development Trust</b></p>'
             '<h2><b>2</b>Tell us about it</h2><p>So the Trust can thank you, put your gift to the work you chose and send your receipt.</p>'
             '<div class="sup-form"><form id="sf" novalidate>'
@@ -1489,7 +1939,7 @@ def support_body():
             '<button class="btn ghost again" type="button">Back to the form</button></div></div></div>'
             '<aside class="sup-side">'
             '<div class="sup-card tax"><h3>Tax benefit</h3><p>The Trust is registered under sections 80G and 12A of the Income Tax Act, so gifts to it qualify for deduction under section 80G. Send your PAN with your details to get your receipt.</p>'
-            f'<dl><dt>80G</dt><dd>{E(regs["80G Certificate No."])}</dd><dt>12A</dt><dd>{E(regs["12AA Certificate No."])}</dd><dt>PAN</dt><dd>{E(regs["PAN"])}</dd></dl></div>'
+            f'<dl><dt>80G</dt><dd>{E(regs["80G Certificate No."])}</dd><dt>12A</dt><dd>{E(regs["12AA Certificate No."])}</dd><dt>Renewed</dt><dd>80G {E(regs["80G(5) renewal"].split(" –")[0])} · 12AB {E(regs["12AB(1)(b) renewal"].split(" –")[0])}, valid AY 2027-28 to 2031-32</dd><dt>PAN</dt><dd>{E(regs["PAN"])}</dd></dl></div>'
             f'<div class="sup-card"><h3>Companies and CSR</h3><p>The Trust is CSR-1 registered ({E(regs["CSR-1 Registration No."].split(" /")[0])}) and plans projects with CSR partners and foundations. <a href="contact.html">Write to us</a> for a proposal or a field visit.</p></div>'
             '<div class="sup-card"><h3>Giving from outside India?</h3><p>Please <a href="contact.html">write to us</a> before you transfer.</p></div>'
             f'<div class="sup-card"><h3>Questions</h3><p><a href="tel:{p1}">{PHONE1}</a> · <a href="tel:{p2}">{PHONE2}</a><br><a href="mailto:{MAIL}">{MAIL}</a></p><p><a href="legal.html">Registrations, trustees and accounts →</a></p></div>'
@@ -1542,9 +1992,9 @@ def build():
     # HOME
     home = f"""{SLIDER}
 <div class="wrap"><div class="stats">
-<a class="stat" href="about.html"><b data-count="200" data-suffix="+">0</b><span>villages reached</span><i class="go">Where we work →</i></a>
-<a class="stat" href="p-kutch-jal-mandir-abhiyan.html"><b data-count="332">0</b><span>Jal Mandir tanks revived</span><i class="go">See the project →</i></a>
-<a class="stat" href="activities.html"><b data-count="2041" data-suffix=" lacs">0</b><span>rupees invested in field works</span><i class="go">Our impact →</i></a>
+<a class="stat" href="about.html"><b data-count="250" data-suffix="+">0</b><span>villages reached</span><i class="go">Where we work →</i></a>
+<a class="stat" href="p-kutch-jal-mandir-abhiyan.html"><b data-count="392">0</b><span>Jal Mandir tanks revived</span><i class="go">See the project →</i></a>
+<a class="stat" href="activities.html"><b data-count="{round(ACT_TOTAL):d}" data-suffix=" lacs">0</b><span>rupees invested in field works</span><i class="go">Our impact →</i></a>
 <a class="stat" href="about.html"><b data-count="37">0</b><span>years of service (est. 1989)</span><i class="go">Our story →</i></a></div></div>
 <section><div class="wrap split"><div class="reveal"><div class="kick">About the Trust</div><h2>Rooted in Kutch, led by the community</h2>
 <p>Founded on 28 March 1989 at Kothara, Abdasa, the Trust began with a simple observation: as trees disappeared, rainfall fell and famine became common. We work to restore that balance – with villagers, not for them.</p>
@@ -1554,8 +2004,8 @@ def build():
 {FFF}
 <section><div class="wrap"><div class="sh reveal"><div><div class="kick">What we do</div><h2 style="margin:0">Our programs</h2></div><a class="more" href="projects.html">All programs →</a></div><div class="grid g3">{prog_cards(ORDER)}</div></div></section>
 {X3D_TEASER}
-<section class="alt-bg"><div class="wrap"><div class="sh reveal"><div><div class="kick">Results</div><h2 style="margin:0">Our impact, 1998 – 2024</h2></div><a class="more" href="activities.html">Full activity report →</a></div>
-<div class="grid g3"><a class="stat reveal" href="activities.html"><b data-count="1421.67" data-dec="2">0</b><span>Rs. lacs · water conservation · 705 structures</span><i class="go">View details →</i></a>
+<section class="alt-bg"><div class="wrap"><div class="sh reveal"><div><div class="kick">Results</div><h2 style="margin:0">Our impact since 1998</h2></div><a class="more" href="activities.html">Full activity report →</a></div>
+<div class="grid g3"><a class="stat reveal" href="activities.html"><b data-count="{ACT_SUM['Water conservation']}" data-dec="2">0</b><span>Rs. lacs · water conservation · 765 structures</span><i class="go">View details →</i></a>
 <a class="stat reveal" href="activities.html"><b data-count="620.82" data-dec="2">0</b><span>Rs. lacs · WASMO village water schemes · 37 villages</span><i class="go">View details →</i></a>
 <a class="stat reveal" href="activities.html"><b data-count="320.43" data-dec="2">0</b><span>Rs. lacs · agriculture &amp; fodder · 1,400+ farmers</span><i class="go">View details →</i></a></div></div></section>
 {updates_home()}
@@ -1565,20 +2015,35 @@ def build():
 <div class="grid" style="grid-template-columns:repeat(4,1fr)" id="bd">
 <a class="stat reveal" href="legal.html"><b style="font-size:1.6rem">80G</b><span>AAATK 7287 RF 2021401</span></a><a class="stat reveal" href="legal.html"><b style="font-size:1.6rem">12A</b><span>AAATK 7287 RE 2021401</span></a>
 <a class="stat reveal" href="legal.html"><b style="font-size:1.6rem">CSR-1</b><span>CSR00000198</span></a><a class="stat reveal" href="legal.html"><b style="font-size:1.6rem">NGO Darpan</b><span>GJ/2021/0288976</span></a></div></div></section>
-<section><div class="wrap"><div class="sub-h reveal"><div class="kick">{SPROUT}Our journey</div><h2>35+ years of growing things</h2></div><div class="tl"><div class="fill"></div>{TL}</div></div></section>
+<section><div class="wrap"><div class="sub-h reveal"><div class="kick">{SPROUT}Our journey</div><h2>35+ years of growing things</h2></div><div class="tl"><div class="fill"></div><i class="drop" aria-hidden="true"><svg viewBox="0 0 40 52"><path fill="#5fa8d3" d="M20 2C20 2 4 22 4 33a16 16 0 0 0 32 0C36 22 20 2 20 2z"/><path d="M13 32a7 7 0 0 0 5 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg></i>{timeline_html([e for e in TIMELINE if e.get("key")])}</div>
+<p class="tl-more"><a class="btn" href="about.html#timeline">See the full timeline – {len(TIMELINE)} projects and events</a></p></div></section><style>{TL_SCENES_CSS}</style>
 {partners_html()}"""
     W("index.html", page("index.html", "Home", home))
 
     # ABOUT
     objs = ["Support the community in water conservation, groundwater recharge and wasteland / grazing land development.", "Establish laboratories, resource & training centres, workshops and demonstrations; publish related literature.", "Protect animals useful to humans; cattle breeding, animal husbandry and relief during calamities.", "Create employment opportunities through the Trust's activities.", "Carry out agricultural and allied activities.", "Maintain ecology and environment by protecting trees linked to water, land and ecology.", "Help communities use government / panchayat wasteland and cultivable land for trees and grasses under various schemes.", "Cultivate, store and distribute fodder grasses.", "Plant and maintain fruit-bearing, fuel-wood and fodder trees; promote agriculture, horticulture and processing."]
-    brief = [("Name", "Kutch Fodder Fruit & Forest Development Trust – KFFFDT"), ("Type", "Registered under Charitable Trust Act, 1950"), ("Registration No.", "E-940 Kutch, 28.03.1989"), ("Registered office", "Kothara, Taluka Abdasa – Kutch"), ("Administrative office", "102, Kaushik Apartment, Bhanushali Nagar, Bhuj – Kutch"), ("Field offices", "Samriddhi Krishi Seva Kendra, Nani Khakhar (Mandvi) · Wel Netrutva Krishi Seva Kendra, Nani Nagalpar (Anjar) · Khadir Vistar Vikas Kendra, Ratanpar (Bhachau)"), ("Contact", f"{PHONE1} / 97277 68919 · {MAIL}")]
+    brief = [("Name", "Kutch Fodder Fruit & Forest Development Trust – KFFFDT"), ("Type", "Registered under Charitable Trust Act, 1950"), ("Registration No.", "E-940 Kutch, 28.03.1989"), ("Registered office", "Kothara, Taluka Abdasa – Kutch"), ("Administrative office", "102, Kaushik Apartment, Bhanushali Nagar, Bhuj – Kutch"), ("Field offices", "Samriddhi Krishi Seva Kendra, Nani Khakhar (Mandvi) · Wel Netrutva Krishi Seva Kendra, Nani Nagalpar (Anjar) · Khadir Vistar Vikas Kendra, Ratanpar (Bhachau) · SPM Farm Bio Resource Centre, Punadi Road (Mandvi)"), ("Contact", f"{PHONE1} / 97277 68919 · {MAIL}")]
+    n_tl = {t: sum(e["type"] == t for e in TIMELINE) for t in ("project", "event")}
+    awards = "".join(f'<div class="stat reveal"><b>{y}</b><h3>{E(t)}</h3><span>{E(d)}</span></div>' for y, t, d in [
+        ("2007", "Nirmal Gram Puraskar", "Won by Kandhay Juth Gram Panchayat in Abdasa, where the Trust worked for years on water and sanitation – Abdasa's first Nirmal Gram."),
+        ("2022", "Mentioned in 'Mann Ki Baat'", "The Prime Minister spoke of rainwater harvesting and the Jal Mandirs of Kutch in his radio programme."),
+        ("2023", "Kutch Ahimsa Ratna Award", "Given to the Trust's director Jayesh Lalka for animal health care."),
+        ("2024", "Atulya Varso Identity Award", "For conserving Kutch's traditional talavs and wells.")])
+    tl_chips = ('<button class="on" type="button" data-f="all" aria-pressed="true">All <small>%d</small></button>' % len(TIMELINE)
+                + '<button type="button" data-f="project" aria-pressed="false">Projects <small>%d</small></button>' % n_tl["project"]
+                + '<button type="button" data-f="event" aria-pressed="false">Events <small>%d</small></button>' % n_tl["event"])
     about = hero_page("About the Trust", "કચ્છ ઘાસચારા ફળઝાડ અને જંગલ વિકાસ ટ્રસ્ટ", "g19") + f"""<section><div class="wrap split"><div><h2>Why we began</h2>
 <p>In 1988 the founders entered a dialogue with the government to allot cultivable wasteland for conservation, regeneration and afforestation. This led to a public charitable trust, registered on 28 March 1989 at Kothara, Abdasa Block, Kutch.</p>
 <p>Trees were disappearing fast. Rainfall became insufficient, famines frequent, and the nature-based village economy fell out of balance – leaving people more vulnerable. The founders concluded that early action was needed to check this degradation.</p></div><img src="img/g23.jpg" alt=""></div></section>
 <section class="alt-bg"><div class="wrap"><div class="grid g2"><div class="stat"><div class="kick">Our goal</div><h3>Well-being of people through environmental up-gradation and well management of natural resources.</h3></div>
-<div class="stat"><div class="kick">Where we work</div><h3>200+ villages</h3>Abdasa, Lakhpat, Mandvi, Mundra, Anjar, Bhachau &amp; Rapar blocks of Kutch.</div></div>
+<div class="stat"><div class="kick">Where we work</div><h3>250+ villages</h3>Abdasa, Lakhpat, Mandvi, Mundra, Anjar, Bhuj, Bhachau &amp; Rapar talukas of Kutch – and a few areas elsewhere in Gujarat and Rajasthan.</div></div>
 <h2 style="margin-top:50px">Objectives</h2><ul class="list">{"".join("<li>%s</li>" % E(o) for o in objs)}</ul></div></section>
-<section><div class="wrap"><h2>Brief about the Trust</h2>{table(["", "Details"], brief, 9)}</div></section>"""
+<section class="alt-bg"><div class="wrap"><div class="sub-h reveal"><div class="kick">Recognition</div><h2>Awards and recognition</h2></div>
+<div class="pfig awards">{awards}</div><p class="psrc">Sources: KFFFDT brochure 2026; Brief about KFFFDT; Kutchmitra.</p></div></section>
+<section id="timeline"><div class="wrap"><div class="sub-h reveal"><div class="kick">{SPROUT}Our journey</div><h2>Timeline, 1988 to today</h2>
+<p>Projects and events from the Trust's records and the press, year by year. Places link to the 3D map.</p></div>
+<div class="fchips" role="group" aria-label="Show">{tl_chips}</div><div class="tl"><div class="fill"></div><i class="drop" aria-hidden="true"><svg viewBox="0 0 40 52"><path fill="#5fa8d3" d="M20 2C20 2 4 22 4 33a16 16 0 0 0 32 0C36 22 20 2 20 2z"/><path d="M13 32a7 7 0 0 0 5 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg></i>{timeline_html(TIMELINE)}</div></div></section>
+<section class="alt-bg"><div class="wrap"><h2>Brief about the Trust</h2>{table(["", "Details"], brief, 9)}</div></section><script>{TL_JS}</script><style>{TL_SCENES_CSS}</style>"""
     W("about.html", page("about.html", "About", about))
 
     # PROJECTS
@@ -1587,6 +2052,9 @@ def build():
     # PROGRAM PAGES
     for k in ORDER:
         p = PROGRAMS[k]; b = ""
+        if p.get("figures"):
+            b += '<div class="pfig">' + "".join(f'<div class="stat"><b>{E(n)}</b><span>{E(l)}</span></div>' for n, l in p["figures"]) + "</div>"
+            b += f'<p class="psrc">Figures: {E(p.get("figures_src", ""))}</p>'
         if p.get("bullets"): b += '<ul class="list">' + "".join("<li>%s</li>" % E(x) for x in p["bullets"]) + "</ul>"
         for h, items in p.get("sections", []): b += f'<h3 style="margin-top:34px">{E(h)}</h3><ul class="list">' + "".join("<li>%s</li>" % E(x) for x in items) + "</ul>"
         if p.get("note"): b += f'<p style="margin-top:20px;color:var(--muted)">{E(p["note"])}</p>'
@@ -1597,13 +2065,21 @@ def build():
 
     # ACTIVITIES
     rows = ""
-    for name, qty, amt, items in ACT:
-        rows += f'<tr class="sub"><td colspan="2">{E(name)}</td><td class="n">{E(qty)}</td><td class="n">{E(amt)}</td></tr>'
+    for name, qty, _, items in ACT:
+        rows += f'<tr class="sub"><td colspan="2">{E(name)}</td><td class="n">{E(qty)}</td><td class="n">{lakh(ACT_SUM[name])}</td></tr>'
         rows += "".join(f'<tr><td>{E(a)}</td><td></td><td class="n">{E(b)}</td><td class="n">{E(c)}</td></tr>' for a, b, c in items)
-    rows += '<tr class="sub"><td colspan="3">TOTAL (Rs. in lacs)</td><td class="n">2,041.45</td></tr>'
-    act = hero_page("Our impact, 1998 – 2024", "Activities implemented with the support of government agencies, CSR partners and foundations.") + f"""<section><div class="wrap"><div class="stats" style="margin-top:0"><div class="stat"><b data-count="1421.67" data-dec="2">0</b><span>Rs. lacs · water conservation</span></div><div class="stat"><b data-count="620.82" data-dec="2">0</b><span>Rs. lacs · WASMO schemes</span></div><div class="stat"><b data-count="320.43" data-dec="2">0</b><span>Rs. lacs · agriculture &amp; fodder</span></div><div class="stat"><b data-count="2041.45" data-dec="2">0</b><span>Rs. lacs · total</span></div></div>
+    rows += f'<tr class="sub"><td colspan="3">TOTAL (Rs. in lacs)</td><td class="n">{lakh(ACT_TOTAL)}</td></tr>'
+    W_ = ACT_SUM["Water conservation"]
+    glance = [("392", "Jal Mandir tanks revived in 196 villages"), ("241", "rainwater harvesting structures"), ("84,800 kg", "native seed to 3,360 farmers"), ("2,860", "farmers at 3 Bio Resource Centres"),
+              ("18 lakh+", "Napier cuttings to 1,464 farmers"), ("12,000+", "native trees planted at 15 sites"), ("2,98,450 m", "farm bunds for 585 families"), ("25,000+", "animals cared for in the lumpy outbreak")]
+    jm = table(["Season", "Tanks", "Project support (Rs. lakh)", "Villagers' share (Rs. lakh)", "Total (Rs. lakh)"], PROGRAMS["kutch-jal-mandir-abhiyan"]["table"][1], 1)
+    extra = (f'<section class="alt-bg"><div class="wrap"><div class="sh reveal"><div><div class="kick">2026</div><h2 style="margin:0">Programme figures at a glance</h2></div><a class="more" href="projects.html">All programs →</a></div>'
+             '<div class="pfig g4">' + "".join(f'<div class="stat reveal"><b>{E(n)}</b><span>{E(l)}</span></div>' for n, l in glance) + '</div><p class="psrc">Source: KFFFDT brochure 2026.</p></div></section>'
+             f'<section><div class="wrap"><div class="sh reveal"><div><div class="kick">Kutch Jal Mandir Abhiyan</div><h2 style="margin:0">Season by season, 2012 – 2025</h2></div><a class="more" href="p-kutch-jal-mandir-abhiyan.html">The project →</a></div>{jm}'
+             '<p class="psrc">Source: Jal Mandir records. Villagers paid 45% of the total – in tractors, labour and cash.</p></div></section>')
+    act = hero_page("Our impact since 1998", "Activities implemented with the support of government agencies, CSR partners and foundations.") + f"""<section><div class="wrap"><div class="stats" style="margin-top:0"><div class="stat"><b data-count="{W_}" data-dec="2">0</b><span>Rs. lacs · water conservation</span></div><div class="stat"><b data-count="620.82" data-dec="2">0</b><span>Rs. lacs · WASMO schemes</span></div><div class="stat"><b data-count="320.43" data-dec="2">0</b><span>Rs. lacs · agriculture &amp; fodder</span></div><div class="stat"><b data-count="2041.45" data-dec="2">0</b><span>Rs. lacs · total</span></div></div>
 <div class="tw"><table><thead><tr><th>Activity</th><th></th><th class="n">Quantity</th><th class="n">Amount (Rs. lacs)</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p style="color:var(--muted)">Supporting projects &amp; agencies include Watershed Project, WASMO, Drought Proofing Project, UNDP–ABHIYAN, Sujalam Suflam Yojna, Kutch Jal Mandir Abhiyan and CSR projects.</p></div></section>"""
+<p style="color:var(--muted)">Supporting projects &amp; agencies include Watershed Project, WASMO, Drought Proofing Project, UNDP–ABHIYAN, Sujalam Suflam Yojna, Kutch Jal Mandir Abhiyan and CSR projects.</p></div></section>""" + extra
     W("activities.html", page("activities.html", "Impact", act))
 
     # GALLERY
@@ -1620,7 +2096,7 @@ def build():
 
     # LEGAL
     leg = LEGAL_REGS
-    bank = [("Account name", "Kutch Fodder Fruit & Forest Development Trust")] + [(b, "%s · A/c %s · IFSC %s" % (br, ac, ifsc)) for b, br, ac, ifsc in BANKS]
+    bank = [("Account name", "Kutch Fodder Fruit & Forest Development Trust")] + [(b, "%s · SB A/c %s · IFSC %s · MICR %s" % (br, ac, ifsc, micr)) for b, br, ac, ifsc, micr in BANKS]
     tr = [("1","Dhirubhai Dabhi","74","Trustee & Chairman","Bachelor of Rural Studies"),("2","Jayeshkumar Lalka","54","Managing Trustee & Director","M.Sc Geology, PG Diploma Ecology & Environment"),("3","Rajubhai Chavda","42","Trustee & Project Manager","Bachelor of Rural Studies"),("4","Rajubhai Chauhan","61","Trustee & Financial Controller","B.Com"),("5","Anand Thacker","60","Trustee","B.Com"),("6","Dalesh Meisheri","60","Trustee","B.E. Instrumentation"),("7","Vikram Lalka","52","Trustee","B.Sc Botany")]
     st = [("1","Jayeshkumar Lalka","Project Director","M.Sc","30 yrs"),("2","Rajubhai Chavda","Project Manager","B.R.S","19 yrs"),("3","Dhruti Panchani","Agri Expert","B.Sc Agri","2 yrs"),("4","Nimisha Pindoriya","Accountant","B.Com","2 yrs"),("5","Shivji Matang","Para Professional – Agriculture","10th","12 yrs"),("6","Nanandlal Bambhaniya","Para Professional – Animal Health","10th","3 yrs"),("7","Hirabhai Sosa","Office Assistant","8th","15 yrs")]
     legal = hero_page("Legal details", "Registrations, bank details, trustees and staff – transparency for donors and CSR partners.") + f"""<section><div class="wrap"><h2>Registrations</h2>{table(["", "Details"], leg, 9)}<h2 style="margin-top:44px">Bank accounts</h2>{table(["", "Details"], bank, 9)}

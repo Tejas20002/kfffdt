@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Generates the redesigned KFFFDT static site into ./new  (run: python3 build_new.py)."""
-import os, html, json
+import os, html, json, sys
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "new")
 E = html.escape
 PHONE1, PHONE2, MAIL = "98258 58919", "91065 82919", "kfffdt@gmail.com"
+SITE = "https://tejas20002.github.io/kfffdt/new/"   # public address of new/: link previews (WhatsApp, Facebook) need full image links. Change it when the site moves.
+LEGAL_REGS = [("Trust Registration No.", "E-940 Kutch, 28.03.1989"), ("80G Certificate No.", "AAATK 7287 RF 2021401, 28.05.2021"), ("12AA Certificate No.", "AAATK 7287 RE 2021401, 28.05.2021"), ("PAN", "AAATK 7287 R"), ("CSR-1 Registration No.", "CSR00000198 / 02.04.2021"), ("NGO Darpan ID", "GJ/2021/0288976")]
+BANKS = [("Bank of Baroda", "Vijay Nagar Branch, Bhuj 370001", "78160100013737", "BARB0VJBHUJ"), ("AU Small Finance Bank", "Jubilee Circle, Bhuj 370001", "1981212024998751", "AUBL0002120")]
 ADDR = "102, Kaushik Apartment, Bhanushali Nagar, Bhuj – Kutch, Gujarat 370001"
 
 NAV = [("index.html", "Home"), ("about.html", "About"), ("projects.html", "Programs"),
@@ -504,13 +507,13 @@ def footer_html():
     p1, p2 = PHONE1.replace(" ", ""), PHONE2.replace(" ", "")
     leaves = "".join('<span class="leaf-f" style="left:%d%%;animation-duration:%ds;animation-delay:%ds"></span>' % (x, d, dl) for x, d, dl in [(8, 10, 0), (30, 13, 3), (58, 11, 1), (84, 14, 5)])
     progs = "".join('<li><a href="p-%s.html">%s</a></li>' % (k, E(PROGRAMS[k]["title"])) for k in ORDER)
-    explore = "".join('<li><a href="%s">%s</a></li>' % (h, l) for h, l in [("index.html", "Home"), ("about.html", "About the Trust"), ("activities.html", "Our impact"), ("gallery.html", "Gallery"), ("explore.html", "Explore in 3D"), ("updates.html", "Latest updates"), ("legal.html", "Legal details"), ("contact.html", "Contact")])
+    explore = "".join('<li><a href="%s">%s</a></li>' % (h, l) for h, l in [("index.html", "Home"), ("about.html", "About the Trust"), ("activities.html", "Our impact"), ("gallery.html", "Gallery"), ("explore.html", "Explore in 3D"), ("updates.html", "Latest updates"), ("support.html", "Support our work"), ("legal.html", "Legal details"), ("contact.html", "Contact")])
     badges = "".join('<a href="legal.html">%s</a>' % b for b in ["80G", "12A", "CSR-1", "NGO Darpan"])
     return (f'<footer class="ft">{WAVE("#16241a")}<div class="wrap">'
             f'<div class="ft-cta reveal">{leaves}<div class="ft-rip" aria-hidden="true"><i></i><i></i><i></i></div>'
             '<div class="ft-cta-t"><div class="kick">Every drop counts</div><h3>Help bring water back to Kutch&#8217;s villages.</h3>'
             '<p>CSR partners, foundations and individuals – 80G and 12A registered, CSR-1 registered.</p></div>'
-            f'<div class="ft-cta-b"><a class="btn" href="contact.html">Partner with us</a><a class="btn alt" href="tel:{p1}">{ICON["phone"]}{PHONE1}</a></div></div>'
+            f'<div class="ft-cta-b"><a class="btn" href="support.html">Support our work</a><a class="btn alt" href="contact.html">Partner with us</a></div></div>'
             '<div class="ft-grid">'
             f'<div class="ft-brand"><a class="ft-logo" href="index.html"><img src="img/logo.png" alt="Kutch Fodder Fruit &amp; Forest Development Trust"></a>'
             '<p>Well-being of people through environmental up-gradation and well management of natural resources.</p>'
@@ -530,12 +533,15 @@ def footer_html():
 # Preview builds (GitHub Pages) stay out of search results so they never compete with kfffdt.org.in.
 # Set to False when this design goes live on the real domain.
 NOINDEX = True
+DEFAULT_DESC = "Kutch Fodder Fruit and Forest Development Trust – community-centric sustainable development in Kutch since 1989."
 
 
-def page(fname, title, body, desc="", bare=False):
+def page(fname, title, body, desc="", bare=False, og_img="img/og.jpg"):
     nav = "".join('<a href="%s"%s>%s</a>' % (h, ' class="on"' if h == fname or (fname.startswith("p-") and h == "projects.html") or (fname.startswith("u-") and h == "updates.html") else "", l) for h, l in NAV)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{'<meta name="robots" content="noindex, nofollow">' if NOINDEX else ''}
-<title>{E(title)} · KFFFDT</title><meta name="description" content="{E(desc or 'Kutch Fodder Fruit and Forest Development Trust – community-centric sustainable development in Kutch since 1989.')}">
+<title>{E(title)} · KFFFDT</title><meta name="description" content="{E(desc or DEFAULT_DESC)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kutch Fodder Fruit &amp; Forest Development Trust"><meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc or DEFAULT_DESC)}"><meta property="og:image" content="{SITE}{og_img}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
 <style>{CSS}</style></head><body>
 <header><div class="bar"><a href="index.html"><img src="img/logo.png" alt="KFFFDT"></a><button class="burger" aria-label="Menu">☰</button><nav>{nav}</nav></div></header>
@@ -936,7 +942,7 @@ RAIN_SECTION = f"""<section class="alt-bg"><div class="wrap"><div class="sub-h r
 </div>
 <div class="tankcol">{TANK}<div class="tbig">+<b data-count="8835">0</b> <small>lac litres</small></div><p style="margin:.2em 0 .6em"><b style="color:var(--green)"><span data-count="332">0</span> village tanks</b> revived since 2012</p>
 <p style="color:var(--muted);font-size:.95rem">Every Jal Mandir gets a name plate with the donor's name.</p>
-<a class="btn" href="contact.html">Fund a Jal Mandir tank</a> &nbsp; <a class="btn ghost" href="p-kutch-jal-mandir-abhiyan.html">See the project</a></div></div></div></section>"""
+<a class="btn" href="support.html?program=jal">Fund a Jal Mandir tank</a> &nbsp; <a class="btn ghost" href="p-kutch-jal-mandir-abhiyan.html">See the project</a></div></div></div></section>"""
 
 
 # ---- Home: Fodder, Fruit & Forest – what the Trust's name stands for ----
@@ -1076,6 +1082,16 @@ X3D_ICON = {
     "t-project": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
     "t-event": '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
     "t-centre": '<path d="M4 21V8l8-4 8 4v13M9 21v-5h6v5M3 21h18"/>',
+    # places and panel actions
+    "village": '<path d="M3 21h18M5 21v-8l4-3 4 3v8M13 21v-11l3-2 3 2v11M8 21v-3h2v3"/>',
+    "taluka": '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',
+    "search": '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+    "heart": '<path d="M12 20s-8-4.6-8-10.2A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.8C20 15.4 12 20 12 20z"/>',
+    "chat": '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10h6M9 13h4"/>',
+    "link": '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    "more": '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
 }
 X3D_SVG = lambda k: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>' % X3D_ICON[k]
 
@@ -1126,143 +1142,13 @@ for _d in X3D:
     _d["icon"] = _d["id"]
 
 # Projects, events and centres. They appear on the map only after you pick their program.
-# To add one, copy an entry and change it:
-#   id        unique, lower-case, used in links: explore.html#<program>/<id>
-#   program   list of program ids above (an item can belong to more than one)
-#   type      "project", "event" or "centre"
-#   short     label on the map pin (keep it under ~22 characters)
-#   place, taluka, lat, lon   village and position (approx=True shows "approximate location")
-#   when      date text, e.g. "28 March 1989" ("" if undated); month 1–12 offers "See Kutch in <month>"
-#   boundary  optional: the village outline is found from lat/lon and checked against `place`; set a Census village
-#             name (e.g. "Nagalpar Nani") if they differ, "taluka" to outline the whole taluka, or "none"
-#   text      one or two sentences;  img/img_alt, link/link_label are optional
-# Coordinates: OpenStreetMap (Nominatim). Kalara Wandh is not on OSM, so it is approximate.
-# Village outlines: Census 2001 maps (DataMeet) in new/data/boundaries.json – see data-src/make_kutch_boundaries.py.
-X3D_ITEMS = [
-    dict(id="pabasari-kumbhardi", program=["jal"], type="event", short="Pabasari tank", title="Pabasari Jal Mandir revival", place="Kumbhardi", taluka="Bhachau", lat=23.343, lon=70.263,
-         text="Work to deepen and clean the Pabasari tank began with support from Aarti Foundation, Setu Abhiyan and the Gram Panchayat. The idea came from the sarpanch, Devshibhai Rabari, and villagers brought their own tractors.",
-         img="img/updates/pabasari-kumbhardi-jal-mandir.jpg", img_alt="Newspaper report on the Pabasari Jal Mandir revival", link="u-pabasari-jal-mandir-kumbhardi.html", link_label="Read the news report"),
-    dict(id="lathedi-watershed", program=["water"], type="project", short="Lathedi watershed", title="Watershed project, Lathedi", place="Lathedi", taluka="Abdasa", lat=22.993, lon=69.026,
-         text="Watershed works and check dams keep monsoon water in the village; after good rains the check dam at Lathedi overflows.",
-         img="img/gal/watershed-04.jpg", img_alt="Check dam overflowing at Lathedi", link="gallery.html#watershed", link_label="Watershed photos"),
-    dict(id="piyoni", program=["water"], type="project", short="Piyoni", title="Water held at Piyoni", place="Piyoni", taluka="Abdasa", lat=23.278, lon=69.182,
-         text="Part of the Trust's watershed and check-dam work: water still standing at Piyoni after the monsoon.",
-         img="img/gal/watershed-02.jpg", img_alt="Piyoni after the monsoon", link="gallery.html#watershed", link_label="Watershed photos"),
-    dict(id="wasmo-abdasa", program=["drink"], type="project", short="Abdasa villages", title="Village water schemes, Abdasa", place="Villages of Abdasa taluka", taluka="Abdasa", lat=23.261, lon=68.827, approx=True, boundary="taluka",
-         text="Under WASMO, each village water committee (pani samiti) plans, builds and runs its own drinking-water scheme, with water-quality training at committee level."),
-    dict(id="wasmo-nakhatrana", program=["drink"], type="project", short="Nakhatrana villages", title="Village water schemes, Nakhatrana", place="Villages of Nakhatrana taluka", taluka="Nakhatrana", lat=23.350, lon=69.265, approx=True, boundary="taluka",
-         text="Community-managed drinking water and sanitation under WASMO, including awareness for total sanitation (Nirmal Gram)."),
-    dict(id="wasmo-lakhpat", program=["drink"], type="project", short="Lakhpat villages", title="Village water schemes, Lakhpat", place="Villages of Lakhpat taluka", taluka="Lakhpat", lat=23.635, lon=68.901, approx=True, boundary="taluka",
-         text="Decentralised drinking-water schemes in Lakhpat taluka, run by the village water committees, with roof-top rainwater harvesting at schools."),
-    dict(id="gauchar-nani-khakhar", program=["fodder", "forest"], type="project", short="Gauchar pilot", title="Grazing-land (gauchar) pilot", place="Nani Khakhar", taluka="Mandvi", lat=22.879, lon=69.516,
-         text="The village's common grazing land was prepared, sown with fodder seed by seed drill and planted with trees – a pilot for gauchar development in Kutch.",
-         img="img/gal/gauchar-02.jpg", img_alt="Seed drill on grazing land", link="gallery.html#gauchar", link_label="Gauchar photos"),
-    dict(id="ksk-nani-khakhar", program=["fruit", "animal", "centres"], type="centre", short="Samriddhi KSK", title="Samriddhi Krishi Seva Kendra", place="Nani Khakhar", taluka="Mandvi", lat=22.879, lon=69.516,
-         text="Field centre for farmers and herders: the Bio Resource Centre for chemical-free farming, the Anmol Beej Bank of traditional seeds, and Pashupalak Mitra animal care with a livestock service centre.",
-         link="p-agriculture-development.html", link_label="Agriculture programme"),
-    dict(id="beej-rath", program=["fruit"], type="event", short="Beej Rath sets out", title="Anmol Beej Rath sets out", place="Nani Khakhar", taluka="Mandvi", lat=22.879, lon=69.516,
-         text="The Anmol Beej Rath set out to promote native (desi) seeds in 26 villages of Mandvi and Mundra talukas, opening native-seed centres along the way.",
-         img="img/updates/sandesh-anmol-beej-rath.jpg", img_alt="Sandesh report on the Anmol Beej Rath", link="u-anmol-beej-rath-launch.html", link_label="Read the news report"),
-    dict(id="seed-kathda", program=["fruit"], type="centre", short="Seed centre · Kathda", title="Native-seed centre, Kathda", place="Kathda", taluka="Mandvi", lat=22.843, lon=69.275,
-         text="One of the native-seed distribution centres opened with the Anmol Beej Rath, bringing traditional seeds back to rainfed farms."),
-    dict(id="seed-bag", program=["fruit"], type="centre", short="Seed centre · Bag", title="Native-seed centre, Bag", place="Bag", taluka="Mandvi", lat=22.850, lon=69.401,
-         text="One of the native-seed distribution centres opened with the Anmol Beej Rath, bringing traditional seeds back to rainfed farms."),
-    dict(id="seed-gundiyali", program=["fruit"], type="centre", short="Seed centre · Gundiyali", title="Native-seed centre, Gundiyali", place="Gundiyali", taluka="Mandvi", lat=22.836, lon=69.419,
-         text="One of the native-seed distribution centres opened with the Anmol Beej Rath, bringing traditional seeds back to rainfed farms."),
-    dict(id="seed-faradi", program=["fruit"], type="centre", short="Seed centre · Faradi", title="Native-seed centre, Faradi", place="Faradi", taluka="Mandvi", lat=22.941, lon=69.515,
-         text="One of the native-seed distribution centres opened with the Anmol Beej Rath, bringing traditional seeds back to rainfed farms."),
-    dict(id="seed-lodai", program=["fruit"], type="centre", short="Seed centre · Lodai", title="Native-seed centre, Lodai", place="Lodai", taluka="Bhuj", lat=23.395, lon=69.890,
-         text="A native-seed distribution centre in Bhuj taluka, part of the Anmol Beej Bank network."),
-    dict(id="seed-dador", program=["fruit"], type="centre", short="Seed centre · Dador", title="Native-seed centre, Dador", place="Dador", taluka="Nakhatrana", lat=23.492, lon=69.383,
-         text="A native-seed distribution centre in Nakhatrana taluka, part of the Anmol Beej Bank network."),
-    dict(id="seed-siyot", program=["fruit"], type="centre", short="Seed centre · Siyot", title="Native-seed centre, Siyot", place="Siyot", taluka="Lakhpat", lat=23.733, lon=68.903,
-         text="A native-seed distribution centre in Lakhpat taluka, in the far west of Kutch."),
-    dict(id="seed-ratanpar", program=["fruit"], type="centre", short="Seed centre · Ratanpar", title="Native-seed centre, Ratanpar (Khadir)", place="Ratanpar (Khadir)", taluka="Bhachau", lat=23.860, lon=70.364,
-         text="A native-seed distribution centre on Khadir island, in the middle of the Great Rann."),
-    dict(id="ksk-nani-nagalpar", program=["fruit", "animal", "centres"], type="centre", short="Wel Netrutva KSK", title="Wel Netrutva Krishi Seva Kendra", place="Nani Nagalpar", taluka="Anjar", lat=23.107, lon=69.997, boundary="Nagalpar Nani",
-         text="Field centre for farmers in Anjar taluka, with a Pashupalak Mitra animal-health centre.", link="p-agriculture-development.html", link_label="Agriculture programme"),
-    dict(id="army-plantation", program=["forest"], type="project", short="With the Indian Army", title="Tree plantation with the Indian Army", place="Bhuj", taluka="Bhuj", lat=23.247, lon=69.668, approx=True,
-         text="Plantation drives with the Indian Army in Bhuj, alongside community plantation and seed-ball broadcasting on open land.", link="p-agriculture-development.html", link_label="Agriculture programme"),
-    dict(id="brucellosis-mundra", program=["animal"], type="project", short="Brucellosis · Mundra", title="Brucellosis vaccination in 11 villages", place="Villages of Mundra taluka", taluka="Mundra", lat=22.839, lon=69.725, approx=True, boundary="taluka", when="Since 2012",
-         text="With Adani Foundation's CSR programme and the National Dairy Development Board, dairy animals in 11 villages are vaccinated against brucellosis – more than 45,000 female animals so far.",
-         img="img/updates/bhaskar-brucellosis-vaccination.jpg", img_alt="Divya Bhaskar report on the brucellosis vaccination", link="u-brucellosis-vaccination-mundra.html", link_label="Read the news report"),
-    dict(id="lsc-kothara", program=["animal"], type="centre", short="Livestock centre", title="Livestock service centre, Kothara", place="Kothara", taluka="Abdasa", lat=23.130, lon=68.940,
-         text="One of the Trust's three livestock service centres, with Nani Khakhar and Ratanpar (Khadir)."),
-    dict(id="khadir-kendra", program=["animal", "centres"], type="centre", short="Khadir Vistar Vikas Kendra", title="Khadir Vistar Vikas Kendra", place="Ratanpar (Khadir)", taluka="Bhachau", lat=23.860, lon=70.364,
-         text="Field centre for the Khadir area in the Great Rann, with one of the Trust's three livestock service centres."),
-    dict(id="earthquake-2001", program=["rebuild"], type="event", short="Rebuilt village", title="Rebuilding after the earthquake", place="A village in Kutch (location to be confirmed)", taluka="", lat=23.17, lon=70.12, approx=True, boundary="none", when="From 26 January 2001", month=1,
-         text="Relief materials, a survey of damaged houses and temporary shelters came first; then, with Castrol India, 134 permanent houses, a primary school, community centre, drinking-water scheme, full sanitation and solar street lights.",
-         link="p-natural-disaster-management.html", link_label="Disaster management"),
-    dict(id="van-shala", program=["school"], type="project", short="Van Shala", title="Van Shala, Kalara Wandh", place="Kalara Wandh", taluka="Lakhpat", lat=23.66, lon=68.86, approx=True, boundary="none",
-         text="A forest school (Van Shala) that brings primary education to children at Kalara Wandh; the Trust works as its support agency.",
-         img="img/gal/edu-02.jpg", img_alt="Van Shala classroom", link="p-primary-education-for-unreached-community.html", link_label="Education programme"),
-    dict(id="agariya-shala", program=["school"], type="project", short="Agariya Shala", title="Agariya Shala, Kadol", place="Kadol", taluka="Bhachau", lat=23.473, lon=70.292,
-         text="A non-registered school for the children of Agariyas – the salt-pan workers of the Rann – at Kadol village.", link="p-primary-education-for-unreached-community.html", link_label="Education programme"),
-    dict(id="head-office", program=["centres"], type="centre", short="Head office", title="Administrative office, Bhuj", place="Bhanushali Nagar, Bhuj", taluka="Bhuj", lat=23.247, lon=69.668,
-         text="102, Kaushik Apartment, Bhanushali Nagar, Bhuj – Kutch, Gujarat 370001.", link="contact.html", link_label="Contact"),
-    dict(id="kothara-1989", program=["centres"], type="event", short="Where we began", title="Where the Trust began", place="Kothara", taluka="Abdasa", lat=23.130, lon=68.940, when="28 March 1989", month=3,
-         text="The Trust was registered on 28 March 1989 at village Kothara in Abdasa taluka, where its registered office still is.", link="about.html", link_label="About the Trust"),
-]
+# They live in a spreadsheet: data-src/projects.csv is a copy of the Trust's Google Sheet (see README.md, "Updating the map").
+# Each row gets its real outline from new/data/boundaries.json; rows with problems are left off and listed by build().
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "data-src"))
+import projects_sheet
+X3D_ITEMS, X3D_PROBLEMS = projects_sheet.load(X3D)
 X3D_TYPES = {"project": "Project", "event": "Event", "centre": "Centre"}
-
-
-def _x3d_areas():
-    """Match each item to its real outline in new/data/boundaries.json: {"v": village index} or {"t": taluka index}."""
-    import os, re
-    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "new", "data")
-    B, M = json.load(open(os.path.join(here, "boundaries.json"))), json.load(open(os.path.join(here, "kutch.json")))
-    q, V, T = B["q"], B["villages"], B["talukas"]
-    tal = {t["n"].lower(): i for i, t in enumerate(T)}
-    def inside(x, z, r):
-        c, n = False, len(r) // 2
-        for i in range(n):
-            x1, z1, x2, z2 = r[2 * i], r[2 * i + 1], r[2 * ((i + 1) % n)], r[2 * ((i + 1) % n) + 1]
-            if (z1 > z) != (z2 > z) and x < x1 + (z - z1) * (x2 - x1) / (z2 - z1): c = not c
-        return c
-    def words(t): return set(re.sub(r"\(.*?\)|[^a-z ]", " ", t.lower()).split())
-    out = {}
-    for it in X3D_ITEMS:
-        b, where = it.get("boundary"), "X3D_ITEMS[%s]" % it["id"]
-        if b == "none": out[it["id"]] = None; continue
-        if b == "taluka":
-            assert it.get("taluka", "").lower() in tal, where + ": unknown taluka for boundary=\"taluka\""
-            out[it["id"]] = {"t": tal[it["taluka"].lower()]}; continue
-        x, z = (it["lon"] - M["lonc"]) * M["kmx"] * q, (M["latc"] - it["lat"]) * M["kmy"] * q
-        if b:
-            hits = [i for i, v in enumerate(V) if v["n"].lower() == b.lower() and (not it.get("taluka") or T[v["t"]]["n"].lower() == it["taluka"].lower())]
-            assert len(hits) == 1, where + ": no single Census village called " + b
-            vi = hits[0]
-            if not any(inside(x, z, r) for r in V[vi]["r"]):   # move the pin inside its real village
-                r = max(V[vi]["r"], key=len); xs, zs = r[0::2], r[1::2]
-                cz = (min(zs) + max(zs)) / 2; cuts = []
-                for i in range(len(xs)):
-                    x1, z1, x2, z2 = xs[i], zs[i], xs[(i + 1) % len(xs)], zs[(i + 1) % len(xs)]
-                    if (z1 > cz) != (z2 > cz): cuts.append(x1 + (cz - z1) * (x2 - x1) / (z2 - z1))
-                cuts.sort(); x, z = (cuts[0] + cuts[1]) / 2, cz
-                it["lon"], it["lat"] = round(x / q / M["kmx"] + M["lonc"], 4), round(M["latc"] - z / q / M["kmy"], 4)
-        else:
-            hits = [i for i, v in enumerate(V) if any(inside(x, z, r) for r in v["r"])]
-            vi = hits[0] if hits else None
-            if vi is None or not words(V[vi]["n"]) <= words(it["place"]):
-                print("  note: %s – no matching village outline (%s); set boundary= to choose one" % (where, V[vi]["n"] if vi is not None else "outside all villages"))
-                out[it["id"]] = None; continue
-        out[it["id"]] = {"v": vi}
-    return out
-
-
-def _check_x3d():
-    import os, re
-    ids, progs = set(), {d["id"] for d in X3D}
-    for it in X3D_ITEMS:
-        where = "X3D_ITEMS[%s]" % it.get("id")
-        assert re.fullmatch(r"[a-z0-9-]+", it["id"]) and it["id"] not in ids, where + ": id must be unique, lower-case letters, digits and -"
-        ids.add(it["id"])
-        assert it["program"] and all(p in progs for p in it["program"]), where + ": unknown program"
-        assert it["type"] in X3D_TYPES, where + ": type must be project, event or centre"
-        assert 22.6 < it["lat"] < 24.8 and 68.0 < it["lon"] < 71.3, where + ": lat/lon is outside Kutch"
-        assert 1 <= it.get("month", 1) <= 12, where + ": month must be 1–12"
-        if it.get("img"):
-            assert os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "new", it["img"])), where + ": image not found " + it["img"]
+X3D_ITEM_KEYS = ("id", "program", "type", "short", "title", "place", "taluka", "lat", "lon", "approx", "when", "month", "text", "img", "img_alt", "link", "link_label", "area")
 
 X3D_SEASON = {"Winter": "#5b7fd1", "Summer": "#e09a2f", "Monsoon": "#3b97cf", "Post-monsoon": "#6a9f4f"}
 X3D_MONTHS = [
@@ -1347,7 +1233,30 @@ X3D_CSS = """
 .xp-type span{font-weight:600;letter-spacing:.02em;text-transform:none;color:#5d6a5e;font-size:.8rem}
 .xp-img{margin:0 0 4px;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.8)}.xp-img img{display:block;width:100%;height:100%;object-fit:cover}
 .xp-month{display:inline-flex;align-items:center;gap:8px;margin:-4px 0 14px;padding:7px 13px;border:1px solid rgba(0,0,0,.1);border-radius:99px;background:rgba(255,255,255,.6);font:600 .8rem Inter,sans-serif;color:var(--ink);cursor:pointer}.xp-month:hover{background:#fff}.xp-month svg{width:15px;height:15px;color:var(--k)}
-.xp-act{display:flex;gap:8px;align-items:center}
+.xp-act{display:grid;gap:8px}.xp-row{display:flex;gap:8px;align-items:center}
+.xp-give{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:99px;background:var(--ochre);color:#231a05;font-weight:700;font-size:.9rem;box-shadow:0 10px 22px -14px rgba(160,100,20,.9);transition:background .2s,transform .2s}
+.xp-give:hover{background:#d8992f;transform:translateY(-1px)}.xp-give svg{width:17px;height:17px;flex:none}
+.xpanel.place :is(.xp-prev,.xp-next,.xp-count){display:none}
+.xp-share{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.07);display:grid;place-items:center;color:var(--ink);cursor:pointer}.xp-share:hover,.xp-share[aria-expanded=true]{background:rgba(0,0,0,.13)}.xp-share svg{width:15px;height:15px}
+.xp-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:3;min-width:200px;padding:6px;border-radius:16px;background:#fff;box-shadow:0 18px 40px -16px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}.xp-menu[hidden]{display:none}
+.xp-menu :is(a,button){display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;font:500 .86rem Inter,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+.xp-menu :is(a,button):is(:hover,:focus-visible){background:var(--sand);outline:none}.xp-menu svg{width:16px;height:16px;flex:none;color:var(--green)}
+.xp-note{margin:0 0 14px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.4);font-size:.84rem;line-height:1.45;color:#4c584d}.xp-note a{font-weight:600}
+.xsearch{position:relative;margin-top:12px}.xtitle.mini .xsearch{margin-top:9px}
+.xsearch>svg{position:absolute;left:13px;top:50%;width:16px;height:16px;margin-top:-8px;color:#5d6a5e;pointer-events:none}
+.xsearch input{width:100%;height:40px;padding:0 12px 0 37px;border:1px solid rgba(29,42,31,.16);border-radius:99px;background:rgba(255,255,255,.8);font:500 .88rem Inter,sans-serif;color:var(--ink);transition:border-color .2s,box-shadow .2s,background .2s}
+.xsearch input::placeholder{color:#6b766c}.xsearch input:focus{outline:none;background:#fff;border-color:var(--green);box-shadow:0 0 0 4px rgba(46,91,59,.14)}
+.xtitle:has(.xs-list:not([hidden])){z-index:9}
+.xs-list{position:absolute;left:-10px;right:-10px;top:calc(100% + 8px);margin:0;padding:6px;list-style:none;border-radius:20px;background:rgba(255,252,244,.98);border:1px solid #fff;box-shadow:0 24px 50px -20px rgba(25,45,30,.6);max-height:min(372px,52svh);overflow:auto;scrollbar-width:thin}
+.xs-list[hidden]{display:none}
+.xs-list [role=option]{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:13px;cursor:pointer}
+.xs-list [role=option].on{background:#fff;box-shadow:0 4px 12px -8px rgba(0,0,0,.4)}
+.xs-list i{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--c);color:#fff}.xs-list svg{width:14px;height:14px}
+.xs-list b{display:block;font:600 .86rem/1.25 Inter,sans-serif;color:var(--ink)}.xs-list small{display:block;font-size:.74rem;line-height:1.3;color:#5d6a5e}.xs-list small em{font-style:normal;font-weight:700;color:var(--green)}
+.xs-list mark{background:none;color:inherit;text-decoration:underline 2px color-mix(in srgb,var(--c) 75%,transparent);text-underline-offset:2px}
+.xs-list .xs-h{padding:7px 9px 4px;font:700 .64rem/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6b766c}
+.xs-list .xs-none{padding:10px;font-size:.84rem;line-height:1.45;color:#5d6a5e}
+.xtip .w{color:var(--green)}.xtip.show.tap{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:12px;padding-right:10px}.xtip.tap:after{content:"›";font-size:1.4rem;line-height:1;color:var(--green)}
 .xp-go{flex:1;text-align:center;background:var(--green);color:#fff;font-weight:600;padding:11px 16px;border-radius:99px;font-size:.9rem}.xp-go:hover{background:#244a30}
 .xp-prev,.xp-next{border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.6);border-radius:99px;padding:10px 14px;font:600 .88rem Inter,sans-serif;cursor:pointer;color:var(--ink)}.xp-prev:hover,.xp-next:hover{background:#fff}
 .xdock{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:7;width:max-content;display:flex;align-items:center;gap:4px;padding:7px;border-radius:26px;max-width:calc(100% - 24px)}
@@ -1411,14 +1320,12 @@ X3D_CSS = """
 
 
 def explore_body():
-    import json
-    _check_x3d()
-    areas = _x3d_areas()
     n = {d["id"]: sum(d["id"] in it["program"] for it in X3D_ITEMS) for d in X3D}
     places = "".join('<button type="button" style="--c:%s" aria-current="false" aria-label="%s – %d on the map"><i>%s</i><span>%s</span><em aria-hidden="true">%d</em></button>'
                      % (d["color"], E(d["kick"]), n[d["id"]], X3D_SVG(d["icon"]), E(d["short"]), n[d["id"]]) for d in X3D)
     data = dict(programs=[dict(d, svg=X3D_SVG(d["icon"]), n=n[d["id"]]) for d in X3D],
-                items=[dict(dict(approx=False, when="", month=0, taluka="", img="", img_alt="", link="", link_label=""), **it, area=areas[it["id"]]) for it in X3D_ITEMS],
+                items=[{k: it[k] for k in X3D_ITEM_KEYS} for it in X3D_ITEMS],
+                icons={k: X3D_SVG(k) for k in ("village", "taluka", "chat", "link", "mail", "more")},
                 types={k: dict(label=v, svg=X3D_SVG("t-" + k)) for k, v in X3D_TYPES.items()},
                 months=[dict(name=m, abbr=a, season=s, color=X3D_SEASON[s], text=t) for m, a, s, t in X3D_MONTHS])
     data = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
@@ -1435,13 +1342,19 @@ def explore_body():
     return ('<div class="x3d" id="x3d">'
             '<div class="xlabels" aria-hidden="true"></div><div class="xpins" aria-hidden="true"></div>'
             '<div class="xtitle xg"><div class="kick">Explore in 3D</div><h1>Kutch, up close</h1><p>The real shape of Kutch, from satellite data. Drag to look around and scroll or pinch to zoom. Pick a program to see its projects and events on the map, and a month to see the season.</p>'
+            '<div class="xsearch" role="search">' + X3D_SVG("search") + '<input id="xs-in" type="search" placeholder="Find your village" autocomplete="off" spellcheck="false" enterkeyhint="search" '
+            'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="xs-list" aria-label="Find a village, taluka or project">'
+            '<ul class="xs-list" id="xs-list" role="listbox" aria-label="Places and projects" hidden></ul></div>'
             '<div class="xlegend"><span style="--s:#efece4"><i></i>Salt Rann</span><span style="--s:#cfae74"><i></i>Farmland</span><span style="--s:#a99a5e"><i></i>Scrub</span><span style="--s:#8fc2d6"><i></i>Wetland</span><span style="--s:#cbbfae"><i></i>Towns</span><span class="bd"><i></i>District boundary</span><span class="tb"><i></i>Taluka</span><span class="vb"><i></i>Village (zoom in)</span></div>'
             '<div class="xcred">Terrain: NASA SRTM (AWS Terrain Tiles) · Land cover: ESA WorldCover 2021, CC BY 4.0 · District, taluka boundaries and village positions © OpenStreetMap contributors · Village boundaries: Census of India 2001 via DataMeet (ODbL) · Heights ×32</div></div>'
             '<div class="xtoast xg" role="status"></div><div class="xtip xg" aria-hidden="true"></div>'
             '<aside class="xpanel" aria-hidden="true" aria-label="Details"><div class="xp-in xg">'
-            '<div class="xp-top"><button class="xp-back" type="button">' + back + '<span></span></button><span class="xp-kick"></span><span class="xp-count"></span><button class="xp-x" type="button" aria-label="Close">×</button></div>'
+            '<div class="xp-top"><button class="xp-back" type="button">' + back + '<span></span></button><span class="xp-kick"></span><span class="xp-count"></span>'
+            '<button class="xp-share" type="button" aria-label="Share" aria-haspopup="menu" aria-expanded="false" title="Share">' + X3D_SVG("share") + '</button>'
+            '<button class="xp-x" type="button" aria-label="Close">×</button><div class="xp-menu" role="menu" hidden></div></div>'
             '<div class="xp-body"></div>'
-            '<div class="xp-act"><a class="xp-go" href="#"></a><button class="xp-prev" type="button" aria-label="Previous">←</button><button class="xp-next" type="button">Next →</button></div>'
+            '<div class="xp-act"><a class="xp-give" href="support.html">' + X3D_SVG("heart") + '<span>Support this project</span></a>'
+            '<div class="xp-row"><a class="xp-go" href="#"></a><button class="xp-prev" type="button" aria-label="Previous">←</button><button class="xp-next" type="button">Next →</button></div></div>'
             '</div></aside>'
             '<div class="xmonths xg"><div class="xm-head"><button class="xm-toggle" type="button" aria-expanded="true" aria-controls="xm-list" title="Show or hide the months">'
             '<span class="xm-lab">Month</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>'
@@ -1463,10 +1376,151 @@ def explore_body():
 
 X3D_TEASER = ('<section class="xteaser"><div class="wrap split"><div class="reveal"><div class="kick">New · Explore in 3D</div><h2>Step into Kutch</h2>'
               '<p>Fly over the real shape of Kutch – built from satellite terrain and land-cover data – cut to its official district outline and showing every village boundary – from the white salt Rann and Banni grassland to the Gulf coast. '
-              'Pick a program to see its projects, events and centres where the work happens, and step through the year month by month: the Rann floods, then dries to white salt, and the tanks fill and run low.</p>'
-              '<div class="xt-tags"><span>Real terrain &amp; land cover</span><span>Real village boundaries</span><span>%d programs · %d places</span><span>Month by month</span></div>'
+              'Find your own village to see the Trust\'s work there, pick a program to see its projects, events and centres where the work happens, and step through the year month by month: the Rann floods, then dries to white salt, and the tanks fill and run low.</p>'
+              '<div class="xt-tags"><span>Real terrain &amp; land cover</span><span>Find your village</span><span>%d programs · %d places</span><span>Month by month</span></div>'
               '<a class="btn" href="explore.html">Explore in 3D →</a></div>'
               '<div class="reveal"><a class="xt-img" href="explore.html"><img src="img/explore-poster.jpg" alt="3D view of Kutch built from real terrain data, with program pins" loading="lazy"></a></div></div></section>') % (len(X3D), len(X3D_ITEMS))
+
+
+# ---- Support page: bank transfer, 80G, and a note to the Trust (opened from "Support this project" on the 3D map) ----
+SUPPORT_CSS = """
+.sup{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:40px;align-items:start}.sup-main,.sup-for>div{min-width:0}
+.sup-main>h2{font-size:1.55rem;margin:1.7em 0 .35em;display:flex;align-items:center;gap:12px}.sup-main>h2 b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font:700 1rem/1 Inter,sans-serif}
+.sup-main>p{color:var(--muted);margin:.3em 0 1em}
+.sup-for{--c:#2e5b3b;display:grid;grid-template-columns:168px minmax(0,1fr);gap:20px;align-items:center;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);box-shadow:0 24px 44px -34px rgba(0,0,0,.45);transition:border-color .3s}
+.sup-for .ph{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--c) 16%,#fff);display:grid;place-items:center;color:var(--c)}.sup-for .ph img{width:100%;height:100%;object-fit:cover}.sup-for .ph svg{width:46px;height:46px}
+.sup-for .kick{color:color-mix(in srgb,var(--c) 75%,#1d2a1f)}.sup-for h2{font-size:1.4rem;margin:.15em 0 .2em}.sup-for p{margin:0 0 12px;color:var(--muted);font-size:.94rem;line-height:1.5}
+.sup-for label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.84rem;color:var(--muted)}
+.sup-for select{flex:1 1 200px;width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;font:500 .9rem Inter,sans-serif;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.banks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bank{padding:16px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line)}.bank h3{margin:0 0 2px;font-size:1.05rem}.bank .br{margin:0 0 10px;font-size:.84rem;color:var(--muted)}
+.bank dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:.9rem}.bank dt{color:var(--muted)}.bank dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cp{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font:600 .74rem/1.6 Inter,sans-serif;color:var(--green);cursor:pointer}.cp:hover{border-color:var(--green)}.cp.ok{background:var(--green);border-color:var(--green);color:#fff}
+.acct{margin:12px 0 0;font-size:.86rem;color:var(--muted)}
+.sup-form{padding:22px 22px 18px;border-radius:22px;background:var(--card);border:1px solid var(--line)}.sup-form .fr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.sup-form .btn{border:0;cursor:pointer;font:inherit;font-weight:600;margin-top:6px}.sup-form .small{font-size:.84rem;color:var(--muted);margin:12px 0 0}
+.sup-done{display:none;text-align:center;padding:10px 0}.sup-form.sent>:not(.sup-done){display:none}.sup-form.sent .sup-done{display:block}.sup-done h3{font-size:1.5rem;margin:.2em 0 .3em}
+.sup-side{display:grid;gap:14px;position:sticky;top:92px}
+.sup-card{padding:18px 20px;border-radius:18px;background:var(--card);border:1px solid var(--line)}.sup-card h3{font-size:1.08rem;margin:0 0 6px}.sup-card p{margin:0 0 8px;font-size:.9rem;line-height:1.55;color:var(--muted)}.sup-card p:last-child{margin:0}
+.sup-card dl{margin:8px 0 0;font-size:.82rem;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}.sup-card dt{color:var(--muted)}.sup-card dd{margin:0;font-weight:600}
+.sup-card.tax{border-top:4px solid var(--ochre)}
+@media(max-width:900px){.sup{grid-template-columns:minmax(0,1fr);gap:28px}.sup-side{position:static}.banks,.sup-form .fr{grid-template-columns:1fr}.sup-for{grid-template-columns:1fr}.sup-for .ph{aspect-ratio:16/8}}
+"""
+SUPPORT_JS = r"""
+(()=>{const D=JSON.parse(document.getElementById('sup-data').textContent);
+const sel=document.getElementById('sup-sel'),card=document.querySelector('.sup-for'),ph=card.querySelector('.ph');
+const P=Object.fromEntries(D.programs.map(d=>[d.id,d])),I=Object.fromEntries(D.items.map(i=>[i.id,i]));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+let label='Where it is needed most';
+function target(v){const[k,id]=v.split(':');
+ if(k==='project'&&I[id]){const it=I[id],d=P[it.program];return{label:it.title+' ('+it.place+')',kick:'You are supporting · '+d.short,title:it.title,text:it.place+'. '+it.text,color:d.color,img:it.img,svg:d.svg}}
+ if(k==='program'&&P[id]){const d=P[id];return{label:d.kick,kick:'You are supporting · a program',title:d.kick,text:d.title+'. '+d.where+'.',color:d.color,img:d.img,svg:d.svg}}
+ return null}
+function show(v,save){
+ let T=target(v);if(!T)v='';
+ if(v&&![...sel.options].some(o=>o.value===v))sel.add(new Option(T.label,v),1);
+ sel.value=v;T=T||{label:'Where it is needed most',kick:'You are supporting',title:'Where it is needed most',text:'The Trust puts your gift to work where the villages need it most.',color:'#2e5b3b',img:'',svg:D.heart};
+ label=T.label;card.style.setProperty('--c',T.color);card.querySelector('.kick').textContent=T.kick;card.querySelector('h2').textContent=T.title;card.querySelector('p').textContent=T.text;
+ ph.innerHTML=T.img?'<img src="'+esc(T.img)+'" alt="">':T.svg;
+ if(save){const u=new URL(location.href);u.searchParams.delete('project');u.searchParams.delete('program');if(v){const[a,b]=v.split(':');u.searchParams.set(a,b)}history.replaceState(null,'',u)}}
+const qs=new URLSearchParams(location.search);
+show(qs.get('project')?'project:'+qs.get('project'):qs.get('program')?'program:'+qs.get('program'):'',false);
+sel.onchange=()=>show(sel.value,true);
+document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1600)}catch(e){}});
+const f=document.getElementById('sf'),box=f.closest('.sup-form');
+const rules={'d-name':v=>v.trim().length>=2||'Please enter your name',
+ 'd-email':v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Please enter a valid email address',
+ 'd-phone':v=>{const d=v.replace(/\D/g,'');return!d||d.length===10||(d.length===12&&d.startsWith('91'))||'Please enter a 10-digit phone number'},
+ 'd-amount':v=>!v.trim()||/^[\d,]+(\.\d{1,2})?$/.test(v.trim())||'Please enter the amount in rupees, like 5000',
+ 'd-pan':v=>!v.trim()||/^[A-Za-z]{5}\d{4}[A-Za-z]$/.test(v.trim())||'A PAN looks like ABCDE1234F',
+ 'd-ref':v=>true,'d-msg':v=>true};
+const fields=[...f.querySelectorAll('input,textarea')];
+const check=(el,showErr)=>{const r=rules[el.name](el.value),ok=r===true,b=el.closest('.fl');b.classList.toggle('ok',ok&&el.value.trim()!=='');if(showErr||ok)b.classList.toggle('bad',!ok);b.querySelector('.err').textContent=b.classList.contains('bad')?r:'';return ok};
+fields.forEach(el=>{el.addEventListener('input',()=>check(el,false));el.addEventListener('blur',()=>{if(el.value.trim())check(el,true)})});
+f.onsubmit=e=>{e.preventDefault();let first=null;fields.forEach(el=>{if(!check(el,true)&&!first)first=el});if(first){first.focus();return}
+ const v=n=>f[n].value.trim(),line=(k,x)=>x?k+': '+x+'\n':'';
+ const body='I would like to support: '+label+'\n'+line('Amount',v('d-amount')&&'Rs. '+v('d-amount'))+line('Bank transfer reference (UTR)',v('d-ref'))+(v('d-msg')?'\n'+v('d-msg')+'\n':'')
+  +'\n'+line('Name',v('d-name'))+line('Email',v('d-email'))+line('Phone',v('d-phone'))+line('PAN (for the 80G receipt)',v('d-pan').toUpperCase());
+ box.querySelector('.nm').textContent=v('d-name').split(' ')[0];box.classList.add('sent');
+ location.href='mailto:'+D.mail+'?subject='+encodeURIComponent('Donation: '+label)+'&body='+encodeURIComponent(body)};
+box.querySelector('.again').onclick=()=>{box.classList.remove('sent');f.querySelector('input').focus()};
+})();
+"""
+
+
+def _place(it):
+    return it["place"] + (", %s taluka" % it["taluka"] if it.get("taluka") and it["taluka"] not in it["place"] else "")
+
+
+def support_body():
+    p1, p2 = PHONE1.replace(" ", ""), PHONE2.replace(" ", "")
+    def fl(name, label, typ="text", area=False, ac="off", hint=""):
+        el = (f'<textarea id="{name}" name="{name}" rows="3" maxlength="1500" placeholder=" "></textarea>' if area else
+              f'<input id="{name}" name="{name}" type="{typ}" placeholder=" " autocomplete="{ac}"{hint}>')
+        return f'<div class="fl">{el}<label for="{name}">{label}</label><i class="okmark"></i><span class="err" aria-live="polite"></span></div>'
+    give = [it for it in X3D_ITEMS if it["type"] != "event"]
+    def prog_img(d):   # the program page's own photo, else the first project photo
+        k = d["link"][2:-5] if d["link"].startswith("p-") else ""
+        return "img/%s.jpg" % PROGRAMS[k]["img"] if k in PROGRAMS else next((it["img"] for it in X3D_ITEMS if d["id"] in it["program"] and it["img"]), "")
+    first_img = {d["id"]: prog_img(d) for d in X3D}
+    data = dict(mail=MAIL, heart=X3D_SVG("heart"),
+                programs=[dict(id=d["id"], kick=d["kick"], short=d["short"], title=d["title"], where=d["where"], color=d["color"], svg=X3D_SVG(d["icon"]), img=first_img[d["id"]]) for d in X3D],
+                items=[dict(id=it["id"], title=it["title"], place=_place(it), text=it["text"], program=it["program"][0], img=it["img"]) for it in X3D_ITEMS])
+    opts = ('<option value="">Where it is needed most</option><optgroup label="Programs">' + "".join('<option value="program:%s">%s</option>' % (d["id"], E(d["kick"])) for d in X3D)
+            + '</optgroup><optgroup label="Projects and centres">' + "".join('<option value="project:%s">%s</option>' % (it["id"], E("%s (%s)" % (it["title"], _place(it)))) for it in give) + "</optgroup>")
+    banks = "".join(f'<div class="bank"><h3>{E(b)}</h3><p class="br">{E(br)}</p><dl><dt>A/c no.</dt><dd>{ac}</dd><button class="cp" type="button" data-copy="{ac}" aria-label="Copy account number">Copy</button>'
+                    f'<dt>IFSC</dt><dd>{ifsc}</dd><button class="cp" type="button" data-copy="{ifsc}" aria-label="Copy IFSC">Copy</button></dl></div>' for b, br, ac, ifsc in BANKS)
+    regs = dict(LEGAL_REGS)
+    return (hero_page("Support our work", "Your gift goes to work in Kutch's villages – reviving tanks, growing fodder and keeping herds healthy, with the villagers themselves.")
+            + f'<section><div class="wrap sup"><div class="sup-main">'
+            '<div class="sup-for"><div class="ph"></div><div><div class="kick">You are supporting</div><h2>Where it is needed most</h2><p></p>'
+            f'<label>Change: <select id="sup-sel">{opts}</select></label></div></div>'
+            '<h2><b>1</b>Transfer your gift</h2><p>By bank transfer (NEFT, RTGS or IMPS) to either of the Trust\'s accounts:</p>'
+            f'<div class="banks">{banks}</div><p class="acct">Account name: <b>Kutch Fodder Fruit &amp; Forest Development Trust</b></p>'
+            '<h2><b>2</b>Tell us about it</h2><p>So the Trust can thank you, put your gift to the work you chose and send your receipt.</p>'
+            '<div class="sup-form"><form id="sf" novalidate>'
+            f'<div class="fr">{fl("d-name", "Name *", ac="name")}{fl("d-email", "Email *", "email", ac="email")}</div>'
+            f'<div class="fr">{fl("d-phone", "Phone", "tel", ac="tel")}{fl("d-amount", "Amount (₹)", hint=" inputmode=decimal")}</div>'
+            f'<div class="fr">{fl("d-ref", "Transfer reference (UTR)")}{fl("d-pan", "PAN, for your 80G receipt", hint=" autocapitalize=characters maxlength=10")}</div>'
+            f'{fl("d-msg", "Message", area=True)}<button class="btn" type="submit">Send to the Trust</button>'
+            f'<p class="small">This opens your email app with the details filled in, addressed to {MAIL}. Nothing is sent until you press Send there.</p></form>'
+            '<div class="sup-done" aria-live="polite"><h3>Thank you, <span class="nm"></span>!</h3><p>Your email app has opened with the details filled in – press <b>Send</b> there.</p>'
+            f'<p class="small">No email app? Write to <a href="mailto:{MAIL}">{MAIL}</a> or call <a href="tel:{p1}">{PHONE1}</a>.</p>'
+            '<button class="btn ghost again" type="button">Back to the form</button></div></div></div>'
+            '<aside class="sup-side">'
+            '<div class="sup-card tax"><h3>Tax benefit</h3><p>The Trust is registered under sections 80G and 12A of the Income Tax Act, so gifts to it qualify for deduction under section 80G. Send your PAN with your details to get your receipt.</p>'
+            f'<dl><dt>80G</dt><dd>{E(regs["80G Certificate No."])}</dd><dt>12A</dt><dd>{E(regs["12AA Certificate No."])}</dd><dt>PAN</dt><dd>{E(regs["PAN"])}</dd></dl></div>'
+            f'<div class="sup-card"><h3>Companies and CSR</h3><p>The Trust is CSR-1 registered ({E(regs["CSR-1 Registration No."].split(" /")[0])}) and plans projects with CSR partners and foundations. <a href="contact.html">Write to us</a> for a proposal or a field visit.</p></div>'
+            '<div class="sup-card"><h3>Giving from outside India?</h3><p>Please <a href="contact.html">write to us</a> before you transfer.</p></div>'
+            f'<div class="sup-card"><h3>Questions</h3><p><a href="tel:{p1}">{PHONE1}</a> · <a href="tel:{p2}">{PHONE2}</a><br><a href="mailto:{MAIL}">{MAIL}</a></p><p><a href="legal.html">Registrations, trustees and accounts →</a></p></div>'
+            '</aside></div></section>'
+            '<script type="application/json" id="sup-data">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + '</script>'
+            f'<style>{SUPPORT_CSS}</style><script>{SUPPORT_JS}</script>')
+
+
+def share_pages():
+    """new/map/<id>/: one small page per program and project, so a shared link shows its own title, text and photo
+    in WhatsApp, Facebook and others (they read these tags, not the 3D page). It sends people on to the 3D map."""
+    import shutil
+    root = os.path.join(OUT, "map")
+    shutil.rmtree(root, ignore_errors=True)
+    def img_ok(img):   # previews skip very large images
+        return img and os.path.getsize(os.path.join(OUT, img)) < 400_000
+    pages = [(d["id"], d["id"], "%s: %s" % (d["kick"], d["title"]), d["text"], "img/explore-poster.jpg") for d in X3D]
+    pages += [(it["id"], "%s/%s" % (it["program"][0], it["id"]), it["title"], "%s – %s" % (_place(it), it["text"]), it["img"] if img_ok(it["img"]) else "img/explore-poster.jpg") for it in X3D_ITEMS]
+    for pid, target, title, desc, img in pages:
+        os.makedirs(os.path.join(root, pid))
+        open(os.path.join(root, pid, "index.html"), "w", encoding="utf8").write(
+            f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            + ('<meta name="robots" content="noindex">' if NOINDEX else "") +
+            f'<title>{E(title)} · KFFFDT</title><meta name="description" content="{E(desc)}">'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="Kutch Fodder Fruit &amp; Forest Development Trust">'
+            f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{SITE}map/{pid}/">'
+            f'<meta property="og:image" content="{SITE}{img}"><meta name="twitter:card" content="summary_large_image">'
+            f"<script>location.replace('../../explore.html'+location.search+'#{target}')</script>"
+            '<style>body{font:17px/1.6 Inter,system-ui,sans-serif;margin:0;display:grid;place-content:center;min-height:100vh;background:#f7f1e3;color:#1d2a1f;text-align:center}a{color:#2e5b3b;font-weight:600}</style></head>'
+            f'<body><p>Opening the 3D map of Kutch…<br><a href="../../explore.html#{target}">{E(title)} →</a></p></body></html>')
+    return len(pages)
 
 
 def hero_page(title, sub, img=None):
@@ -1558,13 +1612,15 @@ def build():
 
     # UPDATES
     W("updates.html", page("updates.html", "Latest updates", updates_page()))
-    W("explore.html", page("explore.html", "Explore Kutch in 3D", explore_body(), "Fly over a 3D Kutch, pick one of the Trust's programs to see its projects and events on the map, and step through the seasons month by month.", bare=True))
+    W("explore.html", page("explore.html", "Explore Kutch in 3D", explore_body(), "Fly over a 3D Kutch, find your village, see the Trust's projects and events where they happen, and step through the seasons month by month.", bare=True, og_img="img/explore-poster.jpg"))
+    W("support.html", page("support.html", "Support our work", support_body(), "Support the Trust's work in Kutch's villages: bank details, the 80G tax benefit and how to tell us about your gift."))
+    n_share = share_pages()
     for i, u in enumerate(UPDATES):
         W(f"u-{u['slug']}.html", page(f"u-{u['slug']}.html", u["title"], update_page(i), u["summary"]))
 
     # LEGAL
-    leg = [("Trust Registration No.", "E-940 Kutch, 28.03.1989"), ("80G Certificate No.", "AAATK 7287 RF 2021401, 28.05.2021"), ("12AA Certificate No.", "AAATK 7287 RE 2021401, 28.05.2021"), ("PAN", "AAATK 7287 R"), ("CSR-1 Registration No.", "CSR00000198 / 02.04.2021"), ("NGO Darpan ID", "GJ/2021/0288976")]
-    bank = [("Account name", "Kutch Fodder Fruit & Forest Development Trust"), ("Bank of Baroda", "Vijay Nagar Branch, Bhuj 370001 · A/c 78160100013737 · IFSC BARB0VJBHUJ"), ("AU Small Finance Bank", "Jubilee Circle, Bhuj 370001 · A/c 1981212024998751 · IFSC AUBL0002120")]
+    leg = LEGAL_REGS
+    bank = [("Account name", "Kutch Fodder Fruit & Forest Development Trust")] + [(b, "%s · A/c %s · IFSC %s" % (br, ac, ifsc)) for b, br, ac, ifsc in BANKS]
     tr = [("1","Dhirubhai Dabhi","74","Trustee & Chairman","Bachelor of Rural Studies"),("2","Jayeshkumar Lalka","54","Managing Trustee & Director","M.Sc Geology, PG Diploma Ecology & Environment"),("3","Rajubhai Chavda","42","Trustee & Project Manager","Bachelor of Rural Studies"),("4","Rajubhai Chauhan","61","Trustee & Financial Controller","B.Com"),("5","Anand Thacker","60","Trustee","B.Com"),("6","Dalesh Meisheri","60","Trustee","B.E. Instrumentation"),("7","Vikram Lalka","52","Trustee","B.Sc Botany")]
     st = [("1","Jayeshkumar Lalka","Project Director","M.Sc","30 yrs"),("2","Rajubhai Chavda","Project Manager","B.R.S","19 yrs"),("3","Dhruti Panchani","Agri Expert","B.Sc Agri","2 yrs"),("4","Nimisha Pindoriya","Accountant","B.Com","2 yrs"),("5","Shivji Matang","Para Professional – Agriculture","10th","12 yrs"),("6","Nanandlal Bambhaniya","Para Professional – Animal Health","10th","3 yrs"),("7","Hirabhai Sosa","Office Assistant","8th","15 yrs")]
     legal = hero_page("Legal details", "Registrations, bank details, trustees and staff – transparency for donors and CSR partners.") + f"""<section><div class="wrap"><h2>Registrations</h2>{table(["", "Details"], leg, 9)}<h2 style="margin-top:44px">Bank accounts</h2>{table(["", "Details"], bank, 9)}
@@ -1574,7 +1630,11 @@ def build():
     # CONTACT
     ct = contact_body()
     W("contact.html", page("contact.html", "Contact", ct))
-    print("built", len(os.listdir(OUT)), "files in", OUT)
+    print("built", len(os.listdir(OUT)), "files in", OUT, "+", n_share, "share pages in new/map/")
+    left = sum(p[3] for p in X3D_PROBLEMS)
+    print("projects.csv: %d on the map%s" % (len(X3D_ITEMS), ", %d left off" % left if left else ""))
+    for row, title, msg, skip in X3D_PROBLEMS:   # "!" = left off the map (the update workflow flags these), "·" = shown, with a note
+        print("  %s row %d%s: %s%s" % ("!" if skip else "·", row, ' "%s"' % title if title else "", "left off the map – " if skip else "", msg))
 
 if __name__ == "__main__":
     build()

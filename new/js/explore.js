@@ -1,5 +1,6 @@
 // Explore Kutch in 3D – the real shape of Kutch with the Trust's programs as spatial pins.
 // Pick a program and only its projects, events and centres appear; pick a month and the land changes with the season.
+// Find a village (search box, or click it on the map) to see the Trust's work there; share any view; support a project.
 // Ground: data/kutch.bin + data/kutch.json, built by data-src/make_kutch_terrain.py from NASA SRTM heights
 // (AWS Terrain Tiles), ESA WorldCover 2021 land cover and the OpenStreetMap district boundary.
 // 1 scene unit = 1 km; heights are exaggerated so the low hills read. Programs, items and months come from #x3d-data
@@ -437,6 +438,19 @@ async function init() {
     return { it, x: p.x, z: p.z, y, g, ring, dot, anchor: new THREE.Vector3(p.x, y + 5.6, p.z) };
   });
 
+  // which village and taluka each item belongs to: its outline if it has one, else its Taluka column
+  const PI = Object.fromEntries(PROG.map((d, i) => [d.id, i])), progC = j => PROG[PI[ITEMS[j].program[0]]].color;
+  const talIdx = Object.fromEntries(TAL.map((t, i) => [t.n.toLowerCase(), i]));
+  const itemVil = ITEMS.map(it => it.area && it.area.v != null ? it.area.v : -1);
+  const itemTal = ITEMS.map(it => it.area ? (it.area.t != null ? it.area.t : VIL[it.area.v].t) : talIdx[(it.taluka || '').toLowerCase()] ?? -1);
+  const vilWork = new Map(); itemVil.forEach(v => { if (v >= 0) vilWork.set(v, (vilWork.get(v) || 0) + 1); });
+  const vilCount = TAL.map((_, t) => VIL.filter(v => v.t === t).length);
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const vilSlug = (() => { const seen = new Map(); return VIL.map(v => { const k = slug(TAL[v.t] ? TAL[v.t].n : 'kutch') + '/' + slug(v.n), n = (seen.get(k) || 0) + 1; seen.set(k, n); return n > 1 ? k + '-' + n : k; }); })();
+  const placeHash = (k, i) => k === 'v' ? '#village/' + vilSlug[i] : '#taluka/' + slug(TAL[i].n);
+  const placeName = (k, i) => k === 'v' ? VIL[i].n : TAL[i].n + ' taluka';
+  const PLACE_C = '#c98a2b';   // villages and talukas you look up
+
   // ---------------- spatial UI ----------------
   const pinLayer = q('.xpins'), labLayer = q('.xlabels'), panel = q('.xpanel'), toast = q('.xtoast'), body = q('.xp-body');
   const dockBtns = [...stage.querySelectorAll('.xd-places button')];
@@ -450,7 +464,7 @@ async function init() {
     pinLayer.appendChild(b); return b;
   }
   const hubPins = PROG.map((d, i) => { const el = mkPin('xpin', d.color, d.svg, d.short, d.n, `${d.kick} – ${d.n} on the map`, () => { tour(false); openProg(i); }); el._a = hubs[i].anchor; return el; });
-  const itemPins = ITEMS.map((it, j) => { const el = mkPin('xpin xi', '#2e5b3b', TYPES[it.type].svg, it.short, null, it.title, () => { tour(false); openItem(j); }); el._a = marks[j].anchor; el._item = true; el.hidden = true; return el; });
+  const itemPins = ITEMS.map((it, j) => { const el = mkPin('xpin xi', '#2e5b3b', TYPES[it.type].svg, it.short, null, it.title, () => { tour(false); openItem(j, cpl || undefined); }); el._a = marks[j].anchor; el._item = true; el.hidden = true; return el; });
   let active = hubPins.slice();
   const labels = meta.places.concat([{ name: 'Dhordo', kind: 'town', ...ll(23.833, 69.644) }]).map(p => {
     const el = document.createElement('div'); el.className = 'xlab ' + p.kind; el.textContent = p.name; labLayer.appendChild(el);
@@ -460,6 +474,7 @@ async function init() {
   dockBtns.forEach((b, i) => b.addEventListener('click', () => { tour(false); openProg(i); }));
 
   let cp = -1, ci = -1, list = [], fly = null, lastAct = performance.now(), introDone = REDUCE;
+  let cpl = null, backTo = null;   // the open village/taluka {k: 'v'|'t', i}; where "back" goes from a project opened from it
   const inProg = (it, pid) => it.program.includes(pid);
   const placeTxt = it => it.place + (it.taluka && !it.place.includes(it.taluka) ? `, ${it.taluka} taluka` : '');
   const mini = () => q('.xtitle').classList.add('mini');
@@ -473,7 +488,7 @@ async function init() {
   const VO = { x: 0, y: 0, tx: 0, ty: 0, fw: .95 };
   const applyVO = () => { if (VO.x || VO.y) camera.setViewOffset(W.w, W.h, VO.x, VO.y, W.w, W.h); else camera.clearViewOffset(); };
   function aimVO() {
-    const narrow = W.w < 760, open = cp >= 0;
+    const narrow = W.w < 760, open = cp >= 0 || !!cpl;
     const left = 152, right = W.w - 22 - Math.min(380, W.w - 44) - 12;   // between the month rail and the panel
     VO.tx = open && !narrow ? Math.max(0, Math.round(W.w / 2 - (left + right) / 2)) : 0; VO.ty = open && narrow ? Math.round(W.h * .26) : 0;
     VO.fw = open && !narrow ? Math.max(.3, (right - left) / W.w) : .95;
@@ -502,14 +517,15 @@ async function init() {
   // paint the outlines of the open program's villages (or talukas) onto the ground; focus = the selected item's area
   function drawHi(areas, color, focus) {
     const g = hiCanvas.getContext('2d'); g.clearRect(0, 0, HIN, HIN);
-    const list = areas.filter(Boolean);
+    const seen = new Set(), isF = a => focus && a.v === focus.v && a.t === focus.t;
+    const list = areas.filter(a => { if (!a) return false; const k = a.v != null ? 'v' + a.v : 't' + a.t; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => isF(a) - isF(b));
     if (!list.length) { terrU.uHiBox.value.set(0, 0, 0, 0); hiTex.needsUpdate = true; return; }
     const fb = bboxOf((focus ? [focus] : list).flatMap(areaRings)), pad = focus ? 14 : 5;
     const size = Math.max(fb.x1 - fb.x0, fb.z1 - fb.z0, 8) + pad * 2, x0 = (fb.x0 + fb.x1) / 2 - size / 2, z0 = (fb.z0 + fb.z1) / 2 - size / 2, sc = HIN / size;
     const path = rings => { g.beginPath(); for (const r of rings) { r.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x - x0) * sc, (z - z0) * sc)); g.closePath(); } };
     g.lineJoin = 'round';
     for (const a of list) {
-      const on = focus && a.v === focus.v && a.t === focus.t, tal = a.t != null;
+      const on = isF(a), tal = a.t != null;
       path(areaRings(a));
       g.fillStyle = rgba(color, tal ? .13 : on ? .5 : .3); g.fill();
       const w = Math.min(14, Math.max(1.6, (tal ? .3 : on ? .22 : .14) * sc));
@@ -540,25 +556,40 @@ async function init() {
     }
     return null;
   }
-  const tip = q('.xtip'); let hoverV = -1, hoverLine = null, hoverEv = null, dragging = false, tipT = null;
-  function setHover(i, cx, cy) {
+  const cv = renderer.domElement, tip = q('.xtip'); let hoverV = -1, hoverLine = null, hoverEv = null, dragging = false, tipT = null;
+  function setHover(i, cx, cy, tap) {
     if (i !== hoverV) {
       if (hoverLine) { scene.remove(hoverLine); hoverLine.geometry.dispose(); hoverLine = null; }
       hoverV = i;
-      if (i >= 0) { hoverLine = lineMesh(VIL[i].rings.map(r => drapeRing(r, .25)), hoverMat, 6); tip.innerHTML = `<b>${esc(VIL[i].n)}</b><small>${esc(TAL[VIL[i].t].n)} taluka</small>`; }
+      if (i >= 0) {
+        const w = vilWork.get(i);
+        hoverLine = lineMesh(VIL[i].rings.map(r => drapeRing(r, .25)), hoverMat, 6);
+        tip.innerHTML = `<span><b>${esc(VIL[i].n)}</b><small>${esc(TAL[VIL[i].t].n)} taluka${w ? ` · <span class="w">${w} on the map</span>` : ''}</small></span>`;
+      }
     }
-    tip.classList.toggle('show', i >= 0);
-    if (i >= 0) { const rc = stage.getBoundingClientRect(); tip.style.transform = `translate3d(${Math.round(cx - rc.left + 14)}px,${Math.round(cy - rc.top + 16)}px,0)`; }
+    tip.classList.toggle('show', i >= 0); tip.classList.toggle('tap', !!tap && i >= 0);
+    cv.style.cursor = i >= 0 && !tap ? 'pointer' : '';
+    if (i >= 0) {   // beside the pointer, kept inside the view
+      const rc = stage.getBoundingClientRect(), x = Math.min(cx - rc.left + 14, rc.width - tip.offsetWidth - 8), y = Math.min(cy - rc.top + 16, rc.height - tip.offsetHeight - 8);
+      tip.style.transform = `translate3d(${Math.round(Math.max(8, x))}px,${Math.round(y)}px,0)`;
+    }
   }
-  const cv = renderer.domElement; let downAt = null;
+  // the open village or taluka keeps a bright outline
+  const selMat = new THREE.LineBasicMaterial({ color: '#fff6dc', transparent: true, opacity: .95, depthWrite: false, depthTest: false });
+  let selLine = null;
+  function setSel(rings) { if (selLine) { scene.remove(selLine); selLine.geometry.dispose(); selLine = null; } if (rings) selLine = lineMesh(rings.map(r => drapeRing(r, .3)), selMat, 6); }
+  let downAt = null;
   cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hoverEv = e; });
-  cv.addEventListener('pointerleave', () => { hoverEv = null; setHover(-1); });
+  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hoverEv = null; setHover(-1); } });   // a finger "leaves" as it lifts: keep the tapped name
   cv.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
-  cv.addEventListener('pointerup', e => {   // a tap (no drag) on a phone shows the village name for a few seconds
-    if (e.pointerType === 'mouse' || !downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8 || performance.now() - downAt.t > 500) return;
-    const g = groundAt(e.clientX, e.clientY); setHover(g ? villageAt(g.x, g.z) : -1, e.clientX, e.clientY);
-    clearTimeout(tipT); tipT = setTimeout(() => setHover(-1), 3500);
+  cv.addEventListener('pointerup', e => {   // a click (no drag) opens the village; a tap on a phone first shows its name, tap that to open
+    if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8 || performance.now() - downAt.t > 650) return;
+    const g = groundAt(e.clientX, e.clientY), vi = g ? villageAt(g.x, g.z) : -1;
+    if (e.pointerType === 'mouse') { if (vi >= 0 && e.button === 0) { tour(false); setHover(-1); openPlace('v', vi); } return; }
+    setHover(vi, e.clientX, e.clientY, true);
+    clearTimeout(tipT); tipT = setTimeout(() => setHover(-1), 4000);
   });
+  tip.addEventListener('click', () => { const i = hoverV; if (i < 0) return; clearTimeout(tipT); setHover(-1); tour(false); openPlace('v', i); });
   controls.addEventListener('start', () => { dragging = true; setHover(-1); });
   controls.addEventListener('end', () => { dragging = false; });
 
@@ -571,13 +602,15 @@ async function init() {
     });
     active = pins;
   }
-  function showMarks(pid, color) {
-    for (const h of hubs) h.ring.visible = h.beam.visible = h.gem.visible = pid == null;
-    for (const m of marks) { const on = pid != null && inProg(m.it, pid); m.g.visible = on; if (on) { m.ring.material.color.set(color); m.dot.material.color.set(color); } }
+  function showMarks(js, colorOf) {   // js: the items to mark on the ground (null: the program hubs instead)
+    for (const h of hubs) h.ring.visible = h.beam.visible = h.gem.visible = js == null;
+    marks.forEach((m, j) => { const on = js != null && js.includes(j); m.g.visible = on; if (on) { const c = colorOf(j); m.ring.material.color.set(c); m.dot.material.color.set(c); } });
   }
-  function showPanel(color, isItem) {
+  const give = q('.xp-give'), setGive = (href, label) => { give.href = href; give.querySelector('span').textContent = label; };
+  function showPanel(color, mode) {   // mode: 'prog', 'item' or 'place'
+    closeMenu();
     panel.style.setProperty('--c', color);
-    panel.classList.toggle('item', isItem);
+    panel.classList.toggle('item', mode === 'item'); panel.classList.toggle('place', mode === 'place');
     panel.classList.add('open'); panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
     panel.setAttribute('aria-hidden', 'false'); panel.inert = false; stage.classList.add('pan'); aimVO();
     q('.xp-in').scrollTop = 0;
@@ -590,7 +623,7 @@ async function init() {
 
   // level 1: a program, with only its own projects and events on the map
   function openProg(i, flyMode = 'fly') {
-    cp = (i + PROG.length) % PROG.length; ci = -1; mini();
+    cp = (i + PROG.length) % PROG.length; ci = -1; cpl = null; backTo = null; setSel(null); mini();
     const d = PROG[cp];
     list = ITEMS.map((it, j) => j).filter(j => inProg(ITEMS[j], d.id));
     q('.xp-kick').textContent = d.kick;
@@ -606,23 +639,25 @@ async function init() {
       + (list.length ? `<ul>${rows}</ul>` : '<p class="none">Projects and events for this program will appear here.</p>') + '</div>';
     body.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => { tour(false); openItem(+b.dataset.j); }));
     const a = q('.xp-go'); a.href = d.link; a.textContent = d.link_label;
+    setGive('support.html?program=' + d.id, 'Support this program');
     q('.xp-prev').setAttribute('aria-label', 'Previous program'); q('.xp-next').setAttribute('aria-label', 'Next program');
-    showPanel(d.color, false); markDock();
+    showPanel(d.color, 'prog'); markDock();
     for (const j of list) itemPins[j].style.setProperty('--c', d.color);
     itemPins.forEach(p => p.classList.remove('on'));
-    setActive(list.map(j => itemPins[j])); showMarks(d.id, d.color); drawHi(list.map(j => ITEMS[j].area), d.color, null);
+    setActive(list.map(j => itemPins[j])); showMarks(list, () => d.color); drawHi(list.map(j => ITEMS[j].area), d.color, null);
     if (flyMode === 'fly') flyToGroup(list.length ? list.map(j => marks[j]) : [hubs[cp]]);
     history.replaceState(null, '', '#' + d.id);
     lastAct = performance.now();
   }
   // level 2: one project, event or centre
   const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>';
-  function openItem(j) {
-    const it = ITEMS[j];
+  function openItem(j, from) {
+    const it = ITEMS[j], ret = from === undefined ? backTo : from;
     if (cp < 0 || !inProg(it, PROG[cp].id)) openProg(PROG.findIndex(d => inProg(it, d.id)), 'none');
-    ci = j; mini();
+    ci = j; backTo = ret; mini();
     const d = PROG[cp], T = TYPES[it.type], M = it.month ? MONTHS[it.month - 1] : null;
-    q('.xp-back span').textContent = d.short; q('.xp-back').setAttribute('aria-label', 'Back to ' + d.kick);
+    const bk = backTo ? placeName(backTo.k, backTo.i) : d.short;
+    q('.xp-back span').textContent = bk; q('.xp-back').setAttribute('aria-label', 'Back to ' + (backTo ? bk : d.kick));
     q('.xp-count').textContent = `${list.indexOf(j) + 1} / ${list.length}`;
     body.innerHTML = `<div class="xp-type"><i>${T.svg}</i>${esc(T.label)}${it.when ? `<span>· ${esc(it.when)}</span>` : ''}</div>`
       + `<h2 class="xp-title">${esc(it.title)}</h2>`
@@ -633,27 +668,62 @@ async function init() {
       + (M ? `<button class="xp-month" type="button" style="--k:${M.color}">${CAL}<span>See Kutch in ${esc(M.name)}</span></button>` : '');
     const mb = body.querySelector('.xp-month'); if (mb) mb.addEventListener('click', () => { stopPlay(); setMonth(it.month - 1); });
     const a = q('.xp-go'); a.href = it.link || d.link; a.textContent = it.link ? it.link_label : d.link_label;
+    if (it.type === 'event') setGive('support.html?program=' + d.id, 'Support this work');   // a past event: support its program
+    else setGive('support.html?project=' + it.id, it.type === 'centre' ? 'Support this centre' : 'Support this project');
     q('.xp-prev').setAttribute('aria-label', 'Previous place'); q('.xp-next').setAttribute('aria-label', 'Next place');
-    showPanel(d.color, true);
+    showPanel(d.color, 'item');
     itemPins.forEach((p, k) => p.classList.toggle('on', k === j));
     drawHi(list.map(k => ITEMS[k].area), d.color, it.area);
     flyToSpot(marks[j]);
     history.replaceState(null, '', `#${d.id}/${it.id}`);
     lastAct = performance.now();
   }
+  // a village or taluka: the Trust's work there and in the rest of its taluka
+  function openPlace(k, i) {
+    cp = -1; ci = -1; list = []; cpl = { k, i }; backTo = null; mini();
+    const t = k === 'v' ? VIL[i].t : i, tn = TAL[t] ? TAL[t].n : '', all = ITEMS.map((_, j) => j);
+    const here = k === 'v' ? all.filter(j => itemVil[j] === i) : [];
+    const inTal = all.filter(j => itemTal[j] === t && !here.includes(j));
+    const row = j => { const it = ITEMS[j], T = TYPES[it.type], d = PROG[PI[it.program[0]]]; return `<li><button type="button" data-j="${j}" style="--c:${d.color}"><i>${T.svg}</i><span><b>${esc(it.title)}</b><small>${esc(d.short)} · ${esc(T.label)} · ${esc(placeTxt(it))}</small></span></button></li>`; };
+    const block = (h, js) => `<div class="xp-list"><h3>${h} <b>${js.length}</b></h3><ul>${js.map(row).join('')}</ul></div>`;
+    q('.xp-kick').textContent = k === 'v' ? 'Village' : 'Taluka';
+    let html = `<div class="xp-type"><i>${DATA.icons[k === 'v' ? 'village' : 'taluka']}</i>${k === 'v' ? esc(tn) + ' taluka' : vilCount[i] + ' villages'}</div>`
+      + `<h2 class="xp-title">${esc(placeName(k, i))}</h2>`
+      + `<p class="xp-bnd"><i></i>${k === 'v' ? 'Village boundary from the Census of India 2001 maps' : 'Taluka boundary from OpenStreetMap'}</p>`;
+    const none = w => `<p class="xp-note">No project of the Trust is marked ${w} on this map yet. The Trust works in 200+ villages – <a href="contact.html">ask the team</a> about work near you.</p>`;
+    if (k === 'v') html += here.length ? block('The Trust\u2019s work here', here) : none('in this village');
+    if (inTal.length) html += block(k === 'v' ? 'In ' + esc(tn) + ' taluka' : 'The Trust\u2019s work here', inTal);
+    else if (k === 't') html += none('in this taluka');
+    body.innerHTML = html;
+    body.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => { tour(false); openItem(+b.dataset.j, { k, i }); }));
+    const a = q('.xp-go'); a.href = 'contact.html'; a.textContent = 'Contact the Trust';
+    setGive('support.html', 'Support the Trust\u2019s work');
+    showPanel(PLACE_C, 'place'); markDock();
+    const js = here.concat(inTal);
+    js.forEach(j => itemPins[j].style.setProperty('--c', progC(j)));
+    itemPins.forEach((p, n) => p.classList.toggle('on', here.includes(n)));
+    setActive(js.map(j => itemPins[j])); showMarks(js, progC);
+    const area = k === 'v' ? { v: i } : { t: i };
+    drawHi([area].concat(k === 'v' ? js.map(j => ITEMS[j].area).filter(a => a && a.v != null) : js.map(j => ITEMS[j].area)), PLACE_C, area);
+    setSel(k === 'v' ? VIL[i].rings : TAL[i].rings);
+    const b = k === 'v' ? VIL[i].b : bboxOf(TAL[i].rings);
+    flyToGroup([{ x: b.x0, z: b.z0 }, { x: b.x1, z: b.z1 }]);
+    history.replaceState(null, '', placeHash(k, i));
+    lastAct = performance.now();
+  }
   function close(reset = true) {
-    cp = -1; ci = -1; list = [];
-    panel.classList.remove('open', 'item'); panel.setAttribute('aria-hidden', 'true'); panel.inert = true; stage.classList.remove('pan');
+    cp = -1; ci = -1; list = []; cpl = null; backTo = null; setSel(null); closeMenu();
+    panel.classList.remove('open', 'item', 'place'); panel.setAttribute('aria-hidden', 'true'); panel.inert = true; stage.classList.remove('pan');
     markDock(); itemPins.forEach(p => p.classList.remove('on'));
     setActive(hubPins); showMarks(null); aimVO(); drawHi([], '#000', null);
     history.replaceState(null, '', location.pathname + location.search);
     if (reset) flyTo(HOME_POS, HOME_TGT, 1500);
   }
   const step = k => { if (ci >= 0 && list.length) openItem(list[(list.indexOf(ci) + k + list.length) % list.length]); else if (cp >= 0) openProg(cp + k); };
-  const back = () => { if (ci >= 0) openProg(cp); else if (cp >= 0) close(); };
+  const back = () => { if (ci >= 0 && backTo) openPlace(backTo.k, backTo.i); else if (ci >= 0) openProg(cp); else if (cp >= 0 || cpl) close(); };
   panel.inert = true;
   q('.xp-x').addEventListener('click', () => { tour(false); close(); });
-  q('.xp-back').addEventListener('click', () => { tour(false); openProg(cp); });
+  q('.xp-back').addEventListener('click', () => { tour(false); back(); });
   q('.xp-next').addEventListener('click', () => { tour(false); step(1); });
   q('.xp-prev').addEventListener('click', () => { tour(false); step(-1); });
   q('.xd-reset').addEventListener('click', () => { tour(false); close(); });
@@ -734,7 +804,9 @@ async function init() {
 
   const rail = q('.xmonths'), mBox = q('.xm-list'), mBtns = [...mBox.querySelectorAll('button')], mSeason = q('.xm-season'), playBtn = q('.xm-play');
   const PLAY = playBtn.innerHTML, PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>';
-  let mIdx = new Date().getMonth(), st = cloneSt(MP[mIdx]), stFrom = cloneSt(st), mK = 1, rainT0 = 0, rainAmt = 0, playT = null;
+  const NOW_M = new Date().getMonth(), mParam = (new URLSearchParams(location.search).get('month') || '').toLowerCase();
+  const mLink = MONTHS.findIndex((M, k) => mParam && (M.name.toLowerCase() === mParam || M.abbr.toLowerCase() === mParam || String(k + 1) === mParam));
+  let mIdx = mLink >= 0 ? mLink : NOW_M, st = cloneSt(MP[mIdx]), stFrom = cloneSt(st), mK = 1, rainT0 = 0, rainAmt = 0, playT = null;
   function setMonth(i, mode) {
     mIdx = (i + 12) % 12; stFrom = cloneSt(st); mK = 0; rainT0 = performance.now();
     const M = MONTHS[mIdx];
@@ -770,7 +842,107 @@ async function init() {
   let railPref = null; try { railPref = localStorage.getItem('x3d-months-open'); } catch (e) { railPref = null; }
   setRail(railPref ? railPref === '1' : innerWidth > 760, false);
   mToggle.addEventListener('click', () => setRail(rail.classList.contains('closed'), true));
-  setMonth(mIdx, 'quiet');   // start on this month
+  setMonth(mIdx, 'quiet');   // start on this month (or the one in the link)
+
+  // ---------------- find a village, taluka, program or project ----------------
+  const sIn = q('#xs-in'), sList = q('#xs-list');
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const sk = w => w.replace(/(.)\1+/g, '$1').replace(/w/g, 'v').replace(/z/g, 'j').replace(/([kgcjtdpbs])h/g, '$1').replace(/[aeiouy]/g, '');   // rough sound: Nakhtrana ~ Nakhatrana
+  const ENTRIES = [];
+  const addE = (kind, i, name, extra, sub, color, icon, rank) => { const n = norm(name), w = n.split(' '), x = norm(extra).split(' ').filter(Boolean); ENTRIES.push({ kind, i, name, sub, color, icon, rank, n, w, s: w.map(sk), x }); };
+  // ranked: villages with the Trust's work, talukas and programs first; a project found only by its place comes after the village itself
+  PROG.forEach((d, i) => addE('p', i, d.kick, d.short, `Program · ${d.n} on the map`, d.color, d.svg, 6));
+  ITEMS.forEach((it, j) => addE('i', j, it.title, it.short + ' ' + it.place, `${esc(TYPES[it.type].label)} · ${esc(placeTxt(it))}`, progC(j), TYPES[it.type].svg, 4));
+  TAL.forEach((t, i) => addE('t', i, t.n + ' taluka', '', `Taluka · ${vilCount[i]} villages`, PLACE_C, DATA.icons.taluka, 8));
+  VIL.forEach((v, i) => { const w = vilWork.get(i); addE('v', i, v.n, '', `Village · ${esc(TAL[v.t] ? TAL[v.t].n : '')} taluka` + (w ? ` · <em>${w} on the map</em>` : ''), PLACE_C, DATA.icons.village, w ? 12 : 0); });
+  function score(e, qn, qw, qs) {
+    const pre = ws => qw.every(x => ws.some(w => w.startsWith(x)));
+    let s;
+    if (e.n === qn) s = 100;
+    else if (qw.every(x => e.w.includes(x))) s = 85;                    // whole words: "khakhar" -> Nani Khakhar
+    else if (e.n.startsWith(qn)) s = 80;
+    else if (pre(e.w)) s = 70;
+    else if (qn.length >= 3 && e.n.includes(qn)) s = 50;
+    else if (qw.every((x, k) => qs[k].length >= 2 ? e.s.some(w => w.startsWith(qs[k])) : e.w.some(w => w.startsWith(x)))) s = 35;   // spelt differently
+    else if (e.x.length && pre(e.w.concat(e.x))) s = 30;                 // a project, found by its place or pin label
+    else return 0;
+    return s + e.rank - e.n.length / 60;
+  }
+  const hl = (name, qw) => name.split(/([A-Za-z0-9]+)/).map((p, k) => { if (k % 2 === 0) return esc(p); const x = qw.find(x => x && p.toLowerCase().startsWith(x)); return x ? `<mark>${esc(p.slice(0, x.length))}</mark>${esc(p.slice(x.length))}` : esc(p); }).join('');
+  let sRes = [], sAct = -1;
+  function sOpen(on) { sList.hidden = !on; sIn.setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) sIn.removeAttribute('aria-activedescendant'); }
+  function sMark() {
+    sList.querySelectorAll('[role=option]').forEach((li, k) => { li.classList.toggle('on', k === sAct); li.setAttribute('aria-selected', k === sAct ? 'true' : 'false'); });
+    if (sAct >= 0) { sIn.setAttribute('aria-activedescendant', 'xs-o' + sAct); sList.querySelector('#xs-o' + sAct).scrollIntoView({ block: 'nearest' }); } else sIn.removeAttribute('aria-activedescendant');
+  }
+  function sRender(raw) {
+    const qn = norm(raw), qw = qn ? qn.split(' ') : [], qs = qw.map(sk);
+    let head = '';
+    if (!qn) { sRes = ENTRIES.filter(e => e.kind === 'v' && vilWork.get(e.i)).sort((a, b) => vilWork.get(b.i) - vilWork.get(a.i) || a.name.localeCompare(b.name)).slice(0, 8); head = 'Villages with the Trust\u2019s work'; }
+    else sRes = ENTRIES.map(e => [score(e, qn, qw, qs), e]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 8).map(x => x[1]);
+    sAct = qn && sRes.length ? 0 : -1;
+    sList.innerHTML = (head ? `<li class="xs-h" role="presentation">${head}</li>` : '')
+      + (sRes.length ? sRes.map((e, k) => `<li role="option" id="xs-o${k}" data-k="${k}" aria-selected="false" style="--c:${e.color}"><i>${e.icon}</i><span><b>${hl(e.name, qw)}</b><small>${e.sub}</small></span></li>`).join('')
+        : `<li class="xs-none" role="presentation">Nothing called \u201c${esc(raw.trim())}\u201d. Village names follow the 2001 Census – try another spelling, or the taluka\u2019s name.</li>`);
+    sOpen(true); sMark();
+  }
+  function sPick(e) {
+    sOpen(false); sIn.value = e.name; sIn.blur(); tour(false);
+    if (e.kind === 'p') openProg(e.i); else if (e.kind === 'i') openItem(e.i, null); else openPlace(e.kind, e.i);
+  }
+  sIn.addEventListener('input', () => sRender(sIn.value));
+  sIn.addEventListener('focus', () => { mini(); sRender(sIn.value); });
+  sIn.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== sIn) sOpen(false); }, 150));
+  sIn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (sList.hidden) sRender(sIn.value);
+      if (sRes.length) { sAct = (sAct + (e.key === 'ArrowDown' ? 1 : sRes.length - 1)) % sRes.length; sMark(); }
+    } else if (e.key === 'Enter') { e.preventDefault(); const r = sRes[Math.max(sAct, 0)]; if (r && !sList.hidden) sPick(r); }
+    else if (e.key === 'Escape') { if (!sList.hidden) sOpen(false); else { sIn.value = ''; sIn.blur(); } }
+  });
+  sList.addEventListener('pointerdown', e => e.preventDefault());   // keep the focus in the box while picking
+  sList.addEventListener('click', e => { const li = e.target.closest('[role=option]'); if (li) sPick(sRes[+li.dataset.k]); });
+
+  // ---------------- share what is on screen ----------------
+  // programs and projects get their own link (new/map/<id>/) so WhatsApp and others show a preview; villages use the map's own link
+  const shareBtn = q('.xp-share'), menu = q('.xp-menu');
+  function shareInfo() {
+    const mon = mIdx !== NOW_M ? '?month=' + MONTHS[mIdx].abbr.toLowerCase() : '', here = location.origin + location.pathname;
+    if (ci >= 0) { const it = ITEMS[ci]; return { url: new URL(`map/${it.id}/${mon}`, location.href).href, title: it.title, text: `${it.title} – ${placeTxt(it)}` }; }
+    if (cp >= 0) { const d = PROG[cp]; return { url: new URL(`map/${d.id}/${mon}`, location.href).href, title: d.title, text: `${d.kick}: ${d.title}` }; }
+    if (cpl) { const n = placeName(cpl.k, cpl.i), t = cpl.k === 'v' ? `${n}, ${TAL[VIL[cpl.i].t].n} taluka` : n; return { url: here + mon + placeHash(cpl.k, cpl.i), title: n + ' – Kutch in 3D', text: `${t} – on the 3D map of Kutch` }; }
+    return { url: here + mon, title: 'Kutch in 3D', text: 'Explore Kutch in 3D' };
+  }
+  function closeMenu() { menu.hidden = true; shareBtn.setAttribute('aria-expanded', 'false'); }
+  async function copyLink(url) {
+    try { await navigator.clipboard.writeText(url); }
+    catch (e) { const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e2) { /* nothing more to try */ } t.remove(); }
+    showToast('<b>Link copied</b> – paste it into WhatsApp, an email or a post', '#2e5b3b');
+  }
+  shareBtn.addEventListener('click', async e => {
+    e.stopPropagation();
+    const s = shareInfo();
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: s.title, text: s.text, url: s.url }); } catch (err) { /* closed the share sheet */ } return; }
+    if (!menu.hidden) return closeMenu();
+    const I = DATA.icons;
+    menu.innerHTML = `<a role="menuitem" href="https://wa.me/?text=${encodeURIComponent(s.text + '\n' + s.url)}" target="_blank" rel="noopener">${I.chat}WhatsApp</a>`
+      + `<button role="menuitem" type="button" data-a="copy">${I.link}Copy link</button>`
+      + `<a role="menuitem" href="mailto:?subject=${encodeURIComponent(s.title)}&body=${encodeURIComponent(s.text + '\n\n' + s.url)}">${I.mail}Email</a>`
+      + (navigator.share ? `<button role="menuitem" type="button" data-a="more">${I.more}More options</button>` : '');
+    menu.hidden = false; shareBtn.setAttribute('aria-expanded', 'true');
+    menu.querySelector('[role=menuitem]').focus({ preventScroll: true });
+    menu.onclick = ev => {
+      const b = ev.target.closest('[role=menuitem]'); if (!b) return;
+      closeMenu();
+      if (b.dataset.a === 'copy') copyLink(s.url);
+      else if (b.dataset.a === 'more') navigator.share({ title: s.title, text: s.text, url: s.url }).catch(() => { /* closed */ });
+    };
+  });
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
+  menu.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeMenu(); shareBtn.focus(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const xs = [...menu.querySelectorAll('[role=menuitem]')], k = xs.indexOf(document.activeElement); xs[(k + (e.key === 'ArrowDown' ? 1 : xs.length - 1)) % xs.length].focus(); }
+  });
 
   // ---------------- size, loop ----------------
   const W = { w: 1, h: 1 };
@@ -845,7 +1017,7 @@ async function init() {
       camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
       if (k >= 1) { fly = null; controls.enabled = true; }
     }
-    controls.autoRotate = !REDUCE && introDone && cp < 0 && !fly && now - lastAct > 7000;
+    controls.autoRotate = !REDUCE && introDone && cp < 0 && !cpl && !fly && now - lastAct > 7000;
     controls.update();
     if (VO.x !== VO.tx || VO.y !== VO.ty) {
       const k = Math.min(1, dt * 4.5); VO.x += (VO.tx - VO.x) * k; VO.y += (VO.ty - VO.y) * k;
@@ -870,13 +1042,13 @@ async function init() {
       for (const g of cows) g.userData.head.position.y = .95 - (Math.sin(t * 1.3 + g.userData.ph) > .6 ? .35 : 0);
       flag.rotation.y = Math.sin(t * 2.4) * .25;
       for (const g of flocks) if (g.visible) g.rotation.y += g.userData.v * dt;
-      if (cp < 0) hubs.forEach((s, i) => {
+      if (cp < 0 && !cpl) hubs.forEach((s, i) => {
         s.gem.position.y = s.y + 9 + Math.sin(t * 1.6 + i) * .5; s.gem.rotation.y = t * .9 + i;
         const p = (t * .6 + i * .13) % 1; s.ring.scale.setScalar(1 + p * .5); s.ring.material.opacity = .8 * (1 - p);
       });
       else marks.forEach((m, i) => {
         if (!m.g.visible) return;
-        const on = ci >= 0 && ITEMS[ci] === m.it, p = (t * .7 + i * .17) % 1;
+        const on = ci >= 0 ? ITEMS[ci] === m.it : cpl && cpl.k === 'v' && itemVil[i] === cpl.i, p = (t * .7 + i * .17) % 1;
         m.ring.scale.setScalar((on ? 1.6 : 1) + p * .7); m.ring.material.opacity = (on ? 1 : .85) * (1 - p);
       });
     }
@@ -889,9 +1061,12 @@ async function init() {
   // first frame, then the intro flight and this month's story
   stage.classList.add('ready'); stage.classList.remove('nogl');
   requestAnimationFrame(loop);
-  const [hp, hi] = location.hash.slice(1).split('/');
+  // deep links: #<program>, #<program>/<project>, #village/<taluka>/<village>, #taluka/<taluka>
+  const [hp, hi, h2] = location.hash.slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   const tp = PROG.findIndex(d => d.id === hp), ti = hi ? ITEMS.findIndex(it => it.id === hi) : -1;
   const openHash = () => {
+    if (hp === 'village') { const k = vilSlug.indexOf(hi + '/' + h2); if (k >= 0) openPlace('v', k); return; }
+    if (hp === 'taluka') { const k = TAL.findIndex(t => slug(t.n) === hi); if (k >= 0) openPlace('t', k); return; }
     if (tp < 0) return;
     if (ti >= 0 && inProg(ITEMS[ti], PROG[tp].id)) { openProg(tp, 'none'); openItem(ti); } else openProg(tp);
   };
@@ -905,7 +1080,8 @@ async function init() {
 
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
-    if (e.key === 'Escape' && cp >= 0) { tour(false); back(); }
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); sIn.focus(); }
+    else if (e.key === 'Escape' && (cp >= 0 || cpl)) { tour(false); back(); }
     else if (e.key === 'ArrowRight' && cp >= 0) { tour(false); step(1); }
     else if (e.key === 'ArrowLeft' && cp >= 0) { tour(false); step(-1); }
   });

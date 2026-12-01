@@ -1,0 +1,71 @@
+# Updates the projects, events and centres on the 3D map (new/explore.html) from the Trust's Google Sheet.
+#
+# One-time setup: Settings → Secrets and variables → Actions → Variables → New repository variable
+#   name:  PROJECTS_SHEET
+#   value: the link to the Google Sheet (shared as "Anyone with the link – Viewer")
+# It then runs every 3 hours, or at once from Actions → "Update map from Google Sheet" → Run workflow.
+# Rows with a problem are left off the map and listed in the run's summary; the run is then marked as failed
+# so GitHub emails a notice. The rest of the sheet is still published.
+name: Update map from Google Sheet
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */3 * * *"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-projects
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: vars.PROJECTS_SHEET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install Pillow (resizes photos)
+        run: pip install --quiet "pillow>=11.3"
+
+      - name: Download the sheet and its photos
+        env:
+          SHEET: ${{ vars.PROJECTS_SHEET }}
+        run: python3 -I data-src/projects_sheet.py "$SHEET" | tee sync.log
+
+      - name: Rebuild the site
+        run: python3 build_new.py | tee build.log
+
+      - name: Publish the changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A data-src/projects.csv new
+          if git diff --cached --quiet; then echo "Nothing changed on the map."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Map: update projects from the Google Sheet"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || true
+
+      - name: Report rows left off the map
+        if: always()
+        run: |
+          {
+            echo "### Projects sheet"
+            grep -h -E '^(sheet:|projects.csv:|  [!·] |  photo)' sync.log build.log 2>/dev/null | sed 's/^  /- /' || true
+          } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '^  ! ' sync.log build.log 2>/dev/null; then
+            echo "::error::Some rows of the sheet were left off the map or their photo failed – see the summary."
+            exit 1
+          fi

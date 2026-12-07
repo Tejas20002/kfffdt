@@ -1,49 +1,89 @@
 # KFFFDT site preview (kfffdt.org.in)
 
-Live preview (GitHub Pages): https://tejas20002.github.io/kfffdt/
+Live preview (GitHub Pages): https://tejas20002.github.io/kfffdt/ – the new design is under `new/`.
+For a plain-language summary of everything built so far (and the open questions for the Trust), see `WORK-DONE.md`.
 
-- `index.html`  – chooser: "Same as live" vs "New design"
-- `original/`   – offline mirror of the 14 real pages (WordPress/Elementor output, static)
-- `new/`        – redesigned static site (plain HTML/CSS, no CMS)
-- `build_new.py` – generates `new/*.html`; edit content/styles there, then `python3 build_new.py`
-- `new/js/explore.js` – the "Explore in 3D" page (three.js scene + glass UI). In `build_new.py`: `X3D` = the programs
-  (one pin each), `X3D_MONTHS` = the month-by-month season notes. The projects, events and centres come from the
-  Trust's Google Sheet – see "Updating the map" below. Visitors can search any of the 958 villages (or click one on
-  the map) to see the Trust's work there, share any view, and support a project.
-  The "Events" button shows every event on one map in date order, with a year slider and Play. Pins are shaped by type
-  (round = project, flag with its year = event, house = centre); when more than 30 pins are on screen and you are zoomed
-  out, they merge into one bubble per taluka (Jal Mandir bubbles count tanks) – tap one to zoom in.
-  Deep links: `explore.html#fruit`, `explore.html#fruit/beej-rath`, `explore.html#events`, `explore.html#events/<id>`,
-  `explore.html#village/mandvi/nani-khakhar`, `explore.html#taluka/abdasa`; add `?month=aug` to open on a month.
-- `new/map/<id>/` – one small page per program and project, made by the build. Shared links point here so WhatsApp and
-  others show that project's title, text and photo; the page then opens the 3D map. `SITE` in `build_new.py` must be the
-  public address of `new/` (change it when the site moves to kfffdt.org.in).
-- `new/support.html` – "Support our work": bank details with copy buttons, the 80G note, and a form that opens the
-  donor's email app addressed to the Trust. The 3D map's "Support this project" opens it with that project chosen
-  (`support.html?project=<id>` or `?program=<id>`).
+## Files
+
+- `index.html` – chooser: "Same as live" vs "New design"
+- `original/` – offline mirror of the 14 real pages (WordPress/Elementor output, static)
+- `new/` – redesigned static site (plain HTML/CSS/JS, no CMS). Everything in it except `js/`, `vendor/`, `data/`, `video/` and the
+  images is generated – edit `build_new.py`, never the HTML.
+- `build_new.py` – generates `new/*.html`, `new/u-*.html` (update posts) and `new/map/<id>/` (share pages).
+  Run `python3 build_new.py`; it prints any map rows it left off. The build is repeatable (same input → same output).
+- `new/js/explore.js` – the "Explore in 3D" page (three.js scene + glass UI)
 - `new/vendor/three/` – three.js r187 (MIT), served from the site itself, no CDN
 - `new/data/kutch.bin` + `kutch.json` – the real Kutch ground for the 3D page (1.6 km grid: height, land cover, inside-district flag).
   Rebuild with `python3 -I data-src/make_kutch_terrain.py <cache-dir> new/data`.
   Sources: NASA SRTM via AWS Terrain Tiles, ESA WorldCover 2021 (CC BY 4.0), OpenStreetMap district boundary (ODbL) – credited on the page.
-- `new/data/boundaries.json` – real boundaries for the 3D page: the district outline (the land is cut along it) and the 10 talukas
-  from OpenStreetMap, and all 958 Kutch village boundaries from the Census 2001 maps published by DataMeet (both ODbL).
-  Rebuild with `python3 -I data-src/make_kutch_boundaries.py <cache-dir> new/data`, then run `build_new.py` again
-  (it matches every project to its village outline and warns if a name does not match).
+- `new/data/boundaries.json` – the district outline (the land is cut along it) and the 10 talukas from OpenStreetMap, and all
+  958 Kutch village boundaries from the Census 2001 maps published by DataMeet (both ODbL).
+  Rebuild with `python3 -I data-src/make_kutch_boundaries.py <cache-dir> new/data`, then run `build_new.py` again.
+- `data-src/projects.csv` – the projects, events and centres on the 3D map (a copy of the Trust's Google Sheet, see below)
+- `data-src/projects_sheet.py` – reads that sheet: checks each row, places it in its Census village, downloads photo links
+- `.github/workflows/update-projects.yml` – pulls the Google Sheet and rebuilds the site every 3 hours
 - `video-src/make_story_video.py` – builds the story video (working files and masters are not in git)
-- `serve.sh`    – run `./serve.sh` then open http://localhost:8080
+- `rawdataforkfffdtwebsite/` – the Trust's source documents (brochure, spreadsheets, clippings). Local only, kept out of git
+  because the repository is public.
+- `serve.sh` – run `./serve.sh` then open http://localhost:8080
+
+## Where the content lives (`build_new.py`)
+
+| Name | What it holds |
+|---|---|
+| `PROGRAMS`, `ORDER` | Program pages `p-*.html`: intro, `figures` (key numbers at the top, with `figures_src`), `bullets`, `sections`, `note`, tables |
+| `ACT` | The Impact page table. Group subtotals and the grand total are added up from the rows – only edit the rows |
+| `TIMELINE` | The timeline (About page, and `key=True` entries on Home) – see below |
+| `UPDATES` | News posts (`updates.html`, one `u-<slug>.html` each) – see below |
+| `X3D`, `X3D_MONTHS` | The 3D map's 10 programs (pin, panel figures, text) and the month-by-month season notes |
+| `LEGAL_REGS`, `BANKS` | Registrations and the bank account (Legal and Support pages) |
+| `ALL_SUPPORTERS`, `FUNDING_LOGOS`, `IMPL_LOGOS` | Partners section; the counts shown are worked out from these lists |
+| `PHOTOS`, `GROUPS` | Gallery: `(group, file, caption, width, height)`; put the photo in `new/img/gal/` and a 720 px wide copy in `new/img/gal/t/` |
+| `SITE` | Public address of `new/` – link previews (WhatsApp, Facebook) need it. Change it when the site moves |
+| `NOINDEX` | `True` keeps the preview out of search results |
+
+**A timeline entry**: `dict(when="7 August 2024", type="event", anim="tree", title=..., text=..., place="Jangi, Bhachau", src="Divya Bhaskar, 7 August 2024")`
+- `type` – `"project"` (work over months or years) or `"event"` (a day: launch, award, news story)
+- `place` – `"Village, Taluka"` links to that village on the 3D map, `"Abdasa taluka"` to the taluka; empty for none
+- `anim` – the small animated scene beside the entry: `water`, `tap`, `sprout`, `tree`, `grass`, `health`, `award`,
+  `book`, `quake`, `wind`, `seal`, `radio`, `news`, `lab`, `house`, `bug`, `aid` (drawings in `TL_SCENES`)
+- `key=True` also shows it on the home page; `since=True` draws an "ongoing" bar for a project that started that year
+- A project's duration bar comes from its `when` ("1989 – 1999", "Dec 2024 – June 2025")
+
+**An update post**: `dict(slug=..., date="2025-08-04", when="4 Aug 2025", type="media", source="Divya Bhaskar", title=..., summary=..., body=[...], img=..., clip=..., link=..., link_label=...)`
+- `type` – `story`, `milestone`, `event` or `media`; the list is sorted by `date` automatically (undated ones last)
+- `clip` – a newspaper clipping in `new/img/updates/` (no `.jpg`), shown full size on the post; `img` is the card picture
+
+## The 3D map (`explore.html`)
+
+- Programs: each dock button shows only that program's projects, events and centres, and outlines their villages.
+- Pins show the name and, under it, the village. Shape by type: round = project, flag with its year = event, house = centre.
+  With more than 30 pins on screen and the camera zoomed out, they merge into one bubble per taluka
+  (Jal Mandir bubbles count tanks) – tap one to zoom in.
+- "Events" button: every event on one map, oldest first, with a year slider and Play.
+- Search ("Find your village") covers the 958 villages, the talukas, programs and projects; clicking (or tapping) a
+  village on the map opens it too, with the Trust's work there and in its taluka.
+- Months: the land, tanks, crops, rain and winter birds change month by month; the page opens on the current month.
+- Share button: WhatsApp / copy link / email (the phone's share sheet on phones). Programs and projects share
+  `new/map/<id>/`, a small page per item made by the build so link previews show its own title, text and photo.
+- Support button: opens `support.html?project=<id>` (or `?program=<id>` for programs and past events).
+
+Deep links: `explore.html#jal`, `#fodder/bhada-gauchar`, `#events`, `#events/<id>`, `#village/mandvi/nani-khakhar`,
+`#taluka/abdasa`; add `?month=aug` to open on a month.
 
 ## Updating the map (Google Sheet)
 
 The projects, events and centres on the 3D map live in a Google Sheet that the Trust's team edits.
 `data-src/projects.csv` is the copy in this repository; `build_new.py` reads it.
 
-**One-time setup**
+**One-time setup** (not done yet)
 
 1. Google Sheets → File → Import → Upload `data-src/projects.csv` → "Replace spreadsheet".
 2. Share → General access: "Anyone with the link" – Viewer. Copy the link.
 3. GitHub → this repository → Settings → Secrets and variables → Actions → Variables → New repository variable:
    name `PROJECTS_SHEET`, value = the link.
 4. Actions → "Update map from Google Sheet" → Run workflow. After that it runs by itself every 3 hours.
+   The workflow pushes to `main` itself, so run `git pull` before pushing your own changes.
 
 **Filling in a row** (one row = one pin; the first row holds the column names – don't rename them)
 
@@ -59,7 +99,7 @@ The projects, events and centres on the 3D map live in a Google Sheet that the T
 | Description | One or two sentences |
 | Photo | A Google Drive link to the photo (shared "Anyone with the link"), any web image link, or a path like `img/gal/jal-01.jpg` |
 | Photo description | What the photo shows (for blind visitors) |
-| Date | Text such as "28 March 1989" or "Since 2012" |
+| Date | Text such as "28 March 1989" or "Since 2012". Events are put in date order from it in the Events view |
 | Month | 1–12 or a month name: adds "See Kutch in <month>" |
 | Link, Link text | Optional page to read more, e.g. `u-anmol-beej-rath-launch.html` / "Read the news report" |
 | Latitude, Longitude | Optional exact position (from Google Maps: right-click → copy the numbers) |
@@ -67,10 +107,10 @@ The projects, events and centres on the 3D map live in a Google Sheet that the T
 | Outline | Empty = the village outline at the pin; a Census village name to pick another; `taluka` = the whole taluka; `none` |
 | ID | Leave empty on a new row (made from the title). Once a row is on the map, don't change its ID – shared links use it |
 
-The sheet started with 173 rows: the original 27, 17 new projects and events from the Trust's 2026 brochure, notes and
-press clippings, and one row per village with a Jal Mandir tank from 2022 onwards (129 villages, 235 tanks) built from the
+The sheet now has 177 rows: the original 27; 21 projects and events from the Trust's 2026 brochure, notes and press
+clippings; and one row per village with a Jal Mandir tank from 2022 onwards (129 villages, 235 tanks), built from the
 Jal Mandir spreadsheets. 29 places in those spreadsheets – mostly herders' hamlets (wandh) with no Census outline – still
-need a Latitude/Longitude to appear. The source documents are kept locally in `rawdataforkfffdtwebsite/` (not in git).
+need a Latitude/Longitude to appear.
 
 A row with a problem (unknown program or taluka, a village name that isn't on the Census map, …) is left off and
 listed in the run's summary, and the run is marked failed so GitHub sends an email; the other rows still publish.
@@ -87,7 +127,12 @@ git push                      # GitHub Pages republishes in about a minute
 ```
 
 Every page carries `noindex` so this preview never competes with kfffdt.org.in in search results.
-When the new design moves to the real domain, set `NOINDEX = False` in `build_new.py`.
 `.nojekyll` must stay: the mirror has an `_ext/` folder that Jekyll would otherwise drop.
+
+## Moving to kfffdt.org.in
+
+1. Set `SITE` in `build_new.py` to the new address of the new design (e.g. `https://kfffdt.org.in/`).
+2. Set `NOINDEX = False`.
+3. Run `python3 build_new.py` and publish the contents of `new/`.
 
 Not mirrored: the 48 unused Echofy demo pages, wp-admin/PHP/database (needs a Hostinger backup).

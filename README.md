@@ -47,12 +47,23 @@ For a plain-language summary of everything built so far (and the open questions 
 - `place` – `"Village, Taluka"` links to that village on the 3D map, `"Abdasa taluka"` to the taluka; empty for none
 - `anim` – the small animated scene beside the entry: `water`, `tap`, `sprout`, `tree`, `grass`, `health`, `award`,
   `book`, `quake`, `wind`, `seal`, `radio`, `news`, `lab`, `house`, `bug`, `aid` (drawings in `TL_SCENES`)
+- `link` – the page that tells more: an update post (`u-<slug>.html`, shown as "Read the story"), a program page (`p-<key>.html`, "See the program")
+  or any other page ("Read more"). It also puts the entry in that program's "Projects and events" list on the program page
+- `pin` – the map row ID of this project or event: the place then opens that exact pin on the 3D map instead of the village
+- `under` – events only: the exact `title` of the project the event belongs to. On the About page the event is then not on the line
+  itself but folded inside that project ("Show 4 events"); the build warns if no project has that title
 - `key=True` also shows it on the home page; `since=True` draws an "ongoing" bar for a project that started that year
 - A project's duration bar comes from its `when` ("1989 – 1999", "Dec 2024 – June 2025")
 
 **An update post**: `dict(slug=..., date="2025-08-04", when="4 Aug 2025", type="media", source="Divya Bhaskar", title=..., summary=..., body=[...], img=..., clip=..., link=..., link_label=...)`
 - `type` – `story`, `milestone`, `event` or `media`; the list is sorted by `date` automatically (undated ones last)
 - `clip` – a newspaper clipping in `new/img/updates/` (no `.jpg`), shown full size on the post; `img` is the card picture
+- The post's program comes from `link` when it is a program page; otherwise set `prog="<program key>"`. The program page then lists
+  the post under "News and updates", and the post shows the program and "More from this program"
+- "See it on the 3D map" opens the map row whose Link is this post (an event first). Set `pin=` to a map row ID or a map program ID
+  (`jal`, `fruit`…) to choose another; with neither, the post's program on the map is used when it has just one there
+
+**Interlinks** – the build checks every timeline `link`/`pin` and update `prog`/`pin`, and prints `!` lines for any that point nowhere.
 
 ## The 3D map (`explore.html`)
 

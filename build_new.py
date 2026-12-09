@@ -198,6 +198,20 @@ canvas.rain{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-e
 .tlsw small{font:600 .72rem/1 Inter,sans-serif;color:var(--muted);opacity:0;transition:opacity .5s 1.2s}.ev.in .tlsw small{opacity:1}
 .ev[data-t=event].in .tlt{animation:tpulse 1s .5s ease-out both}@keyframes tpulse{0%{transform:scale(.7);box-shadow:0 0 0 0 rgba(201,138,43,.55)}45%{transform:scale(1.14)}100%{transform:none;box-shadow:0 0 0 14px rgba(201,138,43,0)}}
 .ev{position:relative;width:50%;padding:0 44px 46px 0;text-align:right}.ev.alt{margin-left:50%;padding:0 0 46px 44px;text-align:left}.ev[hidden]{display:none}
+.tlk{margin-top:14px}
+.tlk summary{display:inline-flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font:600 .86rem/1.4 Inter,sans-serif;color:#875a12;background:#f6e6c8;border-radius:99px;padding:7px 16px;transition:background .2s}
+.tlk summary::-webkit-details-marker{display:none}.tlk summary:hover{background:#f0d9ad}
+.tlk summary:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+.tlk summary:before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+.tlk[open] summary:before{transform:translateY(2px) rotate(-135deg)}
+.tlk .h,.tlk[open] .s{display:none}.tlk[open] .h{display:inline}
+.tlk ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px;text-align:left}
+.tlk[open] ol{animation:tlkin .35s ease-out}
+@keyframes tlkin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.tlk li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ochre);border-radius:12px;padding:12px 15px}
+.ev .tlk li b{font:700 .98rem Fraunces,serif;color:var(--clay)}
+.tlk li h4{margin:.15em 0 .2em;font-size:1rem}.tlk li p{margin:0;font-size:.93rem}
+.ev .tlk .tlm{justify-content:flex-start}
 .ev:after{content:"";position:absolute;right:-9px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--card);border:4px solid var(--ochre);z-index:2;transition:.5s}
 .ev.alt:after{right:auto;left:-9px}.ev.hit:after{background:var(--green);border-color:var(--green);box-shadow:0 0 0 8px rgba(63,122,79,.18)}
 .ev.hit[data-t=event]:after{background:var(--ochre);border-color:var(--ochre);box-shadow:0 0 0 8px rgba(201,138,43,.2)}
@@ -216,7 +230,7 @@ canvas.rain{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-e
 .map .tabs button{font:inherit;font-size:.92rem;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--sand);cursor:pointer}.map .tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
 .req{color:var(--clay)}.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:900px){.rain-box,.fr{grid-template-columns:1fr}.tl:before,.tl .fill{left:14px}.ev,.ev.alt{width:100%;margin-left:0;padding:0 0 38px 44px;text-align:left}.ev:after,.ev.alt:after,.ev:before,.ev.alt:before{left:5px;right:auto}.tl .drop{left:16px}
-.tl .ev.reveal,.tl .ev.reveal.alt{transform:scale(.55);transform-origin:0 15px}.tlsw,.ev.alt .tlsw{flex-direction:row}.tls,.ev.alt .tls{background:linear-gradient(90deg,var(--green2),#5fa8d3);transform-origin:0 50%}
+.tl .ev.reveal,.tl .ev.reveal.alt{transform:scale(.55);transform-origin:0 15px}.tl .ev.reveal.in,.tl .ev.reveal.alt.in{transform:none}.tlsw,.ev.alt .tlsw{flex-direction:row}.tls,.ev.alt .tls{background:linear-gradient(90deg,var(--green2),#5fa8d3);transform-origin:0 50%}
 .tls.on,.ev.alt .tls.on{-webkit-mask:linear-gradient(90deg,#000 70%,transparent);mask:linear-gradient(90deg,#000 70%,transparent)}.ev .tlm{justify-content:flex-start}#timeline .fchips{justify-content:flex-start}.hero{min-height:78vh}}
 /* --- hero slider: 5 slides, each with its own effect --- */
 .hero.slider:after{display:none}
@@ -260,7 +274,7 @@ canvas.rain{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-e
 .yr.play i.r{animation:lite .9s var(--d) both}@keyframes lite{0%{transform:scale(1)}50%{transform:scale(2.4);background:#9fd3ee;box-shadow:0 0 0 4px rgba(95,168,211,.3)}100%{transform:scale(1.3);background:#2f86c0}}
 .tankcol{text-align:center}.tankcol .tank{max-width:300px}.tbig{font:700 2.6rem/1.1 Fraunces,serif;color:var(--green);margin-top:10px}.tbig small{font:600 1rem Inter,sans-serif;color:var(--muted)}
 .btn.ghost{background:transparent;border:2px solid var(--green);color:var(--green)}.btn.ghost:hover{background:var(--green);color:#fff}
-@media(prefers-reduced-motion:reduce){.tl .drop{display:none}}
+@media(prefers-reduced-motion:reduce){.tl .drop{display:none}.tlk[open] ol{animation:none}}
 @media(prefers-reduced-motion:reduce){.ev.hit:before,.ev[data-t=event].in .tlt,.tl .drop svg{animation:none}.tls{transform:none;transition:none}.tlsw small{opacity:1;transition:none}}
 @media(prefers-reduced-motion:reduce){.dots i.sea{opacity:.15}.dots i.keep{background:var(--green2)}.yr i.r{background:#2f86c0}}
 @media(max-width:900px){.bigs{gap:22px}.bigs b{font-size:2.2rem}}
@@ -435,6 +449,19 @@ nav a[href="explore.html"]{box-shadow:inset 0 0 0 1.5px var(--ochre)}
 .uft{padding:38px 40px;display:flex;flex-direction:column;justify-content:center;gap:10px}.uft time{color:var(--muted);font-size:.9rem}.uft h2{margin:0;font-size:clamp(1.6rem,2.8vw,2.3rem)}.uft p{margin:0 0 10px;color:var(--muted)}.uft .btn{align-self:flex-start}
 .unote{text-align:center;color:var(--muted);margin-top:36px}
 .umeta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line);font-size:.92rem;color:var(--muted)}
+.umeta .uprog{margin-left:auto;font-weight:600;color:var(--green);border:1.5px solid var(--green);border-radius:99px;padding:2px 12px;font-size:.85rem}
+.umeta .uprog:hover{background:var(--green);color:#fff}
+.ubtns{display:flex;flex-wrap:wrap;gap:12px}
+.tlm .tlr{font-weight:600;color:var(--green)}
+.tlm .tlr:hover{text-decoration:underline}
+.pjl li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.pjl li b{min-width:11.5em}
+.pjl .tlt{margin-top:0}
+.pjl .pjt{flex:1 1 220px}
+.pjl .more{white-space:nowrap}
+.pjl .tlk{flex-basis:100%;margin-top:4px}.pjl .tlk ol{margin-top:10px}
+.pjl .tlk li{padding:10px 14px;box-shadow:none}.pjl .tlk li:before{display:none}.pjl .tlk li b{min-width:calc(11.5em - 4px)}
+.pmap{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
 .ubody p{font-size:1.1rem;line-height:1.75;margin:0 0 1em}
 .uclip{margin:30px 0 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}.uclip img{width:100%;border-radius:10px;transition:transform .4s}.uclip a:hover img{transform:scale(1.01)}
 .uclip figcaption{font-size:.86rem;color:var(--muted);margin-top:10px;text-align:center}
@@ -623,71 +650,71 @@ SPROUT = '<svg class="sprout" viewBox="0 0 48 48" fill="none" stroke="#3f7a4f" s
 TIMELINE = [
     dict(when="1988", type="event", anim="sprout", title="The idea takes root", place="", src="Trust records",
          text="Seeing trees disappear, rains fail and famines become common, the founders ask the government to allot cultivable wasteland for conservation, regeneration and afforestation."),
-    dict(when="28 March 1989", type="event", key=True, anim="seal", title="The Trust is registered", place="Kothara, Abdasa", src="Registration E-940 Kutch",
+    dict(when="28 March 1989", type="event", key=True, anim="seal", title="The Trust is registered", pin="kothara-1989", place="Kothara, Abdasa", src="Registration E-940 Kutch",
          text="Kutch Fodder Fruit & Forest Development Trust is registered as a public charitable trust at village Kothara."),
-    dict(when="1989 – 1999", type="project", key=True, anim="water", title="Watershed and wasteland work in Abdasa", place="Abdasa taluka", src="KFFFDT brochure 2026",
+    dict(when="1989 – 1999", type="project", key=True, anim="water", title="Watershed and wasteland work in Abdasa", link="p-water-conservation.html", place="Abdasa taluka", src="KFFFDT brochure 2026",
          text="Watershed projects on 3,000 hectares in 6 villages and an Integrated Wasteland Development Project on 9,500 hectares in 4 villages of Abdasa – with windmills on irrigation sources, tree plantation, cattle-breed improvement and the first community grass bank (with GEDA)."),
-    dict(when="1999", type="event", anim="wind", title="Cyclone relief in Abdasa", place="Abdasa taluka", src="KFFFDT brochure 2026",
+    dict(when="1999", type="event", anim="wind", title="Cyclone relief in Abdasa", link="p-natural-disaster-management.html", pin="cyclone-relief-1999", place="Abdasa taluka", src="KFFFDT brochure 2026",
          text="Relief work for the families of Abdasa hit by the cyclone."),
-    dict(when="1999 – 2009", type="project", anim="health", title="Animal health care", place="Kothara, Abdasa", src="KFFFDT brochure 2026; Brief about KFFFDT",
+    dict(when="1999 – 2009", type="project", anim="health", title="Animal health care", link="p-animal-health-care.html", pin="lsc-kothara", place="Kothara, Abdasa", src="KFFFDT brochure 2026; Brief about KFFFDT",
          text="The first Pashupalak Mitra animal-health centre opens at Kothara, brucellosis control starts with NDDB in 25 villages of Abdasa (later Mandvi and Mundra, with Tata Power and Adani Foundation), and 438 farmers form a Farmer Producer Company at Kothara."),
-    dict(when="2001", type="project", key=True, anim="quake", title="Rebuilding after the earthquake", place="Abdasa taluka", src="Trust records; KFFFDT brochure 2026",
+    dict(when="2001", type="project", key=True, anim="quake", title="Rebuilding after the earthquake", link="p-natural-disaster-management.html", pin="earthquake-2001", place="Abdasa taluka", src="Trust records; KFFFDT brochure 2026",
          text="After the 26 January earthquake: relief materials and temporary shelters, then – with Castrol India and Save the Children – permanent houses, a primary school, a community centre, a village water supply and revived drinking-water tanks in a village of Abdasa."),
-    dict(when="2000s", type="project", anim="tap", title="Drinking water run by the village", place="", src="Trust records",
+    dict(when="2000s", type="project", anim="tap", title="Drinking water run by the village", link="p-decentralized-drinking-water-supply-scheme-project.html", place="", src="Trust records",
          text="With WASMO, village water committees in Abdasa, Nakhatrana and Lakhpat plan, build and run their own drinking-water schemes, with rooftop rainwater harvesting at schools and water-quality training."),
-    dict(when="13 May 2007", type="event", anim="award", title="Kandhay becomes Abdasa's first Nirmal Gram", place="Kandhay, Abdasa", src="Brief about KFFFDT (certificate)",
+    dict(when="13 May 2007", type="event", anim="award", title="Kandhay becomes Abdasa's first Nirmal Gram", under="Drinking water run by the village", link="p-decentralized-drinking-water-supply-scheme-project.html", pin="kandhay-nirmal-gram-2007", place="Kandhay, Abdasa", src="Brief about KFFFDT (certificate)",
          text="Kandhay Juth Gram Panchayat, where the Trust had worked for years, wins the national Nirmal Gram Puraskar 2007 for total sanitation, and the Trust honours the village."),
-    dict(when="2012", type="project", key=True, since=True, anim="water", title="Kutch Jal Mandir Abhiyan begins", place="", src="Jal Mandir records 2012–2025",
+    dict(when="2012", type="project", key=True, since=True, anim="water", title="Kutch Jal Mandir Abhiyan begins", link="p-kutch-jal-mandir-abhiyan.html", place="", src="Jal Mandir records 2012–2025",
          text="Villages start reviving their old tanks together: the project pays for the excavator, villagers bring their own tractors and the silt goes back to the fields. 112 tanks are revived by 2021."),
-    dict(when="2017", type="event", anim="book", title="A school at Kalara Wandh", place="Kalara Wandh, Lakhpat", src="Divya Bhaskar, 2 June 2025",
+    dict(when="2017", type="event", anim="book", title="A school at Kalara Wandh", link="p-primary-education-for-unreached-community.html", pin="van-shala", place="Kalara Wandh, Lakhpat", src="Divya Bhaskar, 2 June 2025",
          text="A primary school starts at Kalara Wandh, a remote settlement of herders in Lakhpat, where the Trust supports the Van Shala."),
-    dict(when="2018", type="project", key=True, since=True, anim="sprout", title="Native seeds come back", place="", src="Divya Bhaskar, 24 July 2026",
+    dict(when="2018", type="project", key=True, since=True, anim="sprout", title="Native seeds come back", link="p-agriculture-development.html", place="", src="Divya Bhaskar, 24 July 2026",
          text="The Anmol Beej Bank's campaign for native (desi) seed – jowar, bajra, moong, guvar, til and math for rainfed farms – grows into a drive across Kutch."),
-    dict(when="Around 2018", type="project", anim="grass", title="Grazing-land pilot at Nani Khakhar", place="Nani Khakhar, Mandvi", src="Brief about KFFFDT (site plaque)",
+    dict(when="Around 2018", type="project", anim="grass", title="Grazing-land pilot at Nani Khakhar", link="p-agriculture-development.html", pin="gauchar-nani-khakhar", place="Nani Khakhar, Mandvi", src="Brief about KFFFDT (site plaque)",
          text="The village's common grazing land is cleared, fenced, sown with fodder and planted, with the Gram Panchayat and Tata Power (TPCDT and CGPL) – a model for gauchar work in Kutch."),
-    dict(when="2020 – 2021", type="project", anim="aid", title="COVID-19 relief", place="", src="Trust records",
+    dict(when="2020 – 2021", type="project", anim="aid", title="COVID-19 relief", link="p-natural-disaster-management.html", place="", src="Trust records",
          text="Awareness in the villages, primary health kits, oxygen concentrators for village clusters and ration kits for poor families."),
-    dict(when="2021", type="event", anim="seal", title="Registered for tax benefit and CSR", place="", src="Registration certificates",
+    dict(when="2021", type="event", anim="seal", title="Registered for tax benefit and CSR", link="legal.html", place="", src="Registration certificates",
          text="CSR-1 registration (2 April 2021) and 80G and 12A registration (28 May 2021) open the way for company and donor partnerships."),
-    dict(when="January – June 2022", type="project", key=True, anim="water", title="160 village tanks in one season", place="", src="Jal Mandir records 2022",
+    dict(when="January – June 2022", type="project", key=True, anim="water", title="160 village tanks in one season", link="p-kutch-jal-mandir-abhiyan.html", place="", src="Jal Mandir records 2022",
          text="135 tanks revived with the Trust and 25 more through linked schemes. Villagers carried about half of the ₹263 lakh cost – ₹134.5 lakh in tractors, labour and cash."),
-    dict(when="March 2022", type="event", anim="radio", title="Jal Mandir in 'Mann Ki Baat'", place="", src="Kutchmitra",
+    dict(when="March 2022", type="event", anim="radio", title="Jal Mandir in 'Mann Ki Baat'", under="Kutch Jal Mandir Abhiyan begins", link="u-mann-ki-baat-jal-mandir.html", place="", src="Kutchmitra",
          text="The Prime Minister speaks of rainwater harvesting in his radio programme Mann Ki Baat and mentions the Jal Mandirs of Kutch."),
-    dict(when="2022", type="project", anim="health", title="Caring for herds in the lumpy outbreak", place="", src="KFFFDT brochure 2026",
+    dict(when="2022", type="project", anim="health", title="Caring for herds in the lumpy outbreak", link="p-animal-health-care.html", place="", src="KFFFDT brochure 2026",
          text="During the lumpy skin disease outbreak the Trust's teams care for more than 25,000 animals in Mandvi and Mundra."),
-    dict(when="2022 – 2023", type="project", anim="sprout", title="28,868 kg of native seed in a year", place="", src="Brief about KFFFDT",
+    dict(when="2022 – 2023", type="project", anim="sprout", title="28,868 kg of native seed in a year", link="p-agriculture-development.html", place="", src="Brief about KFFFDT",
          text="The Anmol Beej Bank gives out 28,868 kg of native jowar, guvar, bajra, moong and math seed to farmers in one season."),
-    dict(when="August 2023", type="event", anim="lab", title="A second Bio Resource Centre", place="Nani Nagalpar, Anjar", src="Kutchmitra (Krushimitra)",
+    dict(when="August 2023", type="event", anim="lab", title="A second Bio Resource Centre", link="u-bio-resource-centre-nani-nagalpar.html", pin="brc-nani-nagalpar-2023", place="Nani Nagalpar, Anjar", src="Kutchmitra (Krushimitra)",
          text="After the first at Nani Khakhar, a second Bio Resource Centre opens at Nani Nagalpar, bringing low-cost bio-inputs for chemical-free farming to farmers of about 20 villages."),
-    dict(when="2023", type="event", anim="award", title="Kutch Ahimsa Ratna Award", place="", src="KFFFDT brochure 2026",
+    dict(when="2023", type="event", anim="award", title="Kutch Ahimsa Ratna Award", under="Animal health care", link="p-animal-health-care.html", place="", src="KFFFDT brochure 2026",
          text="The Trust's director Jayesh Lalka receives the Kutch Ahimsa Ratna Award for animal health care."),
-    dict(when="2023 – 2024", type="project", anim="water", title="61 more tanks", place="", src="Jal Mandir records 2023–24",
+    dict(when="2023 – 2024", type="project", anim="water", title="61 more tanks", link="p-kutch-jal-mandir-abhiyan.html", place="", src="Jal Mandir records 2023–24",
          text="61 tanks in Lakhpat, Rapar, Bhuj, Anjar, Bhachau and Mandvi with Concern India Foundation, Aarti Foundation, Mitsu Foundation and Kutch Nav Nirman Abhiyan; villagers carried 41% of the ₹106 lakh cost."),
-    dict(when="April 2024", type="event", anim="house", title="Wel Netrutva Krishi Seva Kendra", place="Nani Nagalpar, Anjar", src="Newspaper clipping",
+    dict(when="April 2024", type="event", anim="house", title="Wel Netrutva Krishi Seva Kendra", under="Native seeds come back", link="u-krishi-seva-kendra-nani-nagalpar.html", pin="ksk-nani-nagalpar-opens-2024", place="Nani Nagalpar, Anjar", src="Newspaper clipping",
          text="With Welspun Foundation, the Krishi Seva Kendra at Nani Nagalpar opens to farmers, aiming to build Gujarat's largest native-seed bank."),
-    dict(when="2024", type="event", anim="award", title="Atulya Varso Identity Award", place="", src="KFFFDT brochure 2026",
+    dict(when="2024", type="event", anim="award", title="Atulya Varso Identity Award", under="Kutch Jal Mandir Abhiyan begins", link="p-kutch-jal-mandir-abhiyan.html", place="", src="KFFFDT brochure 2026",
          text="Recognition for conserving Kutch's traditional talavs and wells."),
-    dict(when="7 August 2024", type="event", anim="tree", title="Plantation at Jangi", place="Jangi, Bhachau", src="Divya Bhaskar, 7 August 2024",
+    dict(when="7 August 2024", type="event", anim="tree", title="Plantation at Jangi", link="u-jangi-women-plant-trees.html", pin="jangi-plantation-2024", place="Jangi, Bhachau", src="Divya Bhaskar, 7 August 2024",
          text="70 women plant 250 saplings – banyan, neem, tamarind, umaro and gulmohar – at the Meghwal community's Nirvan Dham; the Trust provides the fencing with Concern India Foundation."),
-    dict(when="19 August 2024", type="event", anim="book", title="A handbook for herders", place="Anjar taluka", src="Divya Bhaskar, 19 August 2024",
+    dict(when="19 August 2024", type="event", anim="book", title="A handbook for herders", under="Animal health care", link="u-handbook-for-herders.html", pin="herders-handbook-2024", place="Anjar taluka", src="Divya Bhaskar, 19 August 2024",
          text="With Welspun Foundation, the Trust publishes a booklet on traditional remedies and good animal husbandry for the milk collection centres of 20 villages, released by Anjar MLA Trikambhai Chhanga."),
-    dict(when="2024", type="project", key=True, anim="grass", title="Bhada's grazing land comes back", place="Bhada, Mandvi", src="Divya Bhaskar, 9 December 2024",
+    dict(when="2024", type="project", key=True, anim="grass", title="Bhada's grazing land comes back", link="u-bhada-stores-rain-grows-fodder.html", pin="bhada-gauchar", place="Bhada, Mandvi", src="Divya Bhaskar, 9 December 2024",
          text="Bhada clears 100 acres of its 400-acre gauchar of Gando Baval, stores 4 crore litres of rain in its tank and grows 1,500 maund of fodder – and now sells 700 litres of milk a day."),
-    dict(when="Dec 2024 – June 2025", type="project", anim="water", title="56 tanks in one season", place="", src="Jal Mandir records 2024–25",
+    dict(when="Dec 2024 – June 2025", type="project", anim="water", title="56 tanks in one season", link="p-kutch-jal-mandir-abhiyan.html", place="", src="Jal Mandir records 2024–25",
          text="With Concern India Foundation and the villages: 56 tanks, most of them in Lakhpat, for ₹111 lakh – about 7 paise for every litre of new storage."),
-    dict(when="2 June 2025", type="event", anim="tree", title="2,000 trees at Kalara Wandh's school", place="Kalara Wandh, Lakhpat", src="Divya Bhaskar, 2 June 2025",
+    dict(when="2 June 2025", type="event", anim="tree", title="2,000 trees at Kalara Wandh's school", link="u-kalara-wandh-pupils-plant-trees.html", pin="kalara-wandh-trees-2025", place="Kalara Wandh, Lakhpat", src="Divya Bhaskar, 2 June 2025",
          text="Before their new building opens, the teacher and pupils plant 2,000 trees as the 'Sundar Van Bal Vatika'. The school now has three rooms and 60 pupils in classes 1–8, with support from Concern India Foundation, the Trust and Setu Abhiyan."),
-    dict(when="4 August 2025", type="event", anim="news", title="389 tanks, reports Divya Bhaskar", place="", src="Divya Bhaskar, 4 August 2025",
+    dict(when="4 August 2025", type="event", anim="news", title="389 tanks, reports Divya Bhaskar", under="Kutch Jal Mandir Abhiyan begins", link="u-389-tanks-across-kutch.html", place="", src="Divya Bhaskar, 4 August 2025",
          text="The paper counts 389 tanks built across Kutch since 2012 for ₹6.50 crore, 45% of it paid by villagers – among them tanks for camels at Sheh, for wild asses at Hanuman Bet in Khadir, and at Malu Wandh near the border. The next target: 501."),
-    dict(when="August 2025", type="project", anim="bug", title="Pest control without poison at Pantiya", place="Pantiya, Anjar", src="Kutchmitra (Krushimitra), 4 August 2025",
+    dict(when="August 2025", type="project", anim="bug", title="Pest control without poison at Pantiya", link="u-pest-traps-at-pantiya.html", pin="pantiya-pest-traps", place="Pantiya, Anjar", src="Kutchmitra (Krushimitra), 4 August 2025",
          text="With Welspun Foundation, farmers at Pantiya protect their crops on 350 acres with pheromone and sticky traps instead of pesticide – a first in Kutch."),
-    dict(when="4 October 2025", type="event", anim="news", title="'Water Warriors of Kutch'", place="", src="Indian Masterminds, 4 October 2025",
+    dict(when="4 October 2025", type="event", anim="news", title="'Water Warriors of Kutch'", under="Kutch Jal Mandir Abhiyan begins", link="u-water-warriors-of-kutch.html", place="", src="Indian Masterminds, 4 October 2025",
          text="Indian Masterminds tells the Jal Mandir story, with former Kutch Collector Remya Mohan and the Trust's director Jayesh Lalka."),
-    dict(when="2026", type="project", key=True, anim="water", title="392 tanks in 196 villages", place="", src="KFFFDT brochure 2026",
+    dict(when="2026", type="project", key=True, anim="water", title="392 tanks in 196 villages", link="u-jal-mandir-392-tanks.html", place="", src="KFFFDT brochure 2026",
          text="The Kutch Jal Mandir Abhiyan reaches 392 revived tanks in 196 villages, for ₹650 lakh in all – 45% of it from the villagers themselves."),
-    dict(when="24 July 2026", type="event", anim="sprout", title="Native seed season at Nani Nagalpar", place="Nani Nagalpar, Anjar", src="Divya Bhaskar, 24 July 2026",
+    dict(when="24 July 2026", type="event", anim="sprout", title="Native seed season at Nani Nagalpar", under="Native seeds come back", link="u-native-seed-season-nani-nagalpar.html", pin="native-seed-nani-nagalpar-2026", place="Nani Nagalpar, Anjar", src="Divya Bhaskar, 24 July 2026",
          text="With Welspun Foundation, 6,000 kg of native seed is set to go out from Nani Nagalpar this year and 12,000 kg across all centres. More than 160 dryland farmers now grow native seed, and over 1 lakh kg has been shared so far."),
-    dict(when="3 August 2026", type="event", anim="grass", title="Bhada, self-reliant in fodder", place="Bhada, Mandvi", src="Kutchmitra (Krushimitra), 3 August 2026",
+    dict(when="3 August 2026", type="event", anim="grass", title="Bhada, self-reliant in fodder", under="Bhada's grazing land comes back", link="u-bhada-self-reliant-in-fodder.html", pin="bhada-fodder-2026", place="Bhada, Mandvi", src="Kutchmitra (Krushimitra), 3 August 2026",
          text="125 acres of Bhada's gauchar are alive again: Napier grass and jowar on 40 acres for four years, 200 gunda trees around the plots, and micro-drip irrigation on 15 acres with Concern India Foundation and Reliance Foundation."),
 ]
 
@@ -846,30 +873,58 @@ def _tl_span(e):
     return months / 12, ("%d months" % months if months < 12 else "1 year" if round(months / 12) == 1 else "%d years" % round(months / 12)), False
 
 
-def timeline_html(entries):
+def _tl_meta(e):
+    """Place (to the 3D map), "Read the story" / "See the program" link and source line of a timeline entry."""
+    it = map_item(e["pin"]) if e.get("pin") else None
+    link = map_link(it) if it else _tl_link(e["place"])
+    pin = ICON["pin"]
+    place = ((f'<a class="tlp" href="{link}" title="See it on the 3D map">{pin}{E(e["place"])}</a>' if link else f'<span class="tlp">{pin}{E(e["place"])}</span>') if e["place"] else "")
+    go = e.get("link") or ""
+    place += (f'<a class="tlr" href="{go}">{"Read the story" if go.startswith("u-") else "See the program" if go.startswith("p-") else "Read more"} →</a>' if go else "")
+    return f'<div class="tlm">{place}<small>{E(e["src"])}</small></div>'
+
+
+def _tl_kids(es):
+    """A project's own events, folded: "Show N events" opens them under the project."""
+    if not es:
+        return ""
+    n = "%d event%s" % (len(es), "" if len(es) == 1 else "s")
+    items = "".join(f'<li><b>{E(e["when"])}</b><h4>{E(e["title"])}</h4><p>{E(e["text"])}</p>{_tl_meta(e)}</li>' for e in es)
+    return f'<details class="tlk"><summary><span class="s">Show {n}</span><span class="h">Hide {n}</span></summary><ol>{items}</ol></details>'
+
+
+def timeline_html(entries, nest=False):
+    """The timeline, in date order. nest=True (About page): an event with under= is not on the line itself; it is listed,
+    folded, inside the project it belongs to."""
+    kids = {}
+    if nest:
+        for e in entries:
+            if e.get("under"):
+                kids.setdefault(e["under"], []).append(e)
+        entries = [e for e in entries if not e.get("under")]
     out = []
     for i, e in enumerate(entries):
         sp = _tl_span(e)
         bar = (f'<span class="tlsw" aria-hidden="true"><i class="tls{" on" if sp[2] else ""}" style="--w:{max(24, min(190, round(sp[0] * 13)))}px"></i><small>{sp[1]}</small></span>' if sp else "")
-        link = _tl_link(e["place"])
-        pin = ICON["pin"]
-        place = ((f'<a class="tlp" href="{link}" title="See it on the 3D map">{pin}{E(e["place"])}</a>' if link else f'<span class="tlp">{pin}{E(e["place"])}</span>') if e["place"] else "")
+        sub = _tl_kids(kids.get(e["title"], []))
         scene = f'<span class="tla a-{e["anim"]}" aria-hidden="true"><svg viewBox="0 0 64 64">{TL_SCENES[e["anim"]]}</svg></span>' if e.get("anim") in TL_SCENES else ""
-        out.append(f'<div class="ev reveal{" alt" if i % 2 == 0 else ""}" data-t="{e["type"]}">{scene}<b>{E(e["when"])}</b>{bar}'
+        out.append(f'<div class="ev reveal{" alt" if i % 2 == 0 else ""}" data-t="{e["type"]}"{" data-k" if sub else ""}>{scene}<b>{E(e["when"])}</b>{bar}'
                    f'<span class="tlt t-{e["type"]}">{"Project" if e["type"] == "project" else "Event"}</span><h3>{E(e["title"])}</h3><p>{E(e["text"])}</p>'
-                   f'<div class="tlm">{place}<small>{E(e["src"])}</small></div></div>')
+                   f'{_tl_meta(e)}{sub}</div>')
     return "".join(out)
 
 
 TL_JS = r"""
 (()=>{const w=document.getElementById('timeline');if(!w)return;const chips=[...w.querySelectorAll('.fchips button')],evs=[...w.querySelectorAll('.ev')];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,EZ='cubic-bezier(.2,.8,.2,1)';let run=null,fading=[];
-const apply=f=>{let k=0;evs.forEach(e=>{const s=f==='all'||e.dataset.t===f;e.hidden=!s;if(s)e.classList.toggle('alt',k++%2===0)});dispatchEvent(new Event('scroll'))};
+const vis=(e,f)=>f==='all'||e.dataset.t===f||(f==='event'&&e.hasAttribute('data-k'));
+const apply=f=>{let k=0;evs.forEach(e=>{const s=vis(e,f),d=e.querySelector('.tlk');e.hidden=!s;if(d&&f!=='all')d.open=f==='event';if(s)e.classList.toggle('alt',k++%2===0)});dispatchEvent(new Event('scroll'))};
+w.querySelectorAll('.tlk').forEach(d=>d.addEventListener('toggle',()=>dispatchEvent(new Event('scroll'))));
 const near=e=>{const r=e.getBoundingClientRect();return r.bottom>-300&&r.top<innerHeight+300};
 chips.forEach(c=>c.onclick=()=>{const f=c.dataset.f;chips.forEach(x=>{x.classList.toggle('on',x===c);x.setAttribute('aria-pressed',x===c?'true':'false')});
  fading.forEach(a=>a.cancel());fading=[];
  if(RM||!c.animate){run=null;apply(f);return}
- const shown=evs.filter(e=>!e.hidden),keep=shown.filter(e=>f==='all'||e.dataset.t===f),leave=shown.filter(e=>!keep.includes(e)&&near(e));
+ const shown=evs.filter(e=>!e.hidden),keep=shown.filter(e=>vis(e,f)),leave=shown.filter(e=>!keep.includes(e)&&near(e));
  const first=new Map(keep.filter(near).map(e=>[e,e.getBoundingClientRect()])),me=run={};
  const outs=fading=leave.map(e=>e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{duration:230,easing:'ease-in',fill:'forwards'}));
  Promise.all(outs.map(a=>a.finished.catch(()=>{}))).then(()=>{if(run!==me)return;apply(f);outs.forEach(a=>a.cancel());fading=[];
@@ -1200,7 +1255,7 @@ UPDATES = [
                "The primary school started in 2017. After years of studying in the open, the children now have three rooms; 60 pupils study in classes 1 to 8.",
                "The planting – palms, neem, tamarind, date palms, jamun, gulmohar and more – was supported by Concern India Foundation, with KFFFDT and Setu Abhiyan. A fence, a gate and a pipeline from the nearby tank keep the young trees safe and watered."],
          link="p-primary-education-for-unreached-community.html", link_label="Education"),
-    dict(slug="bhada-stores-rain-grows-fodder", date="2024-12-09", when="9 Dec 2024", type="media", source="Divya Bhaskar",
+    dict(slug="bhada-stores-rain-grows-fodder", pin="bhada-gauchar", date="2024-12-09", when="9 Dec 2024", type="media", source="Divya Bhaskar",
          title="Bhada stores 4 crore litres of rain and grows its own fodder", img="updates/bhaskar-2024-bhada-gauchar", clip="bhaskar-2024-bhada-gauchar",
          summary="Divya Bhaskar told how Bhada cleared 100 acres of its gauchar, grew 1,500 maund of fodder and now sells 700 litres of milk a day.",
          body=["In its 'Monday Positive' feature, Divya Bhaskar described how the small village of Bhada in Mandvi taluka, working together, deepened its tank to hold about 4 crore litres more rainwater and cleared 100 acres of its 400-acre gauchar of Gando Baval with a JCB, with the help of the Trust's Jayesh Lalka.",
@@ -1232,13 +1287,13 @@ UPDATES = [
          body=["A newspaper report from Anjar described the opening of the Wel Netrutva Krishi Seva Kendra at Nani Nagalpar, set up by Welspun Foundation with the Gram Panchayat and KFFFDT. Welspun Foundation's director Harishchandra Gupta, sarpanch Shamjibhai Hirani and Welspun's Sanjeev Ranjan inaugurated it.",
                "The centre promotes native seeds and chemical-free farming, and its Bio Resource Centre trains farmers in using beneficial bacteria, integrated pest management and soil and water testing. Welspun Foundation spoke of building Gujarat's largest native seed bank, and the guests planted trees by the village tank."],
          link="p-agriculture-development.html", link_label="Agriculture development"),
-    dict(slug="native-seeds-lifeline-of-dry-farming", date="2022-02-28", when="28 Feb 2022", type="media", source="Kutchmitra",
+    dict(slug="native-seeds-lifeline-of-dry-farming", pin="fruit", date="2022-02-28", when="28 Feb 2022", type="media", source="Kutchmitra",
          title="Native seeds: a lifeline for dry farming", img="updates/kutchmitra-2022-native-seeds", clip="kutchmitra-2022-native-seeds",
          summary="Kutchmitra wrote about the Trust's campaign with Aarti Foundation to bring native seeds back to the dry farms of the Khadir area.",
          body=["Kutchmitra's farm column called native seed 'the lifeline of dry farming' and reported on a new campaign by KFFFDT and Aarti Foundation in the villages of the Khadir area, where farmers growing native seed were pleased with their harvests.",
                "Native varieties of millet, sorghum, pulses and oilseeds need little water and no chemical inputs, and give fodder as well as grain – which is why the Trust's Anmol Beej Bank keeps and shares them."],
          link="p-agriculture-development.html", link_label="Anmol Beej Bank"),
-    dict(slug="story-video-dry-beds-to-full-tanks", date="2026-11-21", when="Nov 2026", type="story", source="KFFFDT",
+    dict(slug="story-video-dry-beds-to-full-tanks", prog="kutch-jal-mandir-abhiyan", date="2026-11-21", when="Nov 2026", type="story", source="KFFFDT",
          title="New story video: From dry beds to full tanks", img="updates/story-video",
          summary="A 75-second film, with voice-over, on how Kutch's villages bring their old tanks back to life – made from our own field photos.",
          body=["Kutch gets just 312 mm of rain a year, on about 13 days, and roughly 70% of it runs off to the sea. Our new short film follows one Kutch Jal Mandir Abhiyan story from a cracked, dry tank bed to a full village tank.",
@@ -1251,19 +1306,19 @@ UPDATES = [
                "The total project expenditure was ₹525.32 lakh: ₹297.49 lakh came as project support and ₹227.83 lakh as the villagers' own contribution in the form of tractors – about 43% of the cost.",
                "Every site needs a Gram Panchayat resolution and people's participation. Excavated silt is used to strengthen existing bunds and for agriculture."],
          link="p-kutch-jal-mandir-abhiyan.html", link_label="See the project profile"),
-    dict(slug="monsoon-2024-aerial-views", date="2024-09-02", when="Aug – Sep 2024", type="event", source="Drone survey",
+    dict(slug="monsoon-2024-aerial-views", prog="water-conservation", date="2024-09-02", when="Aug – Sep 2024", type="event", source="Drone survey",
          title="Monsoon 2024: village tanks seen from the air", img="gal/aerial-01",
          summary="Drone photos taken in August and September 2024 show village tanks across our working area holding monsoon water.",
          body=["In August and September 2024 we photographed village tanks from the air after the monsoon rains.",
                "The aerial views show tanks, embankments and the surrounding farmland – a record of how much water the revived structures hold after the rains."],
          link="gallery.html#aerial", link_label="View the aerial photos"),
-    dict(slug="mann-ki-baat-jal-mandir", date="2022-03-31", when="31 Mar 2022", type="media", source="Kutchmitra",
+    dict(slug="mann-ki-baat-jal-mandir", prog="kutch-jal-mandir-abhiyan", date="2022-03-31", when="31 Mar 2022", type="media", source="Kutchmitra",
          title="Jal Mandir mentioned in the Prime Minister's 'Mann Ki Baat'", img="updates/kutchmitra-2022-mann-ki-baat", clip="kutchmitra-2022-mann-ki-baat",
          summary="Kutchmitra reported that Prime Minister Narendra Modi spoke about rainwater harvesting in 'Mann Ki Baat' and mentioned Jal Mandirs for village ponds.",
          body=["Kutchmitra (Main Edition, 31 March 2022, page 10) reported that in 'Mann Ki Baat' the Prime Minister gave special emphasis to rainwater harvesting and mentioned Jal Mandirs for village ponds.",
                "The report notes that folk singer Lal Rambhiya's 'Jal Mandir Dayra' programmes had raised awareness in hundreds of Kutch villages, and that in Kantisen Shroff's centenary year Kutch Nav Nirman Abhiyan resolved to revive 100 Jal Mandirs with about 45% people's participation.",
                "At the time, work on 66 Jal Mandirs in 10 talukas of Kutch was complete, with campaign head Jayesh Lalka guiding the effort."]),
-    dict(slug="world-water-day-2022-article", date="2022-03-22", when="World Water Day 2022", type="media", source="Article by Jayesh Lalka",
+    dict(slug="world-water-day-2022-article", prog="kutch-jal-mandir-abhiyan", date="2022-03-22", when="World Water Day 2022", type="media", source="Article by Jayesh Lalka",
          title="World Water Day 2022: Jal Mandir Abhiyan – protecting Kutch's water culture", img="updates/world-water-day-2022-article", clip="world-water-day-2022-article",
          summary="On World Water Day 2022, our Managing Trustee Jayesh Lalka wrote about how villages, donors and panchayats are reviving Kutch's traditional tanks.",
          body=["For World Water Day 2022, Jayesh Lalka – Managing Trustee & Director of the Trust – wrote a newspaper article titled 'Jal Mandir Abhiyan: a commendable effort to protect our water culture'.",
@@ -1288,6 +1343,89 @@ UPDATES = [
          link="p-kutch-jal-mandir-abhiyan.html", link_label="Kutch Jal Mandir Abhiyan"),
 ]
 UPDATES.sort(key=lambda u: u["date"] or "", reverse=True)   # newest first; undated clippings last
+UPD = {u["slug"]: u for u in UPDATES}
+
+
+# ---- links between programs, the timeline, updates and the 3D map ----
+def u_prog(u):
+    """Program page key (PROGRAMS) an update belongs to: prog=, else the program its button opens."""
+    l = u.get("link") or ""
+    return u.get("prog") or (l[2:-5] if l.startswith("p-") else "")
+
+
+def tl_prog(e):
+    """Program page key for a timeline entry, from its link= (a program page, or an update's program)."""
+    l = e.get("link") or ""
+    return l[2:-5] if l.startswith("p-") else u_prog(UPD[l[2:-5]]) if l.startswith("u-") and l[2:-5] in UPD else ""
+
+
+def map_item(item_id):
+    return next((it for it in X3D_ITEMS if it["id"] == item_id), None)
+
+
+def map_link(it):
+    """3D-map deep link for a map row: events open in the Events view, the rest inside their first program."""
+    return "explore.html#events/" + it["id"] if it["type"] == "event" else "explore.html#%s/%s" % (it["program"][0], it["id"])
+
+
+def u_map(u):
+    """3D-map link for an update: pin= (a map row ID or a map program ID), else the map row that links to this update
+    (an event before a project), else its program on the map when the program page has just one there. "" for none."""
+    if u.get("pin"):
+        it = map_item(u["pin"])
+        return map_link(it) if it else "explore.html#" + u["pin"] if any(d["id"] == u["pin"] for d in X3D) else ""
+    rows = sorted((it for it in X3D_ITEMS if it.get("link") == "u-%s.html" % u["slug"]), key=lambda it: it["type"] != "event")
+    if rows:
+        return map_link(rows[0])
+    maps = [d["id"] for d in X3D if d["link"] == "p-%s.html" % u_prog(u)]
+    return "explore.html#" + maps[0] if len(maps) == 1 else ""
+
+
+def prog_links(k):
+    """Program page: its projects and events from the timeline, its updates, and its programs on the 3D map."""
+    tl = [e for e in TIMELINE if tl_prog(e) == k]
+    ups = [u for u in UPDATES if u_prog(u) == k]
+    maps = [d for d in X3D if d["link"] == "p-%s.html" % k]
+    out = ""
+    if tl:   # date order, like the timeline: an event with under= is folded inside its project ("Show 2 events")
+        titles = {e["title"] for e in tl if e["type"] == "project"}
+        kids = {}
+        for e in tl:
+            if e.get("under") in titles:
+                kids.setdefault(e["under"], []).append(e)
+        read = lambda e: f'<a class="more" href="{e["link"]}">Read the story →</a>' if e.get("link", "").startswith("u-") else ""
+        def fold(es):
+            if not es:
+                return ""
+            n = "%d event%s" % (len(es), "" if len(es) == 1 else "s")
+            return (f'<details class="tlk"><summary><span class="s">Show {n}</span><span class="h">Hide {n}</span></summary><ol>'
+                    + "".join(f'<li><b>{E(e["when"])}</b><span class="tlt t-event">Event</span><span class="pjt">{E(e["title"])}</span>{read(e)}</li>' for e in es) + "</ol></details>")
+        items = "".join(f'<li><b>{E(e["when"])}</b><span class="tlt t-{e["type"]}">{"Project" if e["type"] == "project" else "Event"}</span><span class="pjt">{E(e["title"])}</span>'
+                        f'{read(e)}{fold(kids.get(e["title"], []))}</li>' for e in tl if e.get("under") not in titles)
+        out += ('<div class="sh reveal"><div><div class="kick">Our journey</div><h2 style="margin:0">Projects and events</h2></div>'
+                f'<a class="more" href="about.html#timeline">Full timeline →</a></div><ul class="list pjl">{items}</ul>')
+    if ups:
+        out += ('<div class="sh reveal" style="margin-top:50px"><div><div class="kick">What&#8217;s new</div><h2 style="margin:0">News and updates</h2></div>'
+                f'<a class="more" href="updates.html">All updates →</a></div><div class="ugrid">{"".join(ucard(u, delay=(i % 3) * .1) for i, u in enumerate(ups[:6]))}</div>')
+    if maps:
+        out += '<p class="pmap">' + "".join(f'<a class="btn ghost" href="explore.html#{d["id"]}">{E(d["short"])} on the 3D map</a>' for d in maps) + "</p>"
+    return out
+
+
+def check_links():
+    """Every timeline/update link and map pin must exist; returns the problems (printed by the build)."""
+    bad = []
+    for e in TIMELINE:
+        l = e.get("link") or ""
+        if l and not os.path.exists(os.path.join(OUT, l)) and not (l.startswith("u-") and l[2:-5] in UPD) and not (l.startswith("p-") and l[2:-5] in PROGRAMS):
+            bad.append("timeline %r: link %s not found" % (e["title"], l))
+        if e.get("under") and not any(p["title"] == e["under"] and p["type"] == "project" for p in TIMELINE):
+            bad.append("timeline %r: under=%r is not a project in the timeline" % (e["title"], e["under"]))
+        if e.get("pin") and not map_item(e["pin"]):
+            bad.append("timeline %r: map pin %s not on the map" % (e["title"], e["pin"]))
+    bad += ["update %s: prog %s is not a program" % (u["slug"], u["prog"]) for u in UPDATES if u.get("prog") and u["prog"] not in PROGRAMS]
+    bad += ["update %s: map pin %s not on the map" % (u["slug"], u["pin"]) for u in UPDATES if u.get("pin") and not u_map(u)]
+    return bad
 UTYPE = {"story": "Story", "milestone": "Milestone", "event": "Event", "media": "In the media"}
 
 def ucard(u, cls="ucard reveal", delay=0.0):
@@ -1326,16 +1464,24 @@ def updates_page():
 def update_page(i):
     u = UPDATES[i]
     newer, older = (UPDATES[i - 1] if i > 0 else None), (UPDATES[i + 1] if i + 1 < len(UPDATES) else None)
-    meta = f'<div class="umeta"><span class="utag t-{u["type"]}">{UTYPE[u["type"]]}</span>' + (f'<time>{E(u["when"])}</time>' if u["when"] else "") + f'<span>{E(u["source"])}</span></div>'
+    k = u_prog(u)
+    meta = (f'<div class="umeta"><span class="utag t-{u["type"]}">{UTYPE[u["type"]]}</span>' + (f'<time>{E(u["when"])}</time>' if u["when"] else "") + f'<span>{E(u["source"])}</span>'
+            + (f'<a class="uprog" href="p-{k}.html">{E(PROGRAMS[k]["title"])}</a>' if k else "") + '</div>')
     body = "".join("<p>%s</p>" % E(x) for x in u["body"])
     clip = (f'<figure class="uclip"><a href="img/updates/{u["clip"]}.jpg" target="_blank" rel="noopener"><img src="img/updates/{u["clip"]}.jpg" alt="Newspaper clipping: {E(u["title"])}" loading="lazy"></a>'
             f'<figcaption>Original clipping{" – " + E(u["source"]) if u["source"] else ""} (Gujarati). Click to open full size.</figcaption></figure>') if u.get("clip") else ""
-    btn = f'<p style="margin-top:26px"><a class="btn" href="{u["link"]}">{E(u["link_label"])}</a></p>' if u.get("link") else ""
+    to_map = u_map(u)
+    btns = ((f'<a class="btn" href="{u["link"]}">{E(u["link_label"])}</a> ' if u.get("link") else "")
+            + (f'<a class="btn ghost" href="{to_map}">See it on the 3D map</a>' if to_map else ""))
+    btn = f'<p class="ubtns" style="margin-top:26px">{btns}</p>' if btns else ""
+    same = [x for x in UPDATES if x is not u and k and u_prog(x) == k][:3]
+    more = (f'<section class="alt-bg"><div class="wrap"><div class="sh reveal"><div><div class="kick">More from this program</div><h2 style="margin:0">{E(PROGRAMS[k]["title"])}</h2></div>'
+            f'<a class="more" href="p-{k}.html">The program →</a></div><div class="ugrid">{"".join(ucard(x, delay=j * .1) for j, x in enumerate(same))}</div></div></section>') if same else ""
     nav = '<div class="unav">' + (f'<a href="u-{newer["slug"]}.html"><small>← Newer</small>{E(newer["title"])}</a>' if newer else "<span></span>") + \
           (f'<a class="r" href="u-{older["slug"]}.html"><small>Older →</small>{E(older["title"])}</a>' if older else "<span></span>") + '</div>'
     hero_img = None if u.get("clip") else u["img"]
     return hero_page(u["title"], u["summary"], hero_img) + (f'<section><div class="wrap" style="max-width:820px">{meta}<div class="ubody">{body}</div>{clip}{btn}'
-            f'<p style="margin-top:34px"><a class="more" href="updates.html">← All updates</a></p>{nav}</div></section>')
+            f'<p style="margin-top:34px"><a class="more" href="updates.html">← All updates</a></p>{nav}</div></section>{more}')
 
 # ---- Rain section: lives on the Water Conservation page (was on home) ----
 RAIN_SECTION = f"""<section class="alt-bg"><div class="wrap"><div class="sub-h reveal"><div class="kick">The problem we solve</div><h2>Where does Kutch's rain go?</h2><p>Just 312 mm falls in about 13 rainy days a year – and about 70% of it runs off to the sea.</p></div>
@@ -2050,8 +2196,8 @@ def build():
 <section class="alt-bg"><div class="wrap"><div class="sub-h reveal"><div class="kick">Recognition</div><h2>Awards and recognition</h2></div>
 <div class="pfig awards">{awards}</div><p class="psrc">Sources: KFFFDT brochure 2026; Brief about KFFFDT; Kutchmitra.</p></div></section>
 <section id="timeline"><div class="wrap"><div class="sub-h reveal"><div class="kick">{SPROUT}Our journey</div><h2>Timeline, 1988 to today</h2>
-<p>Projects and events from the Trust's records and the press, year by year. Places link to the 3D map.</p></div>
-<div class="fchips" role="group" aria-label="Show">{tl_chips}</div><div class="tl"><div class="fill"></div><i class="drop" aria-hidden="true"><svg viewBox="0 0 40 52"><path fill="#5fa8d3" d="M20 2C20 2 4 22 4 33a16 16 0 0 0 32 0C36 22 20 2 20 2z"/><path d="M13 32a7 7 0 0 0 5 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg></i>{timeline_html(TIMELINE)}</div></div></section>
+<p>Projects and events from the Trust's records and the press, year by year. Open a project to see its events. Places link to the 3D map.</p></div>
+<div class="fchips" role="group" aria-label="Show">{tl_chips}</div><div class="tl"><div class="fill"></div><i class="drop" aria-hidden="true"><svg viewBox="0 0 40 52"><path fill="#5fa8d3" d="M20 2C20 2 4 22 4 33a16 16 0 0 0 32 0C36 22 20 2 20 2z"/><path d="M13 32a7 7 0 0 0 5 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg></i>{timeline_html(TIMELINE, nest=True)}</div></div></section>
 <section class="alt-bg"><div class="wrap"><h2>Brief about the Trust</h2>{table(["", "Details"], brief, 9)}</div></section><script>{TL_JS}</script><style>{TL_SCENES_CSS}</style>"""
     W("about.html", page("about.html", "About", about))
 
@@ -2069,7 +2215,11 @@ def build():
         if p.get("note"): b += f'<p style="margin-top:20px;color:var(--muted)">{E(p["note"])}</p>'
         for t in ("table", "table2", "table3"):
             if p.get(t): b += table(*p[t], num_from=9 if t != "table" else 2)
-        body = hero_page(p["title"], p["intro"], p["img"]) + (RAIN_SECTION if k == "water-conservation" else "") + f'<section><div class="wrap" style="max-width:860px">{b or "<p>More details coming soon.</p>"}<p style="margin-top:30px"><a class="btn" href="projects.html">← All programs</a></p></div></section>'
+        back = '<p style="margin-top:30px"><a class="btn" href="projects.html">← All programs</a></p>'
+        links = prog_links(k)
+        body = (hero_page(p["title"], p["intro"], p["img"]) + (RAIN_SECTION if k == "water-conservation" else "")
+                + f'<section><div class="wrap" style="max-width:860px">{b or "<p>More details coming soon.</p>"}{"" if links else back}</div></section>'
+                + (f'<section class="alt-bg"><div class="wrap">{links}{back}</div></section>' if links else ""))
         W(f"p-{k}.html", page(f"p-{k}.html", p["title"], body, p["intro"]))
 
     # ACTIVITIES
@@ -2121,6 +2271,8 @@ def build():
     print("projects.csv: %d on the map%s" % (len(X3D_ITEMS), ", %d left off" % left if left else ""))
     for row, title, msg, skip in X3D_PROBLEMS:   # "!" = left off the map (the update workflow flags these), "·" = shown, with a note
         print("  %s row %d%s: %s%s" % ("!" if skip else "·", row, ' "%s"' % title if title else "", "left off the map – " if skip else "", msg))
+    for msg in check_links():   # timeline/update links and map pins that point nowhere
+        print("  ! " + msg)
 
 if __name__ == "__main__":
     build()

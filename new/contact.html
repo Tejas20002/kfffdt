@@ -412,7 +412,7 @@ html.has-cur input,html.has-cur textarea{cursor:text}
 (()=>{const f=document.getElementById('cf');if(!f)return;const card=document.querySelector('.cx-card');
 const rules={'your-name':v=>v.trim().length>=2||'Please enter your name',
  'your-email':v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Please enter a valid email address',
- 'your-phone':v=>{const d=v.replace(/\D/g,'');return d.length===10||(d.length===12&&d.startsWith('91'))||'Please enter a 10-digit phone number'},
+ 'your-phone':v=>{const d=v.replace(/\D/g,'');return d.length===10||(d.length===11&&d.startsWith('0'))||(d.length===12&&d.startsWith('91'))||'Please enter a mobile number, or a landline with its STD code'},
  'your-message':v=>true};
 const fields=[...f.querySelectorAll('input,textarea')];
 const check=(el,show)=>{const r=rules[el.name](el.value),ok=r===true,b=el.closest('.fl');b.classList.toggle('ok',ok&&el.value.trim()!=='');if(show||ok)b.classList.toggle('bad',!ok);b.querySelector('.err').textContent=b.classList.contains('bad')?r:'';return ok};

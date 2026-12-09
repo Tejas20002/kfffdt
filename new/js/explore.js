@@ -478,7 +478,7 @@ async function init() {
   dockBtns.forEach((b, i) => b.addEventListener('click', () => { tour(false); openProg(i); }));
 
   let cp = -1, ci = -1, list = [], fly = null, lastAct = performance.now(), introDone = REDUCE;
-  let cpl = null, backTo = null, evMode = false;   // evMode: the Events view (all events, in date order)
+  let cpl = null, backTo = null, evMode = false, placeFrom = -1;   // evMode: the Events view (all events, in date order)
   const KEY = '<p class="xp-key"><span class="k1"><i></i>Project</span><span class="k2"><i></i>Event</span><span class="k3"><i></i>Centre</span></p>';   // the open village/taluka {k: 'v'|'t', i}; where "back" goes from a project opened from it
   const inProg = (it, pid) => it.program.includes(pid);
   const placeTxt = it => it.place + (it.taluka && !it.place.includes(it.taluka) ? `, ${it.taluka} taluka` : '');
@@ -586,15 +586,15 @@ async function init() {
   let downAt = null;
   cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hoverEv = e; });
   cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hoverEv = null; setHover(-1); } });   // a finger "leaves" as it lifts: keep the tapped name
-  cv.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  cv.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, t: performance.now(), pop: !menu.hidden || !sList.hidden }; });
   cv.addEventListener('pointerup', e => {   // a click (no drag) opens the village; a tap on a phone first shows its name, tap that to open
-    if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8 || performance.now() - downAt.t > 650) return;
+    if (!downAt || downAt.pop || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8 || performance.now() - downAt.t > 650) return;
     const g = groundAt(e.clientX, e.clientY), vi = g ? villageAt(g.x, g.z) : -1;
-    if (e.pointerType === 'mouse') { if (vi >= 0 && e.button === 0) { tour(false); setHover(-1); openPlace('v', vi); } return; }
+    if (e.pointerType === 'mouse') { if (vi >= 0 && e.button === 0) { tour(false); setHover(-1); openPlace('v', vi, ci); } return; }
     setHover(vi, e.clientX, e.clientY, true);
     clearTimeout(tipT); tipT = setTimeout(() => setHover(-1), 4000);
   });
-  tip.addEventListener('click', () => { const i = hoverV; if (i < 0) return; clearTimeout(tipT); setHover(-1); tour(false); openPlace('v', i); });
+  tip.addEventListener('click', () => { const i = hoverV; if (i < 0) return; clearTimeout(tipT); setHover(-1); tour(false); openPlace('v', i, ci); });
   controls.addEventListener('start', () => { dragging = true; setHover(-1); });
   controls.addEventListener('end', () => { dragging = false; });
 
@@ -616,7 +616,7 @@ async function init() {
   function showPanel(color, mode) {   // mode: 'prog', 'item' or 'place'
     closeMenu();
     panel.style.setProperty('--c', color);
-    panel.classList.toggle('item', mode === 'item'); panel.classList.toggle('place', mode === 'place' || mode === 'events'); panel.classList.toggle('evm', evMode);
+    panel.classList.toggle('item', mode === 'item'); panel.classList.toggle('place', mode === 'place' || mode === 'events'); panel.classList.toggle('evm', evMode); panel.classList.remove('from');
     panel.classList.add('open'); panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
     panel.setAttribute('aria-hidden', 'false'); panel.inert = false; stage.classList.add('pan'); aimVO();
     q('.xp-in').scrollTop = 0;
@@ -688,8 +688,8 @@ async function init() {
     lastAct = performance.now();
   }
   // a village or taluka: the Trust's work there and in the rest of its taluka
-  function openPlace(k, i) {
-    cp = -1; ci = -1; list = []; cpl = { k, i }; backTo = null; evMode = false; evPlay(false); mini();
+  function openPlace(k, i, fromJ = -1) {   // fromJ: the project that was open when the village was clicked (Back returns to it)
+    cp = -1; ci = -1; list = []; cpl = { k, i }; backTo = null; placeFrom = fromJ; evMode = false; evPlay(false); mini();
     const t = k === 'v' ? VIL[i].t : i, tn = TAL[t] ? TAL[t].n : '', all = ITEMS.map((_, j) => j);
     const here = k === 'v' ? all.filter(j => itemVil[j] === i) : [];
     const inTal = all.filter(j => itemTal[j] === t && !here.includes(j));
@@ -709,6 +709,8 @@ async function init() {
     const a = q('.xp-go'); a.href = 'contact.html'; a.textContent = 'Contact the Trust';
     setGive('support.html', 'Support the Trust\u2019s work');
     showPanel(PLACE_C, 'place'); markDock();
+    panel.classList.toggle('from', fromJ >= 0);
+    if (fromJ >= 0) { q('.xp-back span').textContent = ITEMS[fromJ].short; q('.xp-back').setAttribute('aria-label', 'Back to ' + ITEMS[fromJ].title); }
     const js = here.concat(inTal);
     js.forEach(j => itemPins[j].style.setProperty('--c', progC(j)));
     itemPins.forEach((p, n) => p.classList.toggle('on', here.includes(n)));
@@ -723,7 +725,7 @@ async function init() {
   }
   function close(reset = true) {
     cp = -1; ci = -1; list = []; cpl = null; backTo = null; evMode = false; evPlay(false); setSel(null); closeMenu();
-    panel.classList.remove('open', 'item', 'place', 'evm'); panel.setAttribute('aria-hidden', 'true'); panel.inert = true; stage.classList.remove('pan');
+    panel.classList.remove('open', 'item', 'place', 'evm', 'from'); panel.setAttribute('aria-hidden', 'true'); panel.inert = true; stage.classList.remove('pan');
     markDock(); itemPins.forEach(p => p.classList.remove('on'));
     shown = []; setActive(hubPins); showMarks(null); aimVO(); drawHi([], '#000', null);
     history.replaceState(null, '', location.pathname + location.search);
@@ -731,7 +733,7 @@ async function init() {
   }
   const step = k => { if (ci >= 0 && list.length) openItem(list[(list.indexOf(ci) + k + list.length) % list.length]); else if (cp >= 0) openProg(cp + k); };
   // (in the Events view `list` is the events in date order, so Next/Prev and the arrow keys walk through time)
-  const back = () => { if (ci >= 0 && evMode) openEvents(); else if (ci >= 0 && backTo) openPlace(backTo.k, backTo.i); else if (ci >= 0) openProg(cp); else if (cp >= 0 || cpl || evMode) close(); };
+  const back = () => { if (cpl && placeFrom >= 0) openItem(placeFrom, null); else if (ci >= 0 && evMode) openEvents(); else if (ci >= 0 && backTo) openPlace(backTo.k, backTo.i); else if (ci >= 0) openProg(cp); else if (cp >= 0 || cpl || evMode) close(); };
   panel.inert = true;
   q('.xp-x').addEventListener('click', () => { tour(false); close(); });
   q('.xp-back').addEventListener('click', () => { tour(false); back(); });
@@ -763,10 +765,12 @@ async function init() {
   const EV_PLAY = evPlayBtn.innerHTML, EV_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>';
   const evYrs = EVS.map(j => ITEMS[j].yr).filter(Boolean);
   if (evYrs.length) { evYear.min = Math.min(...evYrs); evYear.max = Math.max(...evYrs); }
+  evBtn.hidden = !EVS.length;
   let evT = null;
   function evDim(y) { evYear.value = y; evOut.textContent = y; EVS.forEach(j => itemPins[j].classList.toggle('later', !!ITEMS[j].yr && ITEMS[j].yr > y)); }   // events after the slider's year fade
   function evShow() { EVS.forEach(j => itemPins[j].style.setProperty('--c', progC(j))); showItems(EVS); showMarks(EVS, progC); }
   function openEvents(flyMode = 'fly') {
+    if (!EVS.length) return;
     cp = -1; ci = -1; cpl = null; backTo = null; list = EVS; evMode = true; setSel(null); mini(); markDock();
     q('.xp-kick').textContent = 'Events on the map'; q('.xp-count').textContent = '';
     let y0 = null;
@@ -792,13 +796,13 @@ async function init() {
     clearInterval(evT); evT = null;
     evPlayBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); evPlayBtn.innerHTML = on ? EV_PAUSE : EV_PLAY;
     evPlayBtn.setAttribute('aria-label', on ? 'Pause' : 'Play the events in order');
-    if (!on) return;
+    if (!on || !EVS.length) return;
     if (ci < 0 || !EVS.includes(ci) || EVS.indexOf(ci) === EVS.length - 1) openItem(EVS[0]);
     evT = setInterval(() => { const k = EVS.indexOf(ci); if (k < 0 || k >= EVS.length - 1) return evPlay(false); openItem(EVS[k + 1]); }, 5200);
   }
   evPlayBtn.addEventListener('click', () => evPlay(!evT));
   evYear.addEventListener('input', () => { if (evT) evPlay(false); evDim(+evYear.value); });
-  evYear.addEventListener('change', () => { const y = +evYear.value; openItem(EVS.find(j => ITEMS[j].yr >= y) ?? EVS[EVS.length - 1]); });
+  evYear.addEventListener('change', () => { if (!EVS.length) return; const y = +evYear.value; openItem(EVS.find(j => ITEMS[j].yr >= y) ?? EVS[EVS.length - 1]); });
   evBtn.addEventListener('click', () => { tour(false); if (evMode) close(); else openEvents(); });
 
   // ---------------- many pins: one bubble per taluka while zoomed out ----------------

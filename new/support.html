@@ -454,7 +454,7 @@ document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{try{await naviga
 const f=document.getElementById('sf'),box=f.closest('.sup-form');
 const rules={'d-name':v=>v.trim().length>=2||'Please enter your name',
  'd-email':v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Please enter a valid email address',
- 'd-phone':v=>{const d=v.replace(/\D/g,'');return!d||d.length===10||(d.length===12&&d.startsWith('91'))||'Please enter a 10-digit phone number'},
+ 'd-phone':v=>{const d=v.replace(/\D/g,'');return!d||d.length===10||(d.length===11&&d.startsWith('0'))||(d.length===12&&d.startsWith('91'))||'Please enter a mobile number, or a landline with its STD code'},
  'd-amount':v=>!v.trim()||/^[\d,]+(\.\d{1,2})?$/.test(v.trim())||'Please enter the amount in rupees, like 5000',
  'd-pan':v=>!v.trim()||/^[A-Za-z]{5}\d{4}[A-Za-z]$/.test(v.trim())||'A PAN looks like ABCDE1234F',
  'd-ref':v=>true,'d-msg':v=>true};

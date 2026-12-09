@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Generates the redesigned KFFFDT static site into ./new  (run: python3 build_new.py)."""
-import os, html, json, sys
+import os, html, json, sys, datetime
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "new")
 E = html.escape
 PHONE1, PHONE2, MAIL = "98258 58919", "91065 82919", "kfffdt@gmail.com"
+THIS_YEAR = datetime.date.today().year
 SITE = "https://tejas20002.github.io/kfffdt/new/"   # public address of new/: link previews (WhatsApp, Facebook) need full image links. Change it when the site moves.
 LEGAL_REGS = [("Trust Registration No.", "E-940 Kutch, 28.03.1989"), ("80G Certificate No.", "AAATK 7287 RF 2021401, 28.05.2021"), ("12AA Certificate No.", "AAATK 7287 RE 2021401, 28.05.2021"),
               ("80G(5) renewal", "AAATK7287R25AD02 – valid AY 2027-28 to 2031-32"), ("12AB(1)(b) renewal", "AAATK7287R25AD01 – valid AY 2027-28 to 2031-32"), ("PAN", "AAATK 7287 R"), ("CSR-1 Registration No.", "CSR00000198 / 02.04.2021"), ("NGO Darpan ID", "GJ/2021/0288976"),
@@ -72,7 +73,7 @@ PROGRAMS = {
 ORDER = ["water-conservation", "kutch-jal-mandir-abhiyan", "agriculture-development", "animal-health-care", "decentralized-drinking-water-supply-scheme-project", "natural-disaster-management", "primary-education-for-unreached-community"]
 
 ACT = [
- ("Water conservation", "765", "", [("Storage tanks / check dams","141 nos","509.47"),("Percolation tanks","48 nos","131.90"),("Underground check dams","8 nos","12.19"),("Kutch Jal Mandir Abhiyan, 2012–2025","392 nos","650.05"),("Raising capacity of minor irrigation scheme","1 no","8.45"),("Renovation of storage tanks","6 nos","19.56"),("Cement concrete check dams","16 nos","195.58"),("Recharge tube wells","19 nos","19.20"),("Farm ponds","134 nos","33.50")]),
+ ("Water conservation", "", "", [("Storage tanks / check dams","141 nos","509.47"),("Percolation tanks","48 nos","131.90"),("Underground check dams","8 nos","12.19"),("Kutch Jal Mandir Abhiyan, 2012–2025","389 nos","650.05"),("Raising capacity of minor irrigation scheme","1 no","8.45"),("Renovation of storage tanks","6 nos","19.56"),("Cement concrete check dams","16 nos","195.58"),("Recharge tube wells","19 nos","19.20"),("Farm ponds","134 nos","33.50")]),
  ("Soil & moisture conservation", "", "", [("Contour & staggered trenches","603,739 RMt","29.25"),("Loose boulder check dams","20,788 CMt","21.81"),("Farm bunding","204,150 RMt","41.38")]),
  ("WASMO – village water supply schemes", "", "", [("Villages","37","601.25"),("Drinking water wells","7 nos","4.94"),("Roof top rain water harvesting","9 nos","14.63")]),
  ("Reconstruction of earthquake-affected villages", "", "", [("Temporary shelters","174 nos","13.05"),("Permanent shelters & other infrastructure","1 village","164.35"),("Model housing project","3 nos","12.25")]),
@@ -81,6 +82,7 @@ ACT = [
 # amounts in Rs. lakh; each group's subtotal and the grand total are added up from the rows
 ACT_SUM = {name: round(sum(float(c.replace(",", "")) for _, _, c in items), 2) for name, _, _, items in ACT}
 ACT_TOTAL = round(sum(ACT_SUM.values()), 2)
+ACT_WATER_N = sum(int(q.split()[0].replace(",", "")) for _, q, _ in ACT[0][3] if q.split()[-1] in ("no", "nos"))   # water structures
 lakh = lambda v: "{:,.2f}".format(v)
 FUNDERS = ["Ministry of Rural Development, GoI", "Ministry of Wasteland Development, GoI", "Ministry of Water Resources, GoG", "Castrol India", "UNDP – ABHIYAN", "WASMO", "Aarti Foundation", "Concern India Foundation", "Adani Foundation", "TATA Power CSR", "NDDB", "Agrocel"]
 GALLERY = ["g%02d" % i for i in range(1, 20)]
@@ -832,7 +834,7 @@ def _tl_span(e):
     pts = [(int(y), MON.index(m[:3].lower()) if m and m[:3].lower() in MON else None) for m, y in re.findall(r"(?:([A-Za-z]{3,})\s+)?((?:19|20)\d\d)", e["when"])]
     lead = re.match(r"\s*([A-Za-z]{3,})\s*[–-]", e["when"])                       # "January – June 2022"
     if e.get("since") and pts:
-        n = 2026 - pts[0][0]
+        n = THIS_YEAR - pts[0][0]
         return n, "since %d – ongoing" % pts[0][0], True
     if len(pts) == 2:
         (y1, m1), (y2, m2) = pts
@@ -861,15 +863,16 @@ def timeline_html(entries):
 
 TL_JS = r"""
 (()=>{const w=document.getElementById('timeline');if(!w)return;const chips=[...w.querySelectorAll('.fchips button')],evs=[...w.querySelectorAll('.ev')];
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,EZ='cubic-bezier(.2,.8,.2,1)';let run=null;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,EZ='cubic-bezier(.2,.8,.2,1)';let run=null,fading=[];
 const apply=f=>{let k=0;evs.forEach(e=>{const s=f==='all'||e.dataset.t===f;e.hidden=!s;if(s)e.classList.toggle('alt',k++%2===0)});dispatchEvent(new Event('scroll'))};
 const near=e=>{const r=e.getBoundingClientRect();return r.bottom>-300&&r.top<innerHeight+300};
 chips.forEach(c=>c.onclick=()=>{const f=c.dataset.f;chips.forEach(x=>{x.classList.toggle('on',x===c);x.setAttribute('aria-pressed',x===c?'true':'false')});
- if(RM||!c.animate){apply(f);return}
+ fading.forEach(a=>a.cancel());fading=[];
+ if(RM||!c.animate){run=null;apply(f);return}
  const shown=evs.filter(e=>!e.hidden),keep=shown.filter(e=>f==='all'||e.dataset.t===f),leave=shown.filter(e=>!keep.includes(e)&&near(e));
  const first=new Map(keep.filter(near).map(e=>[e,e.getBoundingClientRect()])),me=run={};
- const outs=leave.map(e=>e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{duration:230,easing:'ease-in',fill:'forwards'}));
- Promise.all(outs.map(a=>a.finished.catch(()=>{}))).then(()=>{if(run!==me)return;apply(f);outs.forEach(a=>a.cancel());
+ const outs=fading=leave.map(e=>e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{duration:230,easing:'ease-in',fill:'forwards'}));
+ Promise.all(outs.map(a=>a.finished.catch(()=>{}))).then(()=>{if(run!==me)return;apply(f);outs.forEach(a=>a.cancel());fading=[];
   first.forEach((r0,e)=>{const r1=e.getBoundingClientRect(),dx=r0.left-r1.left,dy=r0.top-r1.top;if(Math.abs(dx)+Math.abs(dy)>1)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:560,easing:EZ})});
   evs.filter(e=>!e.hidden&&!first.has(e)&&e.classList.contains('in')&&near(e)).forEach((e,i)=>e.animate([{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],{duration:480,delay:140+i*50,easing:EZ,fill:'backwards'}))})})})();
 """
@@ -1062,7 +1065,7 @@ CONTACT_JS = r"""
 (()=>{const f=document.getElementById('cf');if(!f)return;const card=document.querySelector('.cx-card');
 const rules={'your-name':v=>v.trim().length>=2||'Please enter your name',
  'your-email':v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Please enter a valid email address',
- 'your-phone':v=>{const d=v.replace(/\D/g,'');return d.length===10||(d.length===12&&d.startsWith('91'))||'Please enter a 10-digit phone number'},
+ 'your-phone':v=>{const d=v.replace(/\D/g,'');return d.length===10||(d.length===11&&d.startsWith('0'))||(d.length===12&&d.startsWith('91'))||'Please enter a mobile number, or a landline with its STD code'},
  'your-message':v=>true};
 const fields=[...f.querySelectorAll('input,textarea')];
 const check=(el,show)=>{const r=rules[el.name](el.value),ok=r===true,b=el.closest('.fl');b.classList.toggle('ok',ok&&el.value.trim()!=='');if(show||ok)b.classList.toggle('bad',!ok);b.querySelector('.err').textContent=b.classList.contains('bad')?r:'';return ok};
@@ -1286,7 +1289,6 @@ UPDATES = [
 ]
 UPDATES.sort(key=lambda u: u["date"] or "", reverse=True)   # newest first; undated clippings last
 UTYPE = {"story": "Story", "milestone": "Milestone", "event": "Event", "media": "In the media"}
-UPDATES.sort(key=lambda u: u["date"] or "0000", reverse=True)
 
 def ucard(u, cls="ucard reveal", delay=0.0):
     tag = UTYPE[u["type"]] + (" · " + E(u["source"]) if u["type"] == "media" else "")
@@ -1613,7 +1615,7 @@ X3D_CSS = """
 .xe-year{flex:1;min-width:0;accent-color:var(--c)}.xe-out{flex:none;min-width:38px;text-align:right;font:700 .9rem Fraunces,serif;color:color-mix(in srgb,var(--c) 75%,#1d2a1f)}
 .xp-list .yh{margin:8px 2px 2px;font:700 .72rem/1 Inter,sans-serif;letter-spacing:.08em;color:#6b766c;list-style:none}
 .xd-events{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border:0;border-radius:18px;background:rgba(255,255,255,.5);font:600 .82rem Inter,sans-serif;color:var(--ink);cursor:pointer;transition:background .25s}
-.xd-events:hover{background:#fff}.xd-events svg{width:16px;height:16px}.xd-events[aria-pressed=true]{background:#c98a2b;color:#fff}
+.xd-events[hidden]{display:none}.xd-events:hover{background:#fff}.xd-events svg{width:16px;height:16px}.xd-events[aria-pressed=true]{background:#c98a2b;color:#fff}
 .xpin.crowd{gap:0;padding:4px}.xpin.crowd span,.xpin.crowd em{display:none}
 .xpin.pop{animation:xpop .6s cubic-bezier(.2,.8,.2,1.35) var(--d,0s) both}@keyframes xpop{from{opacity:0;scale:.3}}
 .xpin.off{opacity:0;pointer-events:none}
@@ -1627,7 +1629,7 @@ X3D_CSS = """
 .xp-kick{font-weight:700;font-size:.74rem;letter-spacing:.13em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 70%,#1d2a1f)}
 .xp-back{display:none;align-items:center;gap:6px;max-width:62%;border:0;background:rgba(255,255,255,.65);border-radius:99px;padding:7px 13px 7px 9px;font:600 .8rem Inter,sans-serif;color:color-mix(in srgb,var(--c) 70%,#1d2a1f);cursor:pointer}
 .xp-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xp-back svg{width:15px;height:15px;flex:none}.xp-back:hover{background:#fff}
-.xpanel.item .xp-back{display:inline-flex}.xpanel.item .xp-kick{display:none}
+.xpanel.item .xp-back,.xpanel.place.from .xp-back{display:inline-flex}.xpanel.item .xp-kick,.xpanel.place.from .xp-kick{display:none}
 .xp-count{margin-left:auto;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .xp-x{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.07);font-size:1.3rem;line-height:1;cursor:pointer;color:var(--ink)}.xp-x:hover{background:rgba(0,0,0,.13)}
 .xp-title{position:relative;font:700 1.6rem/1.15 Fraunces,serif;margin:10px 0 12px;color:var(--ink)}
@@ -1751,8 +1753,7 @@ def _when_key(it):
         d, mon, y = m.groups()
         mi = MON.index(mon[:3].lower()) + 1 if mon and mon[:3].lower() in MON else 0
         yr, dk = int(y), int(y) * 10000 + mi * 100 + (int(d) if d and mi else 0)
-    n = re.match(r"(\d+) tanks", it["text"])
-    return dict(yr=yr, dk=dk, tanks=(int(n.group(1)) if n else 1) if "jal" in it["program"] else 0)
+    return dict(yr=yr, dk=dk, tanks=it.get("tanks", 0))
 
 
 def _pin_place(it):
@@ -1880,7 +1881,7 @@ document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{try{await naviga
 const f=document.getElementById('sf'),box=f.closest('.sup-form');
 const rules={'d-name':v=>v.trim().length>=2||'Please enter your name',
  'd-email':v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Please enter a valid email address',
- 'd-phone':v=>{const d=v.replace(/\D/g,'');return!d||d.length===10||(d.length===12&&d.startsWith('91'))||'Please enter a 10-digit phone number'},
+ 'd-phone':v=>{const d=v.replace(/\D/g,'');return!d||d.length===10||(d.length===11&&d.startsWith('0'))||(d.length===12&&d.startsWith('91'))||'Please enter a mobile number, or a landline with its STD code'},
  'd-amount':v=>!v.trim()||/^[\d,]+(\.\d{1,2})?$/.test(v.trim())||'Please enter the amount in rupees, like 5000',
  'd-pan':v=>!v.trim()||/^[A-Za-z]{5}\d{4}[A-Za-z]$/.test(v.trim())||'A PAN looks like ABCDE1234F',
  'd-ref':v=>true,'d-msg':v=>true};
@@ -1958,7 +1959,15 @@ def share_pages():
         return img and os.path.getsize(os.path.join(OUT, img)) < 400_000
     pages = [(d["id"], d["id"], "%s: %s" % (d["kick"], d["title"]), d["text"], "img/explore-poster.jpg") for d in X3D]
     pages += [(it["id"], "%s/%s" % (it["program"][0], it["id"]), it["title"], "%s – %s" % (_place(it), it["text"]), it["img"] if img_ok(it["img"]) else "img/explore-poster.jpg") for it in X3D_ITEMS]
+    # a link shared once keeps working: an ID that is gone (renamed or removed row) still opens the 3D map.
+    # data-src/published-ids.txt remembers every ID ever published.
+    known = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data-src", "published-ids.txt")
+    ever = set(open(known).read().split()) if os.path.exists(known) else set()
+    now = {pid for pid, *_ in pages}
+    pages += [(pid, "", "Explore Kutch in 3D", "The 3D map of Kutch Fodder Fruit & Forest Development Trust's work.", "img/explore-poster.jpg") for pid in sorted(ever - now)]
+    open(known, "w").write("\n".join(sorted(ever | now)) + "\n")
     for pid, target, title, desc, img in pages:
+        target = target and "#" + target
         os.makedirs(os.path.join(root, pid))
         open(os.path.join(root, pid, "index.html"), "w", encoding="utf8").write(
             f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -1967,9 +1976,9 @@ def share_pages():
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="Kutch Fodder Fruit &amp; Forest Development Trust">'
             f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{SITE}map/{pid}/">'
             f'<meta property="og:image" content="{SITE}{img}"><meta name="twitter:card" content="summary_large_image">'
-            f"<script>location.replace('../../explore.html'+location.search+'#{target}')</script>"
+            f"<script>location.replace('../../explore.html'+location.search+'{target}')</script>"
             '<style>body{font:17px/1.6 Inter,system-ui,sans-serif;margin:0;display:grid;place-content:center;min-height:100vh;background:#f7f1e3;color:#1d2a1f;text-align:center}a{color:#2e5b3b;font-weight:600}</style></head>'
-            f'<body><p>Opening the 3D map of Kutch…<br><a href="../../explore.html#{target}">{E(title)} →</a></p></body></html>')
+            f'<body><p>Opening the 3D map of Kutch…<br><a href="../../explore.html{target}">{E(title)} →</a></p></body></html>')
     return len(pages)
 
 
@@ -1995,7 +2004,7 @@ def build():
 <a class="stat" href="about.html"><b data-count="250" data-suffix="+">0</b><span>villages reached</span><i class="go">Where we work →</i></a>
 <a class="stat" href="p-kutch-jal-mandir-abhiyan.html"><b data-count="392">0</b><span>Jal Mandir tanks revived</span><i class="go">See the project →</i></a>
 <a class="stat" href="activities.html"><b data-count="{round(ACT_TOTAL):d}" data-suffix=" lacs">0</b><span>rupees invested in field works</span><i class="go">Our impact →</i></a>
-<a class="stat" href="about.html"><b data-count="37">0</b><span>years of service (est. 1989)</span><i class="go">Our story →</i></a></div></div>
+<a class="stat" href="about.html"><b data-count="{THIS_YEAR - 1989}">0</b><span>years of service (est. 1989)</span><i class="go">Our story →</i></a></div></div>
 <section><div class="wrap split"><div class="reveal"><div class="kick">About the Trust</div><h2>Rooted in Kutch, led by the community</h2>
 <p>Founded on 28 March 1989 at Kothara, Abdasa, the Trust began with a simple observation: as trees disappeared, rainfall fell and famine became common. We work to restore that balance – with villagers, not for them.</p>
 <div class="mv"><div><h3>Our mission</h3>Self-reliant rural communities able to undertake the overall management of natural resources.</div><div><h3>Our vision</h3>Community-centric sustainable development, easily managed by the community for their well-being.</div></div>
@@ -2005,9 +2014,9 @@ def build():
 <section><div class="wrap"><div class="sh reveal"><div><div class="kick">What we do</div><h2 style="margin:0">Our programs</h2></div><a class="more" href="projects.html">All programs →</a></div><div class="grid g3">{prog_cards(ORDER)}</div></div></section>
 {X3D_TEASER}
 <section class="alt-bg"><div class="wrap"><div class="sh reveal"><div><div class="kick">Results</div><h2 style="margin:0">Our impact since 1998</h2></div><a class="more" href="activities.html">Full activity report →</a></div>
-<div class="grid g3"><a class="stat reveal" href="activities.html"><b data-count="{ACT_SUM['Water conservation']}" data-dec="2">0</b><span>Rs. lacs · water conservation · 765 structures</span><i class="go">View details →</i></a>
-<a class="stat reveal" href="activities.html"><b data-count="620.82" data-dec="2">0</b><span>Rs. lacs · WASMO village water schemes · 37 villages</span><i class="go">View details →</i></a>
-<a class="stat reveal" href="activities.html"><b data-count="320.43" data-dec="2">0</b><span>Rs. lacs · agriculture &amp; fodder · 1,400+ farmers</span><i class="go">View details →</i></a></div></div></section>
+<div class="grid g3"><a class="stat reveal" href="activities.html"><b data-count="{ACT_SUM['Water conservation']}" data-dec="2">0</b><span>Rs. lacs · water conservation · {ACT_WATER_N} structures</span><i class="go">View details →</i></a>
+<a class="stat reveal" href="activities.html"><b data-count="{ACT_SUM['WASMO – village water supply schemes']}" data-dec="2">0</b><span>Rs. lacs · WASMO village water schemes · 37 villages</span><i class="go">View details →</i></a>
+<a class="stat reveal" href="activities.html"><b data-count="{ACT_SUM['Agriculture & fodder development']}" data-dec="2">0</b><span>Rs. lacs · agriculture &amp; fodder · 1,400+ farmers</span><i class="go">View details →</i></a></div></div></section>
 {updates_home()}
 <section class="dark"><div class="wrap"><div class="sh reveal"><div><div class="kick">Gallery</div><h2 style="margin:0">Faces and places from the field</h2><p style="margin:.6em 0 0;opacity:.8;max-width:520px">Villagers, tanks, farms and herds – the people and places behind the numbers.</p></div><a class="more" href="gallery.html">Open gallery →</a></div>
 {MOSAIC}</div></section>
@@ -2066,6 +2075,7 @@ def build():
     # ACTIVITIES
     rows = ""
     for name, qty, _, items in ACT:
+        qty = str(ACT_WATER_N) if name == "Water conservation" else qty
         rows += f'<tr class="sub"><td colspan="2">{E(name)}</td><td class="n">{E(qty)}</td><td class="n">{lakh(ACT_SUM[name])}</td></tr>'
         rows += "".join(f'<tr><td>{E(a)}</td><td></td><td class="n">{E(b)}</td><td class="n">{E(c)}</td></tr>' for a, b, c in items)
     rows += f'<tr class="sub"><td colspan="3">TOTAL (Rs. in lacs)</td><td class="n">{lakh(ACT_TOTAL)}</td></tr>'
@@ -2077,7 +2087,7 @@ def build():
              '<div class="pfig g4">' + "".join(f'<div class="stat reveal"><b>{E(n)}</b><span>{E(l)}</span></div>' for n, l in glance) + '</div><p class="psrc">Source: KFFFDT brochure 2026.</p></div></section>'
              f'<section><div class="wrap"><div class="sh reveal"><div><div class="kick">Kutch Jal Mandir Abhiyan</div><h2 style="margin:0">Season by season, 2012 – 2025</h2></div><a class="more" href="p-kutch-jal-mandir-abhiyan.html">The project →</a></div>{jm}'
              '<p class="psrc">Source: Jal Mandir records. Villagers paid 45% of the total – in tractors, labour and cash.</p></div></section>')
-    act = hero_page("Our impact since 1998", "Activities implemented with the support of government agencies, CSR partners and foundations.") + f"""<section><div class="wrap"><div class="stats" style="margin-top:0"><div class="stat"><b data-count="{W_}" data-dec="2">0</b><span>Rs. lacs · water conservation</span></div><div class="stat"><b data-count="620.82" data-dec="2">0</b><span>Rs. lacs · WASMO schemes</span></div><div class="stat"><b data-count="320.43" data-dec="2">0</b><span>Rs. lacs · agriculture &amp; fodder</span></div><div class="stat"><b data-count="2041.45" data-dec="2">0</b><span>Rs. lacs · total</span></div></div>
+    act = hero_page("Our impact since 1998", "Activities implemented with the support of government agencies, CSR partners and foundations.") + f"""<section><div class="wrap"><div class="stats" style="margin-top:0"><div class="stat"><b data-count="{W_}" data-dec="2">0</b><span>Rs. lacs · water conservation</span></div><div class="stat"><b data-count="{ACT_SUM['WASMO – village water supply schemes']}" data-dec="2">0</b><span>Rs. lacs · WASMO schemes</span></div><div class="stat"><b data-count="{ACT_SUM['Agriculture & fodder development']}" data-dec="2">0</b><span>Rs. lacs · agriculture &amp; fodder</span></div><div class="stat"><b data-count="{ACT_TOTAL}" data-dec="2">0</b><span>Rs. lacs · total</span></div></div>
 <div class="tw"><table><thead><tr><th>Activity</th><th></th><th class="n">Quantity</th><th class="n">Amount (Rs. lacs)</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p style="color:var(--muted)">Supporting projects &amp; agencies include Watershed Project, WASMO, Drought Proofing Project, UNDP–ABHIYAN, Sujalam Suflam Yojna, Kutch Jal Mandir Abhiyan and CSR projects.</p></div></section>""" + extra
     W("activities.html", page("activities.html", "Impact", act))

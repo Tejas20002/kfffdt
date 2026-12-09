@@ -6,6 +6,8 @@
 # It then runs every 3 hours, or at once from Actions → "Update map from Google Sheet" → Run workflow.
 # Rows with a problem are left off the map and listed in the run's summary; the run is then marked as failed
 # so GitHub emails a notice. The rest of the sheet is still published.
+# GitHub switches off scheduled workflows after 60 days without repository activity; the last step re-enables this
+# one on every scheduled run so a quiet sheet does not stop the updates.
 name: Update map from Google Sheet
 
 on:
@@ -16,6 +18,7 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write
 
 concurrency:
   group: update-projects
@@ -50,13 +53,25 @@ jobs:
       - name: Publish the changes
         env:
           GH_TOKEN: ${{ github.token }}
+          SHEET: ${{ vars.PROJECTS_SHEET }}
         run: |
-          git add -A data-src/projects.csv new
-          if git diff --cached --quiet; then echo "Nothing changed on the map."; exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Map: update projects from the Google Sheet"
-          git push
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || true
+          publish() {
+            git add -A data-src/projects.csv data-src/published-ids.txt new
+            if git diff --cached --quiet; then echo "Nothing changed on the map."; return 0; fi
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Map: update projects from the Google Sheet" && git push
+          }
+          # if main moved while this ran (someone pushed), start again on top of it: sync and rebuild, then push
+          for attempt in 1 2 3; do
+            if publish; then
+              gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || true
+              exit 0
+            fi
+            echo "main changed during the run – rebuilding on top of it (attempt $attempt)"
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 -I data-src/projects_sheet.py "$SHEET" > /dev/null && python3 build_new.py > /dev/null
+          done
+          exit 1
 
       - name: Report rows left off the map
         if: always()
@@ -69,3 +84,9 @@ jobs:
             echo "::error::Some rows of the sheet were left off the map or their photo failed – see the summary."
             exit 1
           fi
+
+      - name: Keep the schedule switched on
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-projects.yml/enable" > /dev/null || true

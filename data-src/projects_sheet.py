@@ -23,7 +23,7 @@ COLUMNS = [
     ("show", "Show on map"), ("title", "Title"), ("short", "Pin label"), ("type", "Type"), ("program", "Programs"),
     ("place", "Village or place"), ("taluka", "Taluka"), ("text", "Description"), ("img", "Photo"), ("img_alt", "Photo description"),
     ("when", "Date"), ("month", "Month"), ("link", "Link"), ("link_label", "Link text"),
-    ("lat", "Latitude"), ("lon", "Longitude"), ("approx", "Approximate location"), ("boundary", "Outline"), ("id", "ID"),
+    ("lat", "Latitude"), ("lon", "Longitude"), ("approx", "Approximate location"), ("boundary", "Outline"), ("tanks", "Tanks"), ("id", "ID"),
 ]
 REQUIRED = ("title", "type", "program", "place")
 TYPES = {"project": "project", "event": "event", "centre": "centre", "center": "centre"}
@@ -197,12 +197,18 @@ def load(programs, path=CSV_PATH):
             if not taluka:
                 taluka = geo.T[geo.V[hits[0]]["t"]]["n"]
 
-        iid = r.get("id", "") or slug(title)
+        iid = r.get("id", "")
+        if not iid:   # made from the title; it would change with the title, so ask for it to be kept in the ID column
+            iid = slug(title) or "item-" + hashlib.sha1(title.encode()).hexdigest()[:8]
+            note('no ID – using "%s". Copy it into the ID column so shared links keep working if the title changes' % iid)
         if not re.fullmatch(r"[a-z0-9-]+", iid):
             err('ID "%s" may only use lower-case letters, digits and -' % iid); continue
         if iid in ids or iid in {p["id"] for p in programs}:
             err('ID "%s" is already used by %s – give this row its own ID' % (iid, "row %d" % ids[iid] if iid in ids else "a program")); continue
 
+        tk = r.get("tanks", "").strip()
+        if tk and not tk.isdigit():
+            note('Tanks "%s" is not a whole number – left out' % tk); tk = ""
         m = r.get("month", "").strip().lower()
         month = int(m) if m.isdigit() and 1 <= int(m) <= 12 else next((k + 1 for k, M in enumerate(MONTHS) if m and (m == M or m == M[:3])), 0)
         if m and not month:
@@ -228,7 +234,7 @@ def load(programs, path=CSV_PATH):
         items.append(dict(id=iid, program=progs, type=typ, short=r.get("short", "") or (title if len(title) <= 24 else place),
                           title=title, place=place, taluka=taluka, lat=lat, lon=lon, approx=r.get("approx", "").lower() in ("yes", "y", "true", "1", "x"),
                           when=r.get("when", ""), month=month, text=r.get("text", ""), img=img, img_alt=(r.get("img_alt", "") or title) if img else "",
-                          link=link, link_label=(r.get("link_label", "") or "Read more") if link else "", boundary=outline(r.get("boundary", "")), row=n))
+                          link=link, link_label=(r.get("link_label", "") or "Read more") if link else "", boundary=outline(r.get("boundary", "")), tanks=int(tk or 0), row=n))
 
     # each item's real outline: {"v": village index}, {"t": taluka index} or None
     for it in items:
@@ -272,10 +278,10 @@ def sheet_csv_url(u):
         return u.strip()
     qs = urllib.parse.parse_qs(p.query)
     gid = (qs.get("gid") or [None])[0] or (re.search(r"gid=(\d+)", p.fragment) or [None, None])[1]
-    m = re.match(r"/spreadsheets/d/e/([\w-]+)", p.path)
+    m = re.search(r"/spreadsheets/(?:u/\d+/)?d/e/([\w-]+)", p.path)
     if m:                                                            # published to the web
         return "https://docs.google.com/spreadsheets/d/e/%s/pub?output=csv%s" % (m.group(1), "&single=true&gid=" + gid if gid else "")
-    m = re.match(r"/spreadsheets/d/([\w-]+)", p.path)
+    m = re.search(r"/spreadsheets/(?:u/\d+/)?d/([\w-]+)", p.path)
     return "https://docs.google.com/spreadsheets/d/%s/export?format=csv%s" % (m.group(1), "&gid=" + gid if gid else "") if m else u.strip()
 
 
@@ -302,7 +308,14 @@ def save_photo(data, dest):
     Image.MAX_IMAGE_PIXELS = 60_000_000
     im = Image.open(io.BytesIO(data))
     im.load()
-    im = ImageOps.exif_transpose(im).convert("RGB")
+    im = ImageOps.exif_transpose(im)
+    if im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info):
+        im = im.convert("RGBA")
+        bg = Image.new("RGB", im.size, (255, 253, 248))
+        bg.paste(im, mask=im.getchannel("A"))
+        im = bg
+    else:
+        im = im.convert("RGB")
     im.thumbnail((1280, 1280))
     tmp = dest + ".part"
     im.save(tmp, "JPEG", quality=80, optimize=True, progressive=True)

@@ -32,7 +32,7 @@ For a plain-language summary of everything built so far (and the open questions 
 | Name | What it holds |
 |---|---|
 | `PROGRAMS`, `ORDER` | Program pages `p-*.html`: intro, `figures` (key numbers at the top, with `figures_src`), `bullets`, `sections`, `note`, tables |
-| `ACT` | The Impact page table. Group subtotals and the grand total are added up from the rows – only edit the rows |
+| `ACT` | The Impact page table. Group subtotals, the grand total, the water-structure count and the stats above the table (and on Home) are all worked out from the rows – only edit the rows |
 | `TIMELINE` | The timeline (About page, and `key=True` entries on Home) – see below |
 | `UPDATES` | News posts (`updates.html`, one `u-<slug>.html` each) – see below |
 | `X3D`, `X3D_MONTHS` | The 3D map's 10 programs (pin, panel figures, text) and the month-by-month season notes |
@@ -105,7 +105,8 @@ The projects, events and centres on the 3D map live in a Google Sheet that the T
 | Latitude, Longitude | Optional exact position (from Google Maps: right-click → copy the numbers) |
 | Approximate location | `yes` if the position is only roughly known |
 | Outline | Empty = the village outline at the pin; a Census village name to pick another; `taluka` = the whole taluka; `none` |
-| ID | Leave empty on a new row (made from the title). Once a row is on the map, don't change its ID – shared links use it |
+| Tanks | Jal Mandir rows only: how many tanks the row stands for (a whole number). The map's taluka bubbles add these up |
+| ID | Leave empty on a new row: the build makes one and the run's summary says which – copy it into this column so links keep working if the title changes. Once a row is on the map, don't change its ID |
 
 The sheet now has 177 rows: the original 27; 21 projects and events from the Trust's 2026 brochure, notes and press
 clippings; and one row per village with a Jal Mandir tank from 2022 onwards (129 villages, 235 tanks), built from the
@@ -114,6 +115,12 @@ need a Latitude/Longitude to appear.
 
 A row with a problem (unknown program or taluka, a village name that isn't on the Census map, …) is left off and
 listed in the run's summary, and the run is marked failed so GitHub sends an email; the other rows still publish.
+Notes (a made-up ID to copy into the sheet, a photo that could not be used) are listed too but don't fail the run.
+
+Shared links keep working: `data-src/published-ids.txt` remembers every ID ever published, and an ID that has gone
+(row renamed or removed) still gets a page under `new/map/` that opens the 3D map. The workflow re-enables itself on
+each scheduled run, so GitHub's 60-day inactivity rule does not switch it off, and if `main` moves during a run it
+rebuilds on top of the new `main` before pushing.
 
 By hand: `python3 -I data-src/projects_sheet.py "<sheet link>"` (needs `pip install pillow` for photos), then
 `python3 build_new.py`, which prints any rows it left off.

@@ -573,7 +573,8 @@ async function init() {
       }
     }
     tip.classList.toggle('show', i >= 0); tip.classList.toggle('tap', !!tap && i >= 0);
-    cv.style.cursor = i >= 0 && !tap ? 'pointer' : '';
+    cv.dataset.cur = i >= 0 && !tap ? 'Open' : 'Drag';   // the site's water-drop pointer shows this beside it
+    if (!document.documentElement.classList.contains('has-cur')) cv.style.cursor = i >= 0 && !tap ? 'pointer' : '';
     if (i >= 0) {   // beside the pointer, kept inside the view
       const rc = stage.getBoundingClientRect(), x = Math.min(cx - rc.left + 14, rc.width - tip.offsetWidth - 8), y = Math.min(cy - rc.top + 16, rc.height - tip.offsetHeight - 8);
       tip.style.transform = `translate3d(${Math.round(Math.max(8, x))}px,${Math.round(y)}px,0)`;
@@ -584,6 +585,7 @@ async function init() {
   let selLine = null;
   function setSel(rings) { if (selLine) { scene.remove(selLine); selLine.geometry.dispose(); selLine = null; } if (rings) selLine = lineMesh(rings.map(r => drapeRing(r, .3)), selMat, 6); }
   let downAt = null;
+  cv.dataset.cur = 'Drag';
   cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hoverEv = e; });
   cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hoverEv = null; setHover(-1); } });   // a finger "leaves" as it lifts: keep the tapped name
   cv.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, t: performance.now(), pop: !menu.hidden || !sList.hidden }; });

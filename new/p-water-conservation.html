@@ -169,15 +169,15 @@ canvas.rain{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-e
 .grass i{position:absolute;bottom:0;left:var(--x);width:9px;height:var(--h);background:linear-gradient(0deg,#2e5b3b,var(--g));clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:50% 100%;animation:sway var(--t) ease-in-out infinite alternate;animation-delay:var(--d);animation-play-state:paused}
 .slide.on .grass i{animation-play-state:running}
 @keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
-/* 5 · sun rays + glow */
-.fx-sun{right:-28vw;top:-48vw;width:92vw;height:92vw;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,128,.32) 0 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 68%);mask-image:radial-gradient(circle,#000 8%,transparent 68%);animation:spin 80s linear infinite}
-.fx-glow{right:-12vw;top:-12vw;width:44vw;height:44vw;border-radius:50%;background:radial-gradient(circle,rgba(255,224,150,.6),transparent 66%);animation:pulse 5s ease-in-out infinite alternate}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{from{transform:scale(.88);opacity:.65}to{transform:scale(1.15);opacity:1}}
+/* 5 · villages connecting: a left shade for the text, and a canvas where village dots light up and join (JS below) */
+.fx-shade{inset:0;background:linear-gradient(90deg,rgba(10,25,14,.5),rgba(10,25,14,0) 60%)}
+canvas.net{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
 /* controls */
 .hctl{position:absolute;z-index:6;right:max(20px,calc((100% - 1180px)/2 + 20px));bottom:98px;display:flex;align-items:center;gap:12px}
 .hctl button{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(6px);width:44px;height:44px;border-radius:50%;font-size:1.4rem;line-height:1;cursor:pointer;transition:.2s}.hctl button:hover{background:#fff;color:var(--green)}
 .hctl .dts{display:flex;gap:7px}.hctl .dts button{width:11px;height:11px;padding:0;background:rgba(255,255,255,.4);border-color:transparent;transition:width .35s,background .35s;border-radius:99px}.hctl .dts button.on{width:34px;background:var(--ochre)}
-@media(max-width:900px){.hctl{right:16px;bottom:86px}.hctl button:not(.dts button){width:38px;height:38px}.grass{height:140px}}
+@media(max-width:900px){.hctl{right:16px;bottom:86px}.hctl button:not(.dts button){width:38px;height:38px}.grass{height:140px}.slide .wrap{padding-bottom:144px}}
 /* --- rain section: options, end states, 365-day strip --- */
 @keyframes drain{50%{transform:translateY(22%) rotate(-45deg) scale(.8)}100%{transform:rotate(-45deg);opacity:.15}}
 @keyframes keepit{to{background:var(--green2);transform:scale(1.18) rotate(-45deg)}}
@@ -417,18 +417,22 @@ a.stat{display:block;color:inherit;transition:.25s}a.stat:hover{transform:transl
 .sh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}.sh .more{white-space:nowrap}
 .strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.strip a{aspect-ratio:1;overflow:hidden;border-radius:14px;display:block}.strip img{width:100%;height:100%;object-fit:cover;transition:.45s}.strip a:hover img{transform:scale(1.1)}
 @media(max-width:900px){.strip{grid-template-columns:repeat(3,1fr)}#bd{grid-template-columns:1fr 1fr!important}}
-/* --- water-drop cursor (fine pointers only; enabled by JS via html.has-cur) --- */
-html.has-cur,html.has-cur a,html.has-cur button,html.has-cur label,html.has-cur .lb{cursor:none}
+/* --- water-drop pointer with action labels (mouse only; switched on by JS via html.has-cur) --- */
+html.has-cur,html.has-cur a,html.has-cur button,html.has-cur label,html.has-cur summary,html.has-cur select,html.has-cur canvas,html.has-cur .lb{cursor:none}
 html.has-cur input,html.has-cur textarea{cursor:text}
-.cur-dot,.cur-ring,.cur-trail,.cur-ripple{position:fixed;left:0;top:0;pointer-events:none;border-radius:50%}
-.cur-dot{width:9px;height:9px;background:var(--ochre);z-index:10001;transform:translate(-50%,-50%);transition:opacity .2s,width .2s,height .2s}
-.cur-ring{width:40px;height:40px;border:2px solid #fff;mix-blend-mode:difference;z-index:10000;transform:translate(-50%,-50%);transition:width .28s,height .28s,background .28s,opacity .2s}
-.cur-ring.link{width:68px;height:68px;background:rgba(255,255,255,.9)}
-.cur-ring.down{width:26px;height:26px}.cur-dot.link{width:0;height:0}
-.cur-ring.hide,.cur-dot.hide{opacity:0}
-.cur-trail{width:12px;height:12px;background:rgba(95,168,211,.55);z-index:9990;animation:tr .8s ease-out forwards}
+.cur-drop,.cur-lab,.cur-trail,.cur-ripple,.cur-splash{position:fixed;left:0;top:0;pointer-events:none}
+.cur-drop{z-index:10002;width:24px;height:30px;transition:opacity .2s;will-change:transform}.cur-drop.cur-hide{opacity:0}
+.cur-drop svg{display:block;width:24px;height:30px;overflow:visible;transform:rotate(-28deg);transform-origin:12px 1.5px;filter:drop-shadow(0 2px 3px rgba(20,60,90,.35));transition:transform .28s cubic-bezier(.2,.8,.2,1.4)}
+.cur-drop.link svg{transform:rotate(-28deg) scale(1.38)}.cur-drop.down svg{transform:rotate(-28deg) scale(.8,.9)}
+.cur-drop .arr{opacity:0;transform:rotate(28deg);transform-origin:12px 19px;transition:opacity .2s}.cur-drop.link .arr{opacity:1}
+.cur-lab{z-index:10001;margin:20px 0 0 18px;will-change:transform}.cur-lab.l{margin-left:-80px}
+.cur-lab i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:rgba(46,91,59,.93);border:1.5px solid rgba(255,255,255,.7);color:#fff;font:600 .74rem/1.1 Inter,sans-serif;font-style:normal;letter-spacing:.02em;text-align:center;box-shadow:0 12px 26px -12px rgba(0,0,0,.5);transform:scale(0);opacity:0;transition:transform .32s cubic-bezier(.2,.8,.2,1.35),opacity .2s}
+.cur-lab.on i{transform:scale(1);opacity:1}
+.cur-splash{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#5fa8d3;z-index:9996;animation:spl .55s ease-out forwards}
+@keyframes spl{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.cur-trail{width:7px;height:7px;border-radius:50%;background:rgba(95,168,211,.5);z-index:9990;animation:tr .8s ease-out forwards}
 @keyframes tr{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,calc(-50% + 22px)) scale(0);opacity:0}}
-.cur-ripple{width:110px;height:110px;border:2px solid #5fa8d3;z-index:9995;animation:rp .85s ease-out forwards}
+.cur-ripple{width:70px;height:70px;border-radius:50%;border:2px solid #5fa8d3;z-index:9995;animation:rp .7s ease-out forwards}
 @keyframes rp{from{transform:translate(-50%,-50%) scale(.1);opacity:1}to{transform:translate(-50%,-50%) scale(1);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.hero h1 span,.hero .kick,.hero p,.hero .btn{opacity:1!important;transform:none!important}.in .dots i.sea{transform:rotate(-45deg);opacity:.25}.tank .water{transform:none}.sprout path{stroke-dashoffset:0}}
 @media(max-width:900px){.g3,.g2,.split,.mv,.fg{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.gal{columns:2}
@@ -465,6 +469,58 @@ const loop=()=>{requestAnimationFrame(loop);if(!on||!cv.closest('.slide.on'))ret
  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.2;
  dr=dr.filter(d=>{d.y+=d.v;c.beginPath();c.moveTo(d.x,d.y-16);c.lineTo(d.x,d.y);c.stroke();if(d.y>=d.y1){rip.push({x:d.x,y:d.y1,r:1});return false}return true});
  rip=rip.filter(r=>{r.r+=.7;const a=1-r.r/60;if(a<=0)return false;c.strokeStyle='rgba(255,255,255,'+(a*.55)+')';c.beginPath();c.ellipse(r.x,r.y,r.r,r.r*.32,0,0,7);c.stroke();return true})};loop()})();
+/* hero slide 5: villages light up one by one, spreading out from the middle of the gathering, and join into one network.
+   Dots keep clear of the headline, text, buttons and slider controls. Once built, small lights travel along the links. */
+(()=>{const cv=document.querySelector('canvas.net');if(!cv)return;
+const sl=cv.closest('.slide'),hero=cv.closest('.hero'),c=cv.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const D=.35,BUILD=3;   // start delay and build time, seconds
+let W=0,H=0,R=1,N=[],E=[],P=[],t0=0,was=false,vis=true,end=0,nextP=0;
+const off=e=>{let x=0,y=0,n=e;while(n&&n!==sl){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return[x,y,e.offsetWidth,e.offsetHeight]};
+const busy=()=>{const o=sl.getBoundingClientRect(),b=[];
+ sl.querySelectorAll('h1 span,.btn').forEach(e=>b.push(off(e)));   // offsets: the words start shifted while they rise in
+ sl.querySelectorAll('.kick,.wrap>p').forEach(e=>{const r=document.createRange();r.selectNodeContents(e);for(const q of r.getClientRects())b.push([q.left-o.left,q.top-o.top,q.width,q.height])});
+ const k=hero.querySelector('.hctl');if(k){const q=k.getBoundingClientRect();b.push([q.left-o.left,q.top-o.top,q.width,q.height])}
+ return b};
+const lay=()=>{R=Math.min(devicePixelRatio||1,2);W=cv.offsetWidth;H=cv.offsetHeight;cv.width=W*R;cv.height=H*R;N=[];E=[];P=[];end=0;if(!W||!H)return;
+ const G=W<700?100:185,b=busy(),pad=24,bot=H-(W<700?70:96);let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+ const inBox=(x,y,m)=>b.some(([bx,by,bw,bh])=>x>bx-m&&x<bx+bw+m&&y>by-m&&y<by+bh+m);
+ for(let r=0,y=G*.4;y<bot;r++,y+=G*.8)for(let x=r%2?G*.95:G*.45;x<W;x+=G){const p={x:x+(rnd()-.5)*G*.6,y:y+(rnd()-.5)*G*.5};
+  if(p.x<12||p.x>W-12||p.y<12||p.y>bot||inBox(p.x,p.y,pad))continue;N.push(p)}
+ if(N.length<2)return;
+ const d=(a,q)=>Math.hypot(a.x-q.x,a.y-q.y),o={x:W*.62,y:H*.3};
+ // a link may not cross the text and may not be very long
+ const ok=(p,q)=>{const l=d(p,q);if(l>G*1.8)return false;for(let k=1,m=Math.ceil(l/8);k<m;k++)if(inBox(p.x+(q.x-p.x)*k/m,p.y+(q.y-p.y)*k/m,pad*.5))return false;return true};
+ const OK=N.map((p,i)=>N.map((q,j)=>i<j&&ok(p,q))),can=(i,j)=>i<j?OK[i][j]:OK[j][i];
+ let si=0;N.forEach((p,i)=>{if(d(p,o)<d(N[si],o))si=i});N[si].seed=1;N[si].at=0;
+ const inT=[si],has=new Set(inT);   // grow a tree from the first village, always taking the nearest one it can reach
+ for(;;){let best=null;for(const i of inT)N.forEach((q,j)=>{if(has.has(j)||!can(i,j))return;const l=d(N[i],q);if(!best||l<best[2])best=[i,j,l]});
+  if(!best)break;const[i,j,l]=best;N[j].at=N[i].at+l;E.push({a:i,b:j});inT.push(j);has.add(j)}
+ N=N.map((n,i)=>has.has(i)?n:null);   // villages the tree can't reach stay dark
+ const sp=BUILD/(Math.max(...inT.map(i=>N[i].at))||1);inT.forEach(i=>N[i].at*=sp);E.forEach(e=>{e.s=N[e.a].at;e.e=N[e.b].at});
+ const key=(a,q)=>a<q?a+'-'+q:q+'-'+a,seen=new Set(E.map(e=>key(e.a,e.b)));   // a few extra links, so it reads as a mesh
+ inT.forEach((i,z)=>{if(z%2)return;const n=N[i];let j=-1,l=1e9;inT.forEach(k=>{if(k===i||seen.has(key(i,k))||!can(i,k))return;const m=d(n,N[k]);if(m<l){l=m;j=k}});
+  if(j<0||l>G*1.25)return;seen.add(key(i,j));const a=n.at<N[j].at?i:j,s0=Math.max(n.at,N[j].at)+.15;E.push({a,b:a===i?j:i,s:s0,e:s0+.45})});
+ E.forEach(e=>{e.a=N[e.a];e.b=N[e.b];e.l=d(e.a,e.b)});N=N.filter(Boolean);end=E.length?Math.max(...E.map(e=>e.e))+.3:0};
+const dot=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+const fade=y=>Math.max(.35,Math.min(1,1.3-y/H*1.2));   // brightest in the sky, softer over the people
+const draw=t=>{c.setTransform(R,0,0,R,0,0);c.clearRect(0,0,W,H);c.lineCap='round';const u=t-D;
+ for(const e of E){const k=Math.min(1,(u-e.s)/(e.e-e.s));if(k<=0)continue;const A=e.a,B=e.b,x=A.x+(B.x-A.x)*k,y=A.y+(B.y-A.y)*k;
+  c.globalAlpha=fade((A.y+B.y)/2);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(x,y);c.strokeStyle='rgba(12,30,18,.22)';c.lineWidth=3;c.stroke();c.strokeStyle='rgba(255,226,160,.72)';c.lineWidth=1.2;c.stroke();
+  if(k<1)dot(x,y,2.6,'#fff6dc')}
+ for(const p of P){const k=(t-p.s)*150/p.e.l,A=p.f?p.e.a:p.e.b,B=p.f?p.e.b:p.e.a,x=A.x+(B.x-A.x)*k,y=A.y+(B.y-A.y)*k;c.globalAlpha=fade(y);dot(x,y,7,'rgba(255,236,180,.3)');dot(x,y,2.4,'#fffbea')}
+ for(const n of N){const a=u-n.at;if(a<0)continue;const g=Math.min(1,a/.3),tw=.8+.2*Math.sin(t*1.6+n.x*.07);c.globalAlpha=fade(n.y);
+  if(a<1){c.strokeStyle='rgba(255,214,128,'+(.75*(1-a))+')';c.lineWidth=1.6;c.beginPath();c.arc(n.x,n.y,4+a*24,0,7);c.stroke()}
+  dot(n.x,n.y,(n.seed?17:11)*g,'rgba(255,205,110,'+(.26*tw)+')');dot(n.x,n.y,(n.seed?5.6:4)*g,'rgba(12,30,18,.4)');dot(n.x,n.y,(n.seed?4.3:3)*g,'#ffe3a3')}
+ c.globalAlpha=1};
+new IntersectionObserver(([e])=>vis=e.isIntersecting).observe(cv);
+addEventListener('resize',()=>{if(was&&(cv.offsetWidth!==W||cv.offsetHeight!==H)){lay();if(rm)draw(1e3)}});
+if(document.fonts)document.fonts.ready.then(()=>{if(was){lay();if(rm)draw(1e3)}});
+const loop=now=>{requestAnimationFrame(loop);const on=vis&&sl.classList.contains('on');
+ if(on&&!was){lay();t0=now;nextP=end;if(rm)draw(1e3)}was=on;if(!on||rm)return;
+ const t=(now-t0)/1e3;
+ if(t-D>nextP&&E.length){P.push({e:E[Math.random()*E.length|0],f:Math.random()<.5,s:t});nextP=t-D+.2+Math.random()*.25}
+ P=P.filter(p=>(t-p.s)*150<p.e.l);draw(t)};
+requestAnimationFrame(loop)})();
 /* timeline progress line */
 (()=>{const t=document.querySelector('.tl');if(!t)return;const evs=[...t.querySelectorAll('.ev')];let q=0;
 const f=()=>{q=0;const r=t.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.6-r.top)/r.height)),y=p*r.height;t.style.setProperty('--p',p);t.classList.toggle('run',p>0&&p<1);
@@ -496,18 +552,29 @@ const run=()=>{const v=cur();v.classList.remove('play');void v.offsetWidth;v.cla
 bt.forEach(b=>b.onclick=()=>{bt.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});vs.forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));run()});
 s.querySelectorAll('.replay').forEach(b=>b.onclick=run);
 const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();run()}},{threshold:.3});o.observe(s.querySelector('.views'))})();
-/* water-drop cursor: dot + trailing ring, droplet trail, ripple on click */
+/* water-drop pointer: the drop sits exactly on the mouse (its tip clicks), swells on links and splashes on a click;
+   a small circle beside it names the action – View (photos), Open (cards), Close (lightbox), or an element's data-cur
+   (the 3D map sets Open over a village, Drag elsewhere). Mouse only; the normal pointer for reduced motion. */
 (()=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-const mk=c=>{const d=document.createElement('div');d.className=c;document.body.appendChild(d);return d};
-const dot=mk('cur-dot hide'),ring=mk('cur-ring hide');let x=0,y=0,rx=0,ry=0,lt=0,ready=false;
+const mk=(c,h)=>{const d=document.createElement('div');d.className=c;if(h)d.innerHTML=h;document.body.appendChild(d);return d};
+const drop=mk('cur-drop cur-hide','<svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1.5C12 1.5 3 12.5 3 19a9 9 0 0 0 18 0C21 12.5 12 1.5 12 1.5z" fill="#5fa8d3" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 19.6a4.4 4.4 0 0 0 3.2 4.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/><path class="arr" d="M8.5 19h7m-2.6-2.6L15.5 19l-2.6 2.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const lab=mk('cur-lab','<i></i>'),labI=lab.firstChild;
+const LABELS=[['.lb','Close'],['.ph,.gal a,.mosaic a','View'],['.card,.ucard,.ufeat,.xt-img','Open'],['[data-cur]','']];
+let x=0,y=0,lx=0,ly=0,lt=0,ready=false,txt='',down=false,tgt=null,typing=false;
 document.documentElement.classList.add('has-cur');
-addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;if(!ready){ready=true;rx=x;ry=y;dot.classList.remove('hide');ring.classList.remove('hide')}
- const l=!!e.target.closest('a,button,label,.card,.gal a,.lb');dot.classList.toggle('link',l);ring.classList.toggle('link',l);
- const n=performance.now();if(n-lt>45&&!l){lt=n;const t=mk('cur-trail');t.style.left=x+'px';t.style.top=y+'px';t.onanimationend=()=>t.remove()}});
-addEventListener('mousedown',()=>ring.classList.add('down'));addEventListener('mouseup',()=>ring.classList.remove('down'));
-addEventListener('click',e=>{const r=mk('cur-ripple');r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';r.onanimationend=()=>r.remove()});
-document.addEventListener('mouseleave',()=>{dot.classList.add('hide');ring.classList.add('hide')});document.addEventListener('mouseenter',()=>{if(ready){dot.classList.remove('hide');ring.classList.remove('hide')}});
-(function f(){rx+=(x-rx)*.16;ry+=(y-ry)*.16;dot.style.left=x+'px';dot.style.top=y+'px';ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(f)})()})();
+const label=t=>{if(!t||!t.closest)return'';for(const[s,v]of LABELS){const el=t.closest(s);if(el)return v||el.dataset.cur||''}return''};
+const upd=()=>{const l=typing?'':label(tgt);if(l!==txt){txt=l;if(l)labI.textContent=l}lab.classList.toggle('on',!!l&&!down);lab.classList.toggle('l',!!tgt&&tgt.tagName==='CANVAS');
+ drop.classList.toggle('link',!l&&!typing&&!!tgt&&!!tgt.closest&&!!tgt.closest('a,button,label,summary,select'))};
+addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;tgt=e.target;if(!ready){ready=true;lx=x;ly=y}
+ typing=!!(tgt.closest&&tgt.closest('input,textarea,select,iframe,[contenteditable]'));drop.classList.toggle('cur-hide',typing);
+ drop.style.transform=`translate(${x-12}px,${y-1.5}px)`;upd();
+ const n=performance.now();if(n-lt>60&&!txt&&!typing&&!drop.classList.contains('link')){lt=n;const d=mk('cur-trail');d.style.left=x+'px';d.style.top=(y+16)+'px';d.onanimationend=()=>d.remove()}},{passive:true});
+addEventListener('mousedown',()=>{down=true;drop.classList.add('down');upd()});
+addEventListener('mouseup',()=>{down=false;drop.classList.remove('down');upd()});
+addEventListener('click',e=>{const X=e.clientX,Y=e.clientY,r=mk('cur-ripple');r.style.left=X+'px';r.style.top=Y+'px';r.onanimationend=()=>r.remove();
+ for(let i=0;i<4;i++){const d=mk('cur-splash'),a=-Math.PI/2+(i-1.5)*.6;d.style.left=X+'px';d.style.top=Y+'px';d.style.setProperty('--dx',Math.cos(a)*24+'px');d.style.setProperty('--dy',Math.sin(a)*24+'px');d.onanimationend=()=>d.remove()}});
+document.addEventListener('mouseleave',()=>{drop.classList.add('cur-hide');lab.classList.remove('on')});document.addEventListener('mouseenter',()=>{if(ready&&!typing)drop.classList.remove('cur-hide')});
+let fr=0;(function f(){lx+=(x-lx)*.22;ly+=(y-ly)*.22;lab.style.transform=`translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`;if(++fr%6===0)upd();requestAnimationFrame(f)})()})();
 /* back to top */
 document.querySelectorAll('.totop').forEach(b=>b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 /* map tabs */

@@ -11,7 +11,7 @@ Update the copy from the sheet (the GitHub Action in .github/workflows/update-pr
 The link can be the sheet's own link (shared as "Anyone with the link – Viewer") or a "Publish to web" CSV link.
 Photo links in the sheet (Google Drive, Dropbox or any web image) are downloaded into new/img/projects/.
 """
-import csv, difflib, hashlib, io, json, os, re, sys, urllib.parse, urllib.request
+import csv, difflib, hashlib, io, json, math, os, re, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NEW = os.path.join(os.path.dirname(HERE), "new")
@@ -44,6 +44,61 @@ def skel(w):
     return re.sub(r"[aeiouy]", "", re.sub(r"([kgcjtdpbs])h", r"\1", w))
 
 
+GU = dict(zip("કખગઘઙચછજઝઞટઠડઢણતથદધનપફબભમયરલળવશષસહ", "k kh g gh n ch chh j jh n t th d dh n t th d dh n p ph b bh m y r l l v sh sh s h".split()))
+
+
+def gu_latin(s):
+    """Rough Latin spelling of Gujarati text – enough for sound() to compare it with an English spelling."""
+    out = ""
+    for c in s:
+        o = ord(c)
+        if c in GU:
+            out += GU[c] + "a"                              # a consonant with its built-in "a"
+        elif o == 0x0ACD:
+            out = out[:-1] if out.endswith("a") else out    # virama: joined to the next consonant
+        elif 0x0A85 <= o <= 0x0A94:
+            out += "a"                                      # a vowel letter (sound() drops vowels anyway)
+        elif o in (0x0A81, 0x0A82):
+            out += "N"                                      # nasal mark: an n, except at the end of a word
+        elif not 0x0A81 <= o <= 0x0AEF:
+            out += c                                        # vowel signs and visarga are dropped
+    return out.rstrip("N").replace("N", "n")
+
+
+def sound(w):
+    """Like skel(), but lenient on what English and Gujarati spellings of Kutch names do differently:
+    m / n (Kumbhardi / કુંભારડી, Rampar / રામપર), f / ph, l / d / ળ (Faradi / ફરાળી), and doubled letters."""
+    w = re.sub(r"([kgcjtdpbs])h", r"\1", w.lower().replace("w", "v").replace("z", "j").replace("f", "ph").replace("m", "n"))
+    w = re.sub(r"([kgcjtdpbs])h", r"\1", re.sub(r"[aeiouy]", "", w)).replace("l", "d")
+    return re.sub(r"(.)\1+", r"\1", w)
+
+
+# words that only say "tank" or "village", so they can't tell one pond from another
+GENERIC = {skel(w) for w in "jal mandir talav talao talab talavdi talavadi tank tanks lake pond sarovar dam bandh gam gaam gram village nu no ni na old new juno navu".split()}
+
+
+def name_skels(*names, least=2, skip=GENERIC):
+    """The telling words of one or more names (English or Gujarati), as sound() hears them. Words with fewer than
+    `least` consonants, or in `skip` (compared strictly, by skel(), so Maldhari isn't taken for mandir), are dropped.
+    Village names use least=1 and skip=() (Umaiya, Jalu, Bandiya)."""
+    out = set()
+    for s in names:
+        for w in re.findall(r"[a-z]+|[\u0a80-\u0aff]+", re.sub(r"\(.*?\)", " ", (s or "").lower())):
+            k = sound(gu_latin(w))
+            if len(k) >= least and skel(gu_latin(w)) not in skip:
+                out.add(k)
+    return out
+
+
+def tank_names(it_text, short):
+    """Tank names in a Jal Mandir row: "Tank revived with the villagers: Kandhvaro Jal Mandir (2022) and Gam Talav (2025–26)."."""
+    m = re.search(r":\s*([^.]*)", it_text or "")
+    names = re.split(r",| and ", re.sub(r"\(.*?\)", "", m.group(1))) if m else []
+    if short and re.search(r"jal mandir|talav|talab|talao|sarovar|bandh|\bdam\b", short, re.I):   # a pin label that is a tank's name
+        names.append(short)
+    return [n.strip() for n in names if n.strip()]
+
+
 def read_rows(text):
     """CSV text -> ([(row number, {field: value})], fields present, unknown headings)."""
     rows = list(csv.reader(io.StringIO(text)))
@@ -73,6 +128,13 @@ class Geo:
         self.M = json.load(open(os.path.join(NEW, "data", "kutch.json")))
         self.q, self.V, self.T = self.B["q"], self.B["villages"], self.B["talukas"]
         self.tal = {t["n"].lower(): i for i, t in enumerate(self.T)}
+        # ponds and village centres from OpenStreetMap (data-src/kutch-osm.json, made by make_kutch_water.py)
+        osm = os.path.join(HERE, "kutch-osm.json")
+        o = json.load(open(osm)) if os.path.exists(osm) else {}
+        self.W = [(*self.xz(la, lo), a, n, g) for la, lo, a, n, g in o.get("water", [])]
+        self.P = [(*self.xz(la, lo), kind, n, g) for la, lo, kind, n, g in o.get("places", [])]
+        self.W += [(*self.xz(la, lo), a, "", "") for la, lo, a, wet in o.get("ponds", [])]      # seen from space, no names
+        self._seen = {}
 
     def xz(self, lat, lon):
         M = self.M
@@ -125,6 +187,77 @@ class Geo:
                     best = (b - a, (a + b) / 2, cz)
         return self.latlon(best[1], best[2])
 
+    def near(self, vi, x, z, m):
+        """Is the point (x, z) inside village vi, or within m units of its outline? (Census outlines are a little off.)"""
+        if any(self.inside(x, z, r) for r in self.V[vi]["r"]):
+            return True
+        for r in self.V[vi]["r"]:
+            for i in range(0, len(r), 2):
+                x1, z1, x2, z2 = r[i], r[i + 1], r[(i + 2) % len(r)], r[(i + 3) % len(r)]
+                dx, dz = x2 - x1, z2 - z1
+                t = max(0, min(1, ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz or 1)))
+                if (x - x1 - t * dx) ** 2 + (z - z1 - t * dz) ** 2 < m * m:
+                    return True
+        return False
+
+    def _around(self, vi, place):
+        """(the village's houses or None, middle of its outline, its name sounds, ponds in or within 300 m of it)."""
+        if (vi, place) not in self._seen:
+            q, r = self.q, [c for ring in self.V[vi]["r"] for c in ring]
+            x0, x1, z0, z1 = min(r[0::2]) - 2 * q, max(r[0::2]) + 2 * q, min(r[1::2]) - 2 * q, max(r[1::2]) + 2 * q
+            mid = self.xz(*self.middle(vi))
+            spell = [s for s in (name_skels(self.V[vi]["n"], least=1, skip=()), name_skels(place, least=1, skip=())) if s]   # Census and sheet spellings
+            # the village's houses: an OpenStreetMap place with the village's name, in or up to 1.5 km around its outline
+            homes = [p for p in self.P if x0 < p[0] < x1 and z0 < p[1] < z1 and any(s <= name_skels(p[3], p[4], least=1, skip=()) for s in spell)
+                     and self.near(vi, p[0], p[1], 1.5 * q)]
+            home = min(homes, key=lambda p: (p[2] == "hamlet", (p[0] - mid[0]) ** 2 + (p[1] - mid[1]) ** 2), default=None)
+            # its ponds: in or within 300 m of its Census outline, or – as those outlines are a little off – within
+            # 2.5 km of its houses and nearer to them than to any other village or town
+            towns = [p for p in self.P if p[2] != "hamlet" and x0 - 4 * q < p[0] < x1 + 4 * q and z0 - 4 * q < p[1] < z1 + 4 * q]
+            ours = lambda w: home and (w[0] - home[0]) ** 2 + (w[1] - home[1]) ** 2 < (2.5 * q) ** 2 and \
+                min(towns + [home], key=lambda p: (p[0] - w[0]) ** 2 + (p[1] - w[1]) ** 2) is home
+            ponds = [j for j, w in enumerate(self.W) if x0 - q < w[0] < x1 + q and z0 - q < w[1] < z1 + q and (self.near(vi, w[0], w[1], .3 * q) or ours(w))]
+            self._seen[(vi, place)] = home, mid, set().union(*spell), ponds
+        return self._seen[(vi, place)]
+
+    def spot(self, vi, place):
+        """Where a pin goes in village vi when the sheet gives no Latitude/Longitude -> (lat, lon, how, detail):
+        the village's own OpenStreetMap point (its houses), else the middle of its Census outline."""
+        home, mid, own, ponds = self._around(vi, place)
+        if home:
+            return (*self.latlon(home[0], home[1]), "village centre", home[3])
+        return (*self.latlon(*mid), "middle of the Census outline", "")
+
+    def tank_spot(self, vi, place, names, used, named_only):
+        """The pond for one Jal Mandir tank in village vi -> (lat, lon, how, detail, pond) or None.
+        named_only: an OpenStreetMap pond whose name matches one of `names`; else the free pond nearest the village's
+        houses (within 2.5 km). `used` holds the ponds (indexes in self.W) that other tanks already took."""
+        home, mid, own, ponds = self._around(vi, place)
+        free = [j for j in ponds if j not in used]
+        if named_only:
+            want = [s for s in (name_skels(n) - own for n in names) if s]
+            named = [(max(len(s & name_skels(self.W[j][3], self.W[j][4])) for s in want), j) for j in free] if want else []
+            named = [(k, j) for k, j in named if k]
+            if not named:
+                return None
+            j = max(named, key=lambda kj: (kj[0], self.W[kj[1]][2]))[1]
+            return (*self.latlon(*self.W[j][:2]), "pond with the tank's name", self.W[j][3] or self.W[j][4], j)
+        if not home:
+            return None
+        d2 = lambda j: (self.W[j][0] - home[0]) ** 2 + (self.W[j][1] - home[1]) ** 2
+        free = [j for j in free if d2(j) < (2.5 * self.q) ** 2]
+        if not free:
+            return None
+        j = min(free, key=d2)
+        w = self.W[j]
+        return (*self.latlon(w[0], w[1]), "pond nearest the village", w[3] or w[4] or "%.1f ha pond" % (w[2] / 1e4), j)
+
+    def pond_at(self, lat, lon, km):
+        """The pond within km of a point, if any (index in self.W)."""
+        x, z = self.xz(lat, lon)
+        d, j = min((((w[0] - x) ** 2 + (w[1] - z) ** 2), j) for j, w in enumerate(self.W)) if self.W else (1e18, None)
+        return j if d < (km * self.q) ** 2 else None
+
 
 # ---------------- sheet rows -> map items ----------------
 def load(programs, path=CSV_PATH):
@@ -171,7 +304,8 @@ def load(programs, path=CSV_PATH):
             ti = geo.tal[taluka.lower().replace(" taluka", "")]
             taluka = geo.T[ti]["n"]
 
-        # position: Latitude/Longitude if given, else the middle of the named village
+        # position: Latitude/Longitude if given, else a real spot found in the named village (Geo.spot)
+        how, found, vi = "Latitude/Longitude in the sheet", "", None
         lat, lon = r.get("lat", ""), r.get("lon", "")
         if lat and not lon and "," in lat:                          # "23.34, 70.26" pasted from Google Maps
             lat, lon = (s.strip() for s in lat.split(",", 1))
@@ -193,7 +327,8 @@ def load(programs, path=CSV_PATH):
                 else:
                     err('%d villages are called "%s" – fill in the Taluka (%s)' % (len(hits), place, ", ".join(geo.T[geo.V[i]["t"]]["n"] for i in hits)))
                 continue
-            lat, lon = geo.middle(hits[0])
+            vi = hits[0]
+            lat, lon, how, found = geo.spot(vi, place)   # a Jal Mandir tank moves to its own pond below (place_tanks)
             if not taluka:
                 taluka = geo.T[geo.V[hits[0]]["t"]]["n"]
 
@@ -234,12 +369,60 @@ def load(programs, path=CSV_PATH):
         items.append(dict(id=iid, program=progs, type=typ, short=r.get("short", "") or (title if len(title) <= 24 else place),
                           title=title, place=place, taluka=taluka, lat=lat, lon=lon, approx=r.get("approx", "").lower() in ("yes", "y", "true", "1", "x"),
                           when=r.get("when", ""), month=month, text=r.get("text", ""), img=img, img_alt=(r.get("img_alt", "") or title) if img else "",
-                          link=link, link_label=(r.get("link_label", "") or "Read more") if link else "", boundary=outline(r.get("boundary", "")), tanks=int(tk or 0), row=n))
+                          link=link, link_label=(r.get("link_label", "") or "Read more") if link else "", boundary=outline(r.get("boundary", "")), tanks=int(tk or 0), row=n, how=how, found=found, vi=vi,
+                          tank=tank_names(r.get("text", ""), r.get("short", "")) if "jal" in progs or tk not in ("", "0") else False))   # a tank: its names
 
+    place_tanks(items, geo)
     # each item's real outline: {"v": village index}, {"t": taluka index} or None
     for it in items:
         it["area"] = _area(it, geo, problems)
     return items, problems
+
+
+def place_tanks(items, geo):
+    """Give each Jal Mandir tank that has no Latitude/Longitude its own pond: first the tanks whose name matches a
+    mapped pond, then the free pond nearest the village's houses. Ponds at tanks the sheet already placed are taken.
+    Tanks left over in one village (more tanks than ponds found) are spread in a small ring around the village spot."""
+    used = set()
+    for it in items:
+        if it["vi"] is None and it["tank"] is not False:
+            j = geo.pond_at(it["lat"], it["lon"], .15)
+            if j is not None:
+                used.add(j)
+    todo = [it for it in items if it["vi"] is not None and it["tank"] is not False]
+    for named_only in (True, False):
+        for it in todo:
+            got = None if it.get("placed") else geo.tank_spot(it["vi"], it["place"], it["tank"], used, named_only)
+            if got:
+                it["lat"], it["lon"], it["how"], it["found"], j = got
+                it["placed"] = True
+                used.add(j)
+    left = {}
+    for it in todo:
+        if not it.get("placed"):
+            left.setdefault((it["lat"], it["lon"]), []).append(it)
+    for (la, lo), group in left.items():
+        if len(group) > 1:
+            for k, it in enumerate(group):
+                a = 2 * math.pi * k / len(group)
+                it["lat"], it["lon"] = round(la + .0012 * math.cos(a), 4), round(lo + .0013 * math.sin(a), 4)
+                it["found"] = "one of %d tanks spread around this spot – no free pond found" % len(group)
+
+
+CHECK_PATH = os.path.join(HERE, "pin-positions.csv")
+CHECK_ORDER = ["middle of the Census outline", "village centre", "pond nearest the village", "pond with the tank's name", "Latitude/Longitude in the sheet"]
+
+
+def write_check_list(items, path=CHECK_PATH):
+    """data-src/pin-positions.csv: where each pin went and how, least certain first, with a Google Maps link,
+    so the Trust can check them. A wrong one is fixed by pasting the right Latitude, Longitude into the sheet."""
+    rows = sorted(items, key=lambda it: (CHECK_ORDER.index(it["how"]), it["taluka"], it["place"], it["id"]))
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["ID", "Title", "Village or place", "Taluka", "How the pin was placed", "What was found", "Latitude", "Longitude", "Open in Google Maps"])
+        for it in rows:
+            w.writerow([it["id"], it["title"], it["place"], it["taluka"], it["how"], it["found"], it["lat"], it["lon"],
+                        "https://www.google.com/maps/search/?api=1&query=%s%%2C%s" % (it["lat"], it["lon"])])
 
 
 def _area(it, geo, problems):
@@ -256,9 +439,9 @@ def _area(it, geo, problems):
         if len(hits) != 1:
             note('Outline: no single Census village called "%s"' % b); return None
         vi = hits[0]
-        if geo.village_at(it["lat"], it["lon"]) != vi:                # keep the pin inside its own village
-            it["lat"], it["lon"] = geo.middle(vi)
-        return {"v": vi}
+        return {"v": vi}      # a real position just outside the (slightly off) Census outline stays where it is
+    if it["vi"] is not None:  # placed by Geo.spot inside or just around this village
+        return {"v": it["vi"]}
     vi = geo.village_at(it["lat"], it["lon"])
     if vi is None or not words(geo.V[vi]["n"]) <= words(it["place"]) and {skel(w) for w in words(geo.V[vi]["n"])} != {skel(w) for w in words(it["place"])}:
         if not it["approx"]:

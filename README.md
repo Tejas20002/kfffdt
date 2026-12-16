@@ -20,7 +20,11 @@ For a plain-language summary of everything built so far (and the open questions 
   958 Kutch village boundaries from the Census 2001 maps published by DataMeet (both ODbL).
   Rebuild with `python3 -I data-src/make_kutch_boundaries.py <cache-dir> new/data`, then run `build_new.py` again.
 - `data-src/projects.csv` – the projects, events and centres on the 3D map (a copy of the Trust's Google Sheet, see below)
-- `data-src/projects_sheet.py` – reads that sheet: checks each row, places it in its Census village, downloads photo links
+- `data-src/projects_sheet.py` – reads that sheet: checks each row, places it at a real spot in its village (see "Where a pin goes"), downloads photo links
+- `data-src/kutch-osm.json` – the ponds, tanks and village centres used to place pins: OpenStreetMap (ODbL) plus ~15,000 ponds
+  seen from space (JRC Global Surface Water, 1984–2021). Rebuild with `python3 -I data-src/make_kutch_water.py <cache-dir> data-src`
+  (downloads ~100 MB of satellite tiles into the cache once), then run `build_new.py` again.
+- `data-src/pin-positions.csv` – written by every build: where each pin went and how, least certain first, with a Google Maps link
 - `.github/workflows/update-projects.yml` – pulls the Google Sheet and rebuilds the site every 3 hours
 - `video-src/make_story_video.py` – builds the story video (working files and masters are not in git)
 - `rawdataforkfffdtwebsite/` – the Trust's source documents (brochure, spreadsheets, clippings). Local only, kept out of git
@@ -105,7 +109,7 @@ The projects, events and centres on the 3D map live in a Google Sheet that the T
 | Pin label | Short name of the project or event on the map pin (under ~22 letters), without the village – the pin shows the village on a second line; empty = the title |
 | Type | `Project`, `Event` or `Centre` |
 | Programs | One or more of: Jal Mandir, Check dams, Drinking water, Fodder, Fruit & seeds, Forest, Animal health, Rebuilding, Schools, Our centres (comma between them) |
-| Village or place | The village name. With no Latitude/Longitude the pin goes in the middle of that village (Census 2001 spelling; small differences are fine) |
+| Village or place | The village name (Census 2001 spelling; small differences are fine). With no Latitude/Longitude the pin is placed at a real spot in that village – see "Where a pin goes" |
 | Taluka | Abdasa, Anjar, Bhachau, Bhuj, Gandhidham, Lakhpat, Mandvi, Mundra, Nakhatrana or Rapar |
 | Description | One or two sentences |
 | Photo | A Google Drive link to the photo (shared "Anyone with the link"), any web image link, or a path like `img/gal/jal-01.jpg` |
@@ -113,7 +117,7 @@ The projects, events and centres on the 3D map live in a Google Sheet that the T
 | Date | Text such as "28 March 1989" or "Since 2012". Events are put in date order from it in the Events view |
 | Month | 1–12 or a month name: adds "See Kutch in <month>" |
 | Link, Link text | Optional page to read more, e.g. `u-anmol-beej-rath-launch.html` / "Read the news report" |
-| Latitude, Longitude | Optional exact position (from Google Maps: right-click → copy the numbers) |
+| Latitude, Longitude | Optional exact position (from Google Maps: right-click or long-press the spot → copy the numbers; both can go in Latitude as "23.34, 70.26"). Always wins over the automatic spot |
 | Approximate location | `yes` if the position is only roughly known |
 | Outline | Empty = the village outline at the pin; a Census village name to pick another; `taluka` = the whole taluka; `none` |
 | Tanks | Jal Mandir rows only: how many tanks the row stands for (a whole number). The map's taluka bubbles add these up |
@@ -123,6 +127,22 @@ The sheet now has 177 rows: the original 27; 21 projects and events from the Tru
 clippings; and one row per village with a Jal Mandir tank from 2022 onwards (129 villages, 235 tanks), built from the
 Jal Mandir spreadsheets. 29 places in those spreadsheets – mostly herders' hamlets (wandh) with no Census outline – still
 need a Latitude/Longitude to appear.
+
+### Where a pin goes
+
+A row with Latitude/Longitude goes exactly there. Otherwise the build looks in the named village, in this order:
+
+1. **Jal Mandir rows:** an OpenStreetMap pond whose name matches a tank named in the Description (few are named yet);
+2. **Jal Mandir rows:** the free pond nearest the village's houses – within 2.5 km, from OpenStreetMap or seen from space,
+   and nearer to this village than to any other. A pond at a tank placed from the sheet counts as taken;
+3. the village's own point on OpenStreetMap (its houses) – names in Gujarati or English both match;
+4. the middle of the village's Census 2001 outline, if none of the above is found.
+
+A row that stands for several tanks gets one pin, at one of its tanks' ponds. `data-src/pin-positions.csv` lists every
+pin with how it was placed and a Google Maps link, least certain first. The satellite maps can't tell which pond is which
+tank, so a pond is a best guess until the Trust checks it. To fix a wrong one, paste the right position into the row's
+Latitude column in the sheet. On 16 Dec 2026: 116 at the pond nearest the village, 22 at the village centre, 10 at the
+Census middle, 29 from the sheet.
 
 A row with a problem (unknown program or taluka, a village name that isn't on the Census map, …) is left off and
 listed in the run's summary, and the run is marked failed so GitHub sends an email; the other rows still publish.

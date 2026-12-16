@@ -56,7 +56,7 @@ jobs:
           SHEET: ${{ vars.PROJECTS_SHEET }}
         run: |
           publish() {
-            git add -A data-src/projects.csv data-src/published-ids.txt new
+            git add -A data-src/projects.csv data-src/published-ids.txt data-src/pin-positions.csv new
             if git diff --cached --quiet; then echo "Nothing changed on the map."; return 0; fi
             git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "Map: update projects from the Google Sheet" && git push

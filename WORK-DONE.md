@@ -127,7 +127,8 @@ One-time setup, not done yet:
 3. In the GitHub repository, go to Settings → Secrets and variables → Actions → Variables. Add `PROJECTS_SHEET`, with the sheet's link as the value.
 
 After that, the site updates itself from the sheet every 3 hours.
-- **Placing a pin:** a new row only needs a title, type, program and village name. The pin goes in the middle of that village.
+- **Placing a pin:** a new row only needs a title, type, program and village name. The pin goes to a real spot in that village: for a Jal Mandir row, the pond nearest the village's houses (found on OpenStreetMap or in satellite water maps); otherwise the village itself. Coordinates copied from Google Maps into the sheet always win.
+- **Checking pins:** `data-src/pin-positions.csv` lists every pin with how it was placed and a Google Maps link, least certain first. In December 2026, 116 pins sit on a pond next to their village, 22 on the village itself and 29 use the Trust's own coordinates; 10 could only go in the middle of the village's Census outline and need the right spot from the Trust. The satellite maps can't tell which pond is which tank, so each pond is a best guess until the Trust checks it.
 - **Photos:** links to photos (for example in Google Drive) are downloaded automatically.
 - **Mistakes:** a row with a mistake is left off the map, and GitHub sends an email explaining why.
 
@@ -165,4 +166,5 @@ After that, the site updates itself from the sheet every 3 hours.
   - **Land cover:** ESA WorldCover 2021.
   - **District and talukas:** © OpenStreetMap contributors.
   - **Villages:** Census of India 2001 via DataMeet.
+  - **Ponds and village centres:** © OpenStreetMap contributors, and EC JRC/Google Global Surface Water.
   - All are credited on the 3D page.

@@ -1768,6 +1768,7 @@ for _d in X3D:
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "data-src"))
 import projects_sheet
 X3D_ITEMS, X3D_PROBLEMS = projects_sheet.load(X3D)
+projects_sheet.write_check_list(X3D_ITEMS)   # data-src/pin-positions.csv: how each pin was placed, for the Trust to check
 X3D_TYPES = {"project": "Project", "event": "Event", "centre": "Centre"}
 X3D_ITEM_KEYS = ("id", "program", "type", "short", "title", "place", "taluka", "lat", "lon", "approx", "when", "month", "text", "img", "img_alt", "link", "link_label", "area")
 
@@ -2007,7 +2008,7 @@ def explore_body():
             'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="xs-list" aria-label="Find a village, taluka or project">'
             '<ul class="xs-list" id="xs-list" role="listbox" aria-label="Places and projects" hidden></ul></div>'
             '<div class="xlegend"><span style="--s:#efece4"><i></i>Salt Rann</span><span style="--s:#cfae74"><i></i>Farmland</span><span style="--s:#a99a5e"><i></i>Scrub</span><span style="--s:#8fc2d6"><i></i>Wetland</span><span style="--s:#cbbfae"><i></i>Towns</span><span class="bd"><i></i>District boundary</span><span class="tb"><i></i>Taluka</span><span class="vb"><i></i>Village (zoom in)</span></div>'
-            '<div class="xcred">Terrain: NASA SRTM (AWS Terrain Tiles) · Land cover: ESA WorldCover 2021, CC BY 4.0 · District, taluka boundaries and village positions © OpenStreetMap contributors · Village boundaries: Census of India 2001 via DataMeet (ODbL) · Heights ×32</div></div>'
+            '<div class="xcred">Terrain: NASA SRTM (AWS Terrain Tiles) · Land cover: ESA WorldCover 2021, CC BY 4.0 · District, taluka boundaries, village and pond positions © OpenStreetMap contributors · Ponds seen from space: EC JRC/Google Global Surface Water · Village boundaries: Census of India 2001 via DataMeet (ODbL) · Heights ×32</div></div>'
             '<div class="xtoast xg" role="status"></div><div class="xtip xg" aria-hidden="true"></div>'
             '<aside class="xpanel" aria-hidden="true" aria-label="Details"><div class="xp-in xg">'
             '<div class="xp-top"><button class="xp-back" type="button">' + back + '<span></span></button><span class="xp-kick"></span><span class="xp-count"></span>'

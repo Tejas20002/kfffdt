@@ -318,7 +318,7 @@ nav a[href="explore.html"]{box-shadow:inset 0 0 0 1.5px var(--ochre)}
 .xteaser .kick{color:#f0c46f}.xteaser h2{color:#fff}.xteaser p{color:#c9d4c9}.xteaser .split{align-items:center}
 .xt-img{display:block;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.25);box-shadow:0 40px 80px -40px rgba(0,0,0,.75);transform:perspective(1200px) rotateY(-9deg) rotateX(3deg);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .xt-img:hover{transform:perspective(1200px) rotateY(0) rotateX(0) translateY(-4px)}.xt-img img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
-.xt-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}.xt-tags span{padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:.85rem}
+.xt-btns{display:flex;flex-wrap:wrap;gap:12px;margin:0}.xt-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}.xt-tags span{padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:.85rem}
 @media(prefers-reduced-motion:reduce){.xt-img{transform:none}}
 /* --- contact page: photo + floating form --- */
 .cx{position:relative;min-height:calc(100vh - 67px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 20px 110px;overflow:hidden;color:#fff}
@@ -656,7 +656,7 @@ def footer_html():
     p1, p2 = PHONE1.replace(" ", ""), PHONE2.replace(" ", "")
     leaves = "".join('<span class="leaf-f" style="left:%d%%;animation-duration:%ds;animation-delay:%ds"></span>' % (x, d, dl) for x, d, dl in [(8, 10, 0), (30, 13, 3), (58, 11, 1), (84, 14, 5)])
     progs = "".join('<li><a href="p-%s.html">%s</a></li>' % (k, E(PROGRAMS[k]["title"])) for k in ORDER)
-    explore = "".join('<li><a href="%s">%s</a></li>' % (h, l) for h, l in [("index.html", "Home"), ("about.html", "About the Trust"), ("activities.html", "Our impact"), ("gallery.html", "Gallery"), ("explore.html", "Explore in 3D"), ("updates.html", "Latest updates"), ("support.html", "Support our work"), ("legal.html", "Legal details"), ("contact.html", "Contact")])
+    explore = "".join('<li><a href="%s">%s</a></li>' % (h, l) for h, l in [("index.html", "Home"), ("about.html", "About the Trust"), ("activities.html", "Our impact"), ("gallery.html", "Gallery"), ("explore.html", "Explore in 3D"), ("map2d.html", "Kutch map (2D)"), ("updates.html", "Latest updates"), ("support.html", "Support our work"), ("legal.html", "Legal details"), ("contact.html", "Contact")])
     badges = "".join('<a href="legal.html">%s</a>' % b for b in ["80G", "12A", "CSR-1", "NGO Darpan"])
     return (f'<footer class="ft">{WAVE("#16241a")}<div class="wrap">'
             f'<div class="ft-cta reveal">{leaves}<div class="ft-rip" aria-hidden="true"><i></i><i></i><i></i></div>'
@@ -685,14 +685,14 @@ NOINDEX = True
 DEFAULT_DESC = "Kutch Fodder Fruit and Forest Development Trust – community-centric sustainable development in Kutch since 1989."
 
 
-def page(fname, title, body, desc="", bare=False, og_img="img/og.jpg"):
-    nav = "".join('<a href="%s"%s>%s</a>' % (h, ' class="on"' if h == fname or (fname.startswith("p-") and h == "projects.html") or (fname.startswith("u-") and h == "updates.html") else "", l) for h, l in NAV)
+def page(fname, title, body, desc="", bare=False, og_img="img/og.jpg", head=""):
+    nav = "".join('<a href="%s"%s>%s</a>' % (h, ' class="on"' if h == fname or (fname.startswith("p-") and h == "projects.html") or (fname.startswith("u-") and h == "updates.html") or (fname == "map2d.html" and h == "explore.html") else "", l) for h, l in NAV)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{'<meta name="robots" content="noindex, nofollow">' if NOINDEX else ''}
 <title>{E(title)} · KFFFDT</title><meta name="description" content="{E(desc or DEFAULT_DESC)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kutch Fodder Fruit &amp; Forest Development Trust"><meta property="og:title" content="{E(title)}">
 <meta property="og:description" content="{E(desc or DEFAULT_DESC)}"><meta property="og:image" content="{SITE}{og_img}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
-<style>{CSS}</style></head><body>
+<style>{CSS}</style>{head}</head><body>
 <header><div class="bar"><a href="index.html"><img src="img/logo.png" alt="KFFFDT"></a><button class="burger" aria-label="Menu">☰</button><nav>{nav}</nav></div></header>
 {body}
 {"" if bare else footer_html()}
@@ -1794,7 +1794,7 @@ X3D_CSS = """
 .xg{background:rgba(255,252,244,.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 22px 50px -22px rgba(25,45,30,.5)}
 .xtitle{position:absolute;left:22px;top:22px;z-index:6;max-width:330px;padding:16px 20px;border-radius:24px}
 .xtitle{transition:padding .4s}.xtitle.mini{padding:12px 18px}.xtitle.mini h1{font-size:1.35rem;margin:.1em 0 0}.xtitle.mini p{display:none}
-.xtitle .kick{margin:0}.xtitle h1{font:700 1.75rem/1.1 Fraunces,serif;margin:.15em 0 .35em;color:var(--ink)}.xtitle p{margin:0;font-size:.86rem;line-height:1.45;color:#4c584d}
+.x2d{display:inline-block;margin-top:8px;font-size:.8rem;font-weight:600;color:var(--green)}.x2d:hover{text-decoration:underline}.xtitle.mini .x2d{margin-top:6px}.xtitle .kick{margin:0}.xtitle h1{font:700 1.75rem/1.1 Fraunces,serif;margin:.15em 0 .35em;color:var(--ink)}.xtitle p{margin:0;font-size:.86rem;line-height:1.45;color:#4c584d}
 .xpins{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 .xlabels{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 .xlab{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .4s;will-change:transform}.xlab.off{opacity:0}
@@ -1849,6 +1849,7 @@ X3D_CSS = """
 .xp-title{position:relative;font:700 1.6rem/1.15 Fraunces,serif;margin:10px 0 12px;color:var(--ink)}
 .xp-where{position:relative;display:flex;gap:8px;align-items:flex-start;margin:-4px 0 12px;font-size:.84rem;line-height:1.4;color:#4c584d}
 .xp-where:before{content:"";flex:none;width:9px;height:9px;margin-top:4px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c)}
+.xp-2d{display:inline-block;margin:-8px 0 12px 17px;font-size:.78rem;font-weight:600;color:var(--green)}.xp-2d:hover{text-decoration:underline}
 .xp-where em{font-style:normal;font-size:.72rem;padding:1px 8px;border-radius:99px;background:rgba(0,0,0,.06);white-space:nowrap}
 .xp-bnd{display:flex;align-items:center;gap:8px;margin:-6px 0 12px;font-size:.78rem;color:#5d6a5e}.xp-bnd i{flex:none;width:16px;height:11px;border-radius:3px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 30%,transparent)}
 .xtip{position:absolute;left:0;top:0;z-index:5;pointer-events:none;padding:7px 12px;border-radius:12px;opacity:0;transition:opacity .2s;white-space:nowrap;font:700 .8rem/1.25 Inter,sans-serif;color:var(--ink)}
@@ -2003,7 +2004,7 @@ def explore_body():
     back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'
     return ('<div class="x3d" id="x3d">'
             '<div class="xlabels" aria-hidden="true"></div><div class="xpins" aria-hidden="true"></div>'
-            '<div class="xtitle xg"><div class="kick">Explore in 3D</div><h1>Kutch, up close</h1><p>The real shape of Kutch, from satellite data. Drag to look around and scroll or pinch to zoom. Pick a program to see its projects and events on the map, and a month to see the season.</p>'
+            '<div class="xtitle xg"><div class="kick">Explore in 3D</div><h1>Kutch, up close</h1><p>The real shape of Kutch, from satellite data. Drag to look around and scroll or pinch to zoom. Pick a program to see its projects and events on the map, and a month to see the season.</p><a class="x2d" href="map2d.html">Flat 2D map with exact pins →</a>'
             '<div class="xsearch" role="search">' + X3D_SVG("search") + '<input id="xs-in" type="search" placeholder="Find your village" autocomplete="off" spellcheck="false" enterkeyhint="search" '
             'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="xs-list" aria-label="Find a village, taluka or project">'
             '<ul class="xs-list" id="xs-list" role="listbox" aria-label="Places and projects" hidden></ul></div>'
@@ -2029,7 +2030,7 @@ def explore_body():
             '<button class="xd-tour" type="button" aria-pressed="false">' + play + '<span>Tour</span></button>'
             '<button class="xd-reset" type="button" aria-label="Show all programs" title="Show all programs">' + reset + '</button></div>'
             '<div class="xload"><div class="xl-ring"></div><span>Building Kutch…</span></div>'
-            '<div class="xfall"><div class="xf-head"><div class="kick">Explore</div><h1>Kutch, up close</h1><p>The 3D view needs WebGL 2, which this browser does not offer, so here are the same programs, projects and events as cards.</p></div>' + fall + '</div>'
+            '<div class="xfall"><div class="xf-head"><div class="kick">Explore</div><h1>Kutch, up close</h1><p>The 3D view needs WebGL 2, which this browser does not offer, so here are the same programs, projects and events as cards. The <a href="map2d.html">2D map</a> shows them all on a map.</p></div>' + fall + '</div>'
             '</div>'
             '<script type="application/json" id="x3d-data">' + data + '</script>'
             '<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>'
@@ -2043,8 +2044,194 @@ X3D_TEASER = ('<section class="xteaser"><div class="wrap split"><div class="reve
               '<p>Fly over the real shape of Kutch – built from satellite terrain and land-cover data – cut to its official district outline and showing every village boundary – from the white salt Rann and Banni grassland to the Gulf coast. '
               'Find your own village to see the Trust\'s work there, pick a program to see its projects, events and centres where the work happens, and step through the year month by month: the Rann floods, then dries to white salt, and the tanks fill and run low.</p>'
               '<div class="xt-tags"><span>Real terrain &amp; land cover</span><span>Find your village</span><span>%d programs · %d places</span><span>Month by month</span></div>'
-              '<a class="btn" href="explore.html">Explore in 3D →</a></div>'
+              '<p class="xt-btns"><a class="btn" href="explore.html">Explore in 3D →</a><a class="btn alt" href="map2d.html">Open the 2D map</a></p></div>'
               '<div class="reveal"><a class="xt-img" href="explore.html"><img src="img/explore-poster.jpg" alt="3D view of Kutch built from real terrain data, with program pins" loading="lazy"></a></div></div></section>') % (len(X3D), len(X3D_ITEMS))
+
+
+# ---- Kutch map (2D): new/map2d.html + new/js/map2d.js, Leaflet 1.9.4 and markercluster 1.5.3 vendored in new/vendor/leaflet ----
+# The same programs and places as the 3D map, as pins on a street map or satellite photo. map2d.html#pin is pin mode for the
+# Trust's team: drag a pin to its exact spot or add a new place, then copy the numbers into the sheet or download them as a CSV
+# (data-src/apply_pin_changes.py puts that CSV into data-src/projects.csv).
+M2D_ICON = {
+    "dir": '<path d="M12 2 2 12l10 10 10-10z"/><path d="M8 13v-1.5a2 2 0 0 1 2-2h5M13 7l2.5 2.5L13 12"/>',
+    "cube": '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>',
+    "copy": '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+    "gps": '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/>',
+    "plus": '<path d="M12 5v14M5 12h14"/>',
+    "home": '<path d="M3 11 12 4l9 7M5 10v10h14V10"/>',
+    "down": '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    "pin": '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    "cal": '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+    "undo": '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+    "edit": '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+    "back": '<path d="M15 6l-6 6 6 6"/>',
+}
+M2D_SVG = lambda k: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>' % M2D_ICON[k]
+
+M2D_CSS = """
+.m2d{--hh:67px;position:relative;z-index:0;isolation:isolate;display:grid;grid-template-columns:390px minmax(0,1fr);grid-template-areas:"side map";height:calc(100svh - var(--hh));min-height:480px;background:var(--sand)}
+.m2-side{grid-area:side;position:relative;z-index:2;display:flex;flex-direction:column;min-height:0;background:var(--card);border-right:1px solid var(--line);box-shadow:8px 0 26px -20px rgba(25,45,30,.5)}
+.m2-head{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.m2-head .kick{margin:0}.m2-head h1{font:700 1.6rem/1.1 Fraunces,serif;margin:.12em 0 .3em}.m2-head p{margin:0 0 12px;font-size:.85rem;line-height:1.45;color:var(--muted)}
+.m2-search{position:relative;display:flex;align-items:center}.m2-search svg{position:absolute;left:13px;width:17px;height:17px;color:var(--muted);pointer-events:none}
+.m2-search input{width:100%;font:500 .92rem/1.2 Inter,sans-serif;color:var(--ink);padding:11px 36px 11px 39px;border-radius:99px;border:1px solid var(--line);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.m2-search input:focus{outline:2px solid var(--green2);outline-offset:0;border-color:transparent}.m2-search input::-webkit-search-cancel-button{display:none}
+.m2-qx{position:absolute;right:6px;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer}.m2-qx:hover{background:var(--sand)}
+.m2-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.m2-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;border:1px solid var(--line);background:#fff;font:500 .78rem/1 Inter,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.m2-chip i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff}.m2-chip i svg{width:13px;height:13px}
+.m2-chip em{font-style:normal;font-size:.7rem;color:var(--muted)}.m2-chip:hover{border-color:var(--c)}
+.m2-chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}.m2-chip[aria-pressed=true] i{background:#fff;color:var(--c)}.m2-chip[aria-pressed=true] em{color:rgba(255,255,255,.85)}
+.m2-chip:focus-visible,.m2-ty button:focus-visible,.m2-list button:focus-visible,.m2-c button:focus-visible,.m2-c a:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+.m2-ty{display:flex;gap:6px;margin-top:8px}.m2-ty button{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:9px;border:1px solid var(--line);background:none;font:500 .76rem/1 Inter,sans-serif;color:var(--muted);cursor:pointer}
+.m2-ty button[aria-pressed=true]{background:var(--sand2);color:var(--ink);border-color:#d7c9a6}.m2-ty i{display:inline-block;width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--green2);border:2px solid var(--green2)}
+.m2-ty em{font-style:normal;font-size:.7rem;opacity:.75}.m2-ty .m2-t-event i{background:#fff}.m2-ty .m2-t-centre i{border-radius:3px 3px 3px 0}.m2-ty button[aria-pressed=false] i{opacity:.35}
+.m2d.m2-open .m2-head :is(p,.m2-chips,.m2-ty){display:none}.m2d.m2-open .m2-head h1{font-size:1.3rem;margin-bottom:.4em}
+.m2-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.m2-count{display:flex;justify-content:space-between;gap:10px;padding:10px 20px 4px;font-size:.78rem;color:var(--muted)}.m2-count button{border:0;background:none;padding:0;font:600 .78rem/1 Inter,sans-serif;color:var(--green2);cursor:pointer}
+.m2-list h3{margin:12px 20px 4px;font:600 .72rem/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ochre)}
+.m2-list ul{list-style:none;margin:0;padding:0 8px 8px}.m2-list li{margin:0}
+.m2-list button{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:12px;background:none;font:inherit;color:inherit;cursor:pointer}
+.m2-list button:hover{background:var(--sand)}.m2-list button[aria-current=true]{background:var(--sand2)}
+.m2-ri{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-top:1px;border-radius:50%;background:var(--c);color:#fff}.m2-ri svg{width:16px;height:16px}
+.m2-ri.m2-t-event{background:#fff;color:var(--c);box-shadow:inset 0 0 0 2.5px var(--c)}.m2-ri.m2-t-centre{border-radius:9px}.m2-ri.vil{background:var(--sand2);color:var(--green)}
+.m2-list span{min-width:0;flex:1}.m2-list b{display:block;font-size:.9rem;font-weight:600;line-height:1.3}.m2-list small{display:block;margin-top:2px;font-size:.76rem;line-height:1.35;color:var(--muted)}
+.m2-list mark{background:none;color:inherit;text-decoration:underline 2px #e9c27a;text-underline-offset:2px}
+.m2-tag{flex:none;align-self:center;padding:3px 7px;border-radius:99px;background:#fbe7c4;color:#7a4b06;font:600 .66rem/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em}.m2-tag.new{background:#d9ecd9;color:#24502f}.m2-tag.bad{background:#f6d4cb;color:#8a2c14}
+.m2-empty{padding:20px;color:var(--muted);font-size:.88rem}.m2-empty button{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--green);text-decoration:underline;cursor:pointer}
+.m2-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 20px;border-top:1px solid var(--line);font-size:.8rem}
+.m2-foot a,.m2-foot button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:600 .8rem/1.2 Inter,sans-serif;color:var(--green);cursor:pointer}.m2-foot svg{width:15px;height:15px}
+.m2-foot [hidden]{display:none}.m2-foot .m2-pinon{margin-left:auto;color:var(--muted);font-weight:500}
+/* the details card */
+.m2-c{padding:0 0 20px}.m2-ctop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(255,253,248,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.m2-ctop button{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:6px 10px 6px 4px;border-radius:99px;font:600 .82rem/1 Inter,sans-serif;color:var(--green);cursor:pointer}.m2-ctop button:hover{background:var(--sand)}.m2-ctop svg{width:18px;height:18px}
+.m2-ctop .m2-x{margin-left:auto;padding:6px 10px;font-size:1.3rem;color:var(--muted)}
+.m2-cimg{margin:0 0 4px;aspect-ratio:16/9;background:var(--sand2);overflow:hidden}.m2-cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.m2-cin{padding:6px 20px 0}
+.m2-ck{display:flex;align-items:center;gap:7px;margin:8px 0 2px;font:600 .74rem/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}.m2-ck i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff}.m2-ck svg{width:12px;height:12px}
+.m2-c h2{font:700 1.35rem/1.2 Fraunces,serif;margin:.2em 0 .45em}
+.m2-line{display:flex;align-items:flex-start;gap:8px;margin:0 0 6px;font-size:.86rem;line-height:1.4;color:var(--ink)}.m2-line svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--muted)}
+.m2-line em{margin-left:6px;padding:2px 7px;border-radius:99px;background:#fbe7c4;color:#7a4b06;font:600 .68rem/1.3 Inter,sans-serif;font-style:normal;white-space:nowrap}
+.m2-ct{margin:12px 0 14px;font-size:.9rem;line-height:1.55;color:#3d4a3e}
+.m2-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.m2-acts a,.m2-acts button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border:1px solid var(--line);border-radius:14px;background:#fff;font:600 .76rem/1.1 Inter,sans-serif;color:var(--green);cursor:pointer;text-align:center}
+.m2-acts a:hover,.m2-acts button:hover{background:var(--sand);border-color:#d7c9a6}.m2-acts svg{width:20px;height:20px}
+.m2-more{display:inline-block;margin:2px 0 10px;font-weight:600;font-size:.9rem;color:var(--green)}
+.m2-give{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 12px;padding:11px;border-radius:99px;background:var(--ochre);color:#231a05;font-weight:600;font-size:.9rem}.m2-give svg{width:17px;height:17px}.m2-give:hover{background:#dc9a37}
+.m2-ll{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding-top:12px;border-top:1px dashed var(--line);font:500 .78rem/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+.m2-ll button{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:0;background:none;font:600 .76rem/1 Inter,sans-serif;color:var(--green);cursor:pointer;padding:4px}.m2-ll svg{width:14px;height:14px}
+.m2-vlist{margin:8px 0 0;padding:0;list-style:none}.m2-vlist button{padding:8px 0}
+/* pin mode: card tools and the form */
+.m2-pt{margin:14px 0;padding:14px;border-radius:16px;background:var(--sand);border:1px solid var(--line)}
+.m2-pt h3{margin:0 0 8px;font:600 .74rem/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ochre)}
+.m2-pt p{margin:0 0 8px;font-size:.82rem;line-height:1.45;color:var(--muted)}.m2-pt p b{color:var(--ink)}
+.m2-pt label,.m2-f label{display:block;margin:10px 0 4px;font:600 .76rem/1.2 Inter,sans-serif;color:var(--ink)}
+.m2-pt input,.m2-f input,.m2-f select,.m2-f textarea{width:100%;box-sizing:border-box;font:500 .88rem/1.3 Inter,sans-serif;color:var(--ink);padding:9px 11px;border-radius:10px;border:1px solid #d7c9a6;background:#fff}
+.m2-pt input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86rem}.m2-pt input:focus,.m2-f :is(input,select,textarea):focus{outline:2px solid var(--green2);outline-offset:0;border-color:transparent}
+.m2-pt input.bad{border-color:var(--clay);background:#fff4f1}
+.m2-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.m2-btns button,.m2-btns a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;border:1px solid #d7c9a6;background:#fff;font:600 .78rem/1 Inter,sans-serif;color:var(--green);cursor:pointer}.m2-btns svg{width:15px;height:15px}
+.m2-btns .pri{background:var(--green);border-color:var(--green);color:#fff}.m2-btns .pri:hover{background:var(--green2)}.m2-btns .del{color:var(--clay)}
+.m2-btns button:hover,.m2-btns a:hover{border-color:var(--green2)}
+.m2-f{padding:0 20px}.m2-f textarea{min-height:84px;resize:vertical}.m2-f .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.m2-f .m2-req:after{content:" *";color:var(--clay)}
+.m2-f .m2-chips{margin-top:2px}.m2-f small{display:block;margin-top:4px;font-size:.74rem;color:var(--muted)}
+.m2-help{margin:10px 20px 0;padding:12px 14px;border-radius:14px;background:#eef4ec;font-size:.8rem;line-height:1.5;color:#2f4a35}.m2-help b{color:var(--green)}.m2-help ol{margin:4px 0 0;padding-left:18px}
+/* the map */
+.m2-mapw{grid-area:map;position:relative;min-width:0;min-height:0}
+.m2-map{position:absolute;inset:0;background:#e8e3d6;font:inherit}
+.m2-map:focus-visible{outline:3px solid var(--ochre);outline-offset:-3px}
+.m2d .leaflet-control-attribution{font-size:10px;line-height:1.5;background:rgba(255,255,255,.75)}
+.m2d .leaflet-bar a{width:34px;height:34px;line-height:34px;color:var(--ink)}
+.m2d .leaflet-touch .leaflet-bar a{width:38px;height:38px;line-height:38px}
+.m2-ov{position:absolute;z-index:900}
+.m2-base{left:12px;bottom:22px;display:block;width:76px;height:76px;padding:0;border:2px solid #fff;border-radius:12px;overflow:hidden;background:#ddd center/cover;box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer}
+.m2-base b{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 5px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font:600 .72rem/1 Inter,sans-serif;text-align:center}
+.m2-base:hover{box-shadow:0 0 0 3px var(--ochre),0 2px 10px rgba(0,0,0,.35)}.m2-base:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.m2-tools{top:12px;right:12px;display:flex;flex-direction:column;gap:8px}
+.m2-tools button{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:10px;background:#fff;color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.3);cursor:pointer}.m2-tools button:hover{background:var(--sand)}.m2-tools svg{width:19px;height:19px}
+.m2-toast{left:50%;bottom:28px;max-width:min(440px,calc(100% - 40px));padding:10px 16px;border-radius:12px;background:#1d2a1f;color:#fff;font-size:.86rem;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.m2-toast.on{opacity:1;transform:translate(-50%,0)}
+.m2-pinbar{top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 120px);padding:8px 8px 8px 16px;border-radius:99px;background:#1d2a1f;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.84rem}
+.m2-pinbar[hidden]{display:none}.m2-pinbar>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m2-pinbar b{color:#f0c46f}
+.m2-pinbar button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:0;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font:600 .8rem/1 Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.m2-pinbar button:hover{background:rgba(255,255,255,.22)}.m2-pinbar svg{width:15px;height:15px}.m2-pinbar .add{background:var(--ochre);color:#231a05}.m2-pinbar .add:hover{background:#dc9a37}
+.m2-pinbar .add[aria-pressed=true]{background:#fff;color:var(--ink)}
+.m2-pinbar em{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#f0c46f;color:#231a05;font-size:.7rem}
+.m2d.m2-adding .m2-map,.m2d.m2-adding .m2-map .leaflet-grab{cursor:crosshair}
+/* pins, labels and clusters */
+.m2-pin{background:none;border:0}
+.m2-pin .m2-pp{position:absolute;left:1px;top:0;box-sizing:border-box;display:grid;place-items:center;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:50% 50%;background:var(--c);border:2px solid #fff;box-shadow:-1px 2px 6px rgba(0,0,0,.4);transition:transform .15s}
+.m2-pin .m2-pp svg{width:15px;height:15px;transform:rotate(45deg);color:#fff}
+.m2-pin.m2-t-event .m2-pp{background:#fff;border:3px solid var(--c)}.m2-pin.m2-t-event .m2-pp svg{color:var(--c)}
+.m2-pin.m2-t-centre .m2-pp{border-radius:8px 8px 8px 0}
+.m2-pin:hover .m2-pp,.m2-pin:focus-visible .m2-pp{transform:rotate(-45deg) scale(1.12)}.m2-pin.m2-on .m2-pp{transform:rotate(-45deg) scale(1.3);box-shadow:0 0 0 3px rgba(255,255,255,.6),-1px 3px 10px rgba(0,0,0,.5)}
+.m2-pin:focus-visible{outline:none}.m2-pin:focus-visible .m2-pp{box-shadow:0 0 0 3px var(--ochre)}
+.m2-pin .m2-pl{position:absolute;left:33px;top:2px;display:none;white-space:nowrap;padding:3px 8px 4px;border-radius:8px;background:rgba(255,255,255,.94);box-shadow:0 1px 5px rgba(0,0,0,.28);font:600 .74rem/1.2 Inter,sans-serif;color:var(--ink)}
+.m2-pin .m2-pl small{display:block;font-weight:500;font-size:.66rem;color:var(--muted)}
+.m2d.m2-lz .m2-pin .m2-pl,.m2-pin:hover .m2-pl,.m2-pin:focus-visible .m2-pl,.m2-pin.m2-on .m2-pl{display:block}.m2-pin.m2-on .m2-pl{background:#1d2a1f;color:#fff}.m2-pin.m2-on .m2-pl small{color:#d6dcd3}
+.m2-pin.m2-mv .m2-pp{box-shadow:0 0 0 3px #f0c46f,-1px 2px 6px rgba(0,0,0,.4)}.m2-pin.m2-nw .m2-pp{background:#1d2a1f;border-style:dashed}
+.leaflet-dragging .m2-pin .m2-pl{display:none}
+.m2-cl{background:none}.m2-cl span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.m2-cl b{display:grid;place-items:center;width:calc(100% - 9px);height:calc(100% - 9px);border-radius:50%;background:#fff;font:700 .8rem/1 Inter,sans-serif;color:var(--ink)}
+.m2-cl:hover span{transform:scale(1.08)}
+.m2-tal{background:none;border:0}.m2-tal span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 .72rem/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(30,60,40,.72);text-shadow:0 0 3px #fff,0 0 8px #fff}
+.m2d.m2-sat .m2-tal span{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}.m2d:not(.m2-zlo) .m2-tal{display:none}
+.m2-load{position:absolute;inset:0;z-index:950;display:grid;place-items:center;background:var(--sand);color:var(--muted);font-size:.9rem;transition:opacity .4s}.m2d.m2-ready .m2-load{opacity:0;pointer-events:none}
+@media(max-width:820px){
+ .m2d{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"map" "side"}
+ .m2-side{max-height:44svh;border-right:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px -16px rgba(25,45,30,.5);border-radius:18px 18px 0 0;margin-top:-14px}
+ .m2d.m2-open .m2-side{max-height:62svh}.m2d.m2-open .m2-head{display:none}
+ .m2-head{padding:12px 14px 10px}.m2-head .kick,.m2-head h1,.m2-head p{display:none}
+ .m2-chips{flex-wrap:nowrap;overflow-x:auto;margin:8px -14px 0;padding:0 14px 2px;scrollbar-width:none}.m2-chips::-webkit-scrollbar{display:none}
+ .m2-ty{margin-top:6px}.m2-count{padding:8px 14px 2px}.m2-list h3{margin-left:14px}.m2-list ul{padding:0 4px 6px}.m2-cin,.m2-f{padding-left:16px;padding-right:16px}
+ .m2-base{width:60px;height:60px;bottom:30px}.m2-toast{top:62px;bottom:auto;font-size:.8rem;transform:translate(-50%,-10px)}
+ .m2-pinbar{top:8px;left:8px;right:54px;transform:none;max-width:none;gap:5px;padding:5px;overflow-x:auto;scrollbar-width:none}.m2-pinbar>span{display:none}.m2-pinbar button{padding:7px 10px;font-size:.74rem}
+ .m2-tools{top:8px;right:8px;gap:6px}.m2-tools button{width:36px;height:36px}
+ .m2d .leaflet-control-attribution{max-width:calc(100vw - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .m2d .leaflet-control-attribution:is(:hover,:focus-within,:focus){white-space:normal}
+ .m2-foot{padding:8px 14px}
+}
+@media(prefers-reduced-motion:reduce){.m2-toast,.m2-load,.m2-pin .m2-pp,.m2-chip{transition:none}}
+"""
+
+
+def map2d_body():
+    n = {d["id"]: sum(d["id"] in it["program"] for it in X3D_ITEMS) for d in X3D}
+    nt = {k: sum(it["type"] == k for it in X3D_ITEMS) for k in X3D_TYPES}
+    with open(os.path.join(OUT, "data", "kutch.json"), encoding="utf8") as f:
+        geo = {k: v for k, v in json.load(f).items() if k in ("lonc", "latc", "kmx", "kmy")}
+    data = dict(programs=[dict(id=d["id"], short=d["short"], kick=d["kick"], color=d["color"], svg=X3D_SVG(d["icon"]), link=d["link"], n=n[d["id"]]) for d in X3D],
+                items=[dict({k: it[k] for k in X3D_ITEM_KEYS}, vil=_pin_place(it), how=it.get("how", ""), **_when_key(it)) for it in X3D_ITEMS],
+                types={k: dict(label=v, svg=X3D_SVG("t-" + k)) for k, v in X3D_TYPES.items()},
+                icons=dict({k: M2D_SVG(k) for k in M2D_ICON}, share=X3D_SVG("share"), heart=X3D_SVG("heart"), village=X3D_SVG("village"), taluka=X3D_SVG("taluka")),
+                geo=geo, cols=[h for f, h in projects_sheet.COLUMNS])
+    data = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    chips = "".join('<button class="m2-chip" type="button" style="--c:%s" data-p="%s" aria-pressed="false" title="%s"><i>%s</i>%s <em>%d</em></button>'
+                    % (d["color"], d["id"], E(d["kick"]), X3D_SVG(d["icon"]), E(d["short"]), n[d["id"]]) for d in X3D if n[d["id"]])
+    types = "".join('<button class="m2-t-%s" type="button" data-t="%s" aria-pressed="true"><i></i>%ss <em>%d</em></button>' % (k, k, v, nt[k]) for k, v in X3D_TYPES.items())
+    return ('<div class="m2d" id="m2d">'
+            '<aside class="m2-side" aria-label="Places on the map"><div class="m2-head"><div class="kick">Map of our work</div><h1>Kutch map</h1>'
+            '<p>Every project, event and centre of the Trust, pinned where it happens. Pick a pin for the details and directions, or switch to the satellite photo.</p>'
+            '<div class="m2-search" role="search">' + X3D_SVG("search") + '<input id="m2-q" type="search" placeholder="Search a village, project or event" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search a village, project or event" aria-controls="m2-body">'
+            '<button class="m2-qx" type="button" aria-label="Clear the search" hidden>×</button></div>'
+            '<div class="m2-chips" role="group" aria-label="Programs">' + chips + '</div>'
+            '<div class="m2-ty" role="group" aria-label="Show">' + types + '</div></div>'
+            '<div class="m2-body" id="m2-body"></div>'
+            '<div class="m2-foot"><a href="explore.html">' + M2D_SVG("cube") + 'Open the 3D map</a>'
+            '<a class="m2-pinon" href="#pin" title="For the Trust\'s team: put a pin on its exact spot">' + M2D_SVG("edit") + 'Fix a pin</a></div></aside>'
+            '<div class="m2-mapw"><div class="m2-map" id="m2-map" aria-label="Map of Kutch with the Trust\'s projects, events and centres. Use the list beside it to pick a place."></div>'
+            '<button class="m2-ov m2-base" type="button"><b>Satellite</b></button>'
+            '<div class="m2-ov m2-tools"><button class="m2-home" type="button" aria-label="Show all of Kutch" title="Show all of Kutch">' + M2D_SVG("home") + '</button>'
+            '<button class="m2-me" type="button" aria-label="Show where I am" title="Show where I am">' + M2D_SVG("gps") + '</button></div>'
+            '<div class="m2-ov m2-pinbar" role="toolbar" aria-label="Pin mode" hidden><span><b>Pin mode</b> · drag a pin to its exact spot</span>'
+            '<button class="add" type="button" aria-pressed="false">' + M2D_SVG("plus") + 'Add a place</button>'
+            '<button class="chg" type="button">Changes <em>0</em></button><button class="done" type="button">Done</button></div>'
+            '<div class="m2-ov m2-toast" role="status"></div><div class="m2-load">Loading the map…</div></div>'
+            '</div>'
+            '<script type="application/json" id="m2d-data">' + data + '</script>'
+            '<script src="vendor/leaflet/leaflet.js"></script><script src="vendor/leaflet/leaflet.markercluster.js"></script>'
+            '<script src="js/map2d.js"></script>'
+            '<noscript><style>.m2-load{display:none}</style><p style="padding:20px">The map needs JavaScript. The same places are on the <a href="projects.html">program pages</a>.</p></noscript>')
 
 
 # ---- Support page: bank transfer, 80G, and a note to the Trust (opened from "Support this project" on the 3D map) ----
@@ -2317,6 +2504,8 @@ def build():
     # UPDATES
     W("updates.html", page("updates.html", "Latest updates", updates_page()))
     W("explore.html", page("explore.html", "Explore Kutch in 3D", explore_body(), "Fly over a 3D Kutch, find your village, see the Trust's projects and events where they happen, and step through the seasons month by month.", bare=True, og_img="img/explore-poster.jpg"))
+    W("map2d.html", page("map2d.html", "Kutch map", map2d_body(), "Every project, event and centre of the Trust on a map of Kutch – find your village, see the work there and get directions.", bare=True, og_img="img/explore-poster.jpg",
+                         head='<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="vendor/leaflet/MarkerCluster.css"><style>' + M2D_CSS + '</style>'))
     W("support.html", page("support.html", "Support our work", support_body(), "Support the Trust's work in Kutch's villages: bank details, the 80G tax benefit and how to tell us about your gift."))
     n_share = share_pages()
     for i, u in enumerate(UPDATES):

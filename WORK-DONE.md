@@ -9,6 +9,8 @@ The preview is hidden from search engines until it moves to kfffdt.org.in.
 |---|---|
 | 3D map of Kutch | https://tejas20002.github.io/kfffdt/new/explore.html |
 | All events on the 3D map | https://tejas20002.github.io/kfffdt/new/explore.html#events |
+| 2D map of Kutch | https://tejas20002.github.io/kfffdt/new/map2d.html |
+| Pin mode (for the Trust's team) | https://tejas20002.github.io/kfffdt/new/map2d.html#pin |
 | Timeline | https://tejas20002.github.io/kfffdt/new/about.html#timeline |
 | Support our work | https://tejas20002.github.io/kfffdt/new/support.html |
 | Latest updates | https://tejas20002.github.io/kfffdt/new/updates.html |
@@ -60,7 +62,36 @@ The preview is hidden from search engines until it moves to kfffdt.org.in.
 | `explore.html#taluka/abdasa` | a taluka |
 | `explore.html?month=aug` | any of the above, set to a month |
 
-## 2. Content added from the Trust's own papers
+## 2. The 2D map of Kutch
+
+A flat map of Kutch, like Google Maps, with the same 177 places as the 3D map, each pinned at its own spot (`map2d.html`).
+
+**For visitors**
+- **Street map or satellite photo:** the square button at the bottom left switches between them.
+- **Pins:** coloured by program and shaped by type (a solid pin is a project, a white pin is an event, a diamond is a centre). When zoomed out, nearby pins merge into a numbered bubble. Zoomed in, each pin shows its name and village.
+- **List and filters:** the panel lists every place. The program and type buttons narrow it, and the search finds projects, events and any of the 958 villages.
+- **A place's card:** photo, date, description, and buttons for **Directions** (Google Maps), **See in 3D** and **Share**, plus "Support this project" and its exact latitude and longitude.
+- **Village outlines:** the chosen place's village is outlined. Village borders appear when zoomed in.
+- **Show where I am:** the target button puts a blue dot at the visitor's own position.
+- **Links between the maps:** the 3D map has "Flat 2D map with exact pins", and each 3D project card has "See the exact spot on the 2D map". The home page and the footer link to it too.
+
+**Pin mode, for the Trust's team** (`map2d.html#pin`, or "Fix a pin" under the list)
+- **Satellite view:** the map switches to the satellite photo so the tank or centre itself can be seen.
+- **Computer guesses first:** pins marked *rough* or *guess* were placed by the computer, so they are listed first. Each card says how its pin was placed.
+- **Moving a pin:** drag it to the exact spot. Or paste the numbers from Google Maps (right-click the spot there, click the numbers) or from Google Earth, or stand at the place and press **I'm here** to use the phone's GPS.
+- **Adding a place:** press **Add a place**, click the map, and fill in the title, program, type, date and description. The village and taluka fill themselves in from the Census map.
+- **Nothing is saved on the website:** changes stay in that browser, under **Changes**, until they are passed on in one of two ways.
+  - **Into the Google Sheet:** **Copy for the sheet**, then paste into the row's Latitude cell (Longitude fills in too). For a new place, **Copy row for the sheet**, then paste into the first empty row.
+  - **As a file:** **Download changes (CSV)**, and send it to the developer.
+
+| Link ending | Opens |
+|---|---|
+| `map2d.html#jm-akadna` | a place (any ID from the sheet) |
+| `map2d.html#jal` | one program |
+| `map2d.html#events` | only the events |
+| `map2d.html#pin` | pin mode |
+
+## 3. Content added from the Trust's own papers
 
 These sources were read in full:
 - the 2026 brochure;
@@ -97,7 +128,7 @@ Updated across the site:
 - **Legal page:** the renewed 80G and 12AB numbers, the auditor and legal advisers, and the bank MICR code.
 - **Gallery:** three photos from the brochure.
 
-## 3. Timeline – "Our journey"
+## 4. Timeline – "Our journey"
 
 - **About page:** the full timeline has 34 entries from 1988 to 2026: 16 projects and 18 events. Buttons switch between All, Projects and Events.
 - **Home page:** shows 8 key moments, with a button to the full timeline.
@@ -109,7 +140,7 @@ Updated across the site:
   - Switching filters moves the entries smoothly.
 - **Reduced motion:** visitors who have set their device to reduce motion see everything without animation.
 
-## 4. Support page
+## 5. Support page
 
 - **The chosen project or program**, with its photo. It can be changed from a list.
 - **Bank transfer details**, with copy buttons, and the 80G and 12A tax benefit.
@@ -117,7 +148,7 @@ Updated across the site:
 - **Notes for companies and overseas donors:** CSR partners are asked to write for a proposal, and donors outside India to write before they transfer.
 - **Links to it:** from the website footer and from "Fund a Jal Mandir tank".
 
-## 5. Keeping the map up to date (Google Sheet)
+## 6. Keeping the map up to date (Google Sheet)
 
 The projects and events on the map come from a spreadsheet (`data-src/projects.csv`), so the Trust's team can add new work without a developer.
 
@@ -128,11 +159,12 @@ One-time setup, not done yet:
 
 After that, the site updates itself from the sheet every 3 hours.
 - **Placing a pin:** a new row only needs a title, type, program and village name. The pin goes to a real spot in that village: for a Jal Mandir row, the pond nearest the village's houses (found on OpenStreetMap or in satellite water maps); otherwise the village itself. Coordinates copied from Google Maps into the sheet always win.
+- **Fixing pins:** use pin mode on the 2D map (section 2). It shows the satellite photo, so the right tank can be picked by eye.
 - **Checking pins:** `data-src/pin-positions.csv` lists every pin with how it was placed and a Google Maps link, least certain first. In December 2026, 116 pins sit on a pond next to their village, 22 on the village itself and 29 use the Trust's own coordinates; 10 could only go in the middle of the village's Census outline and need the right spot from the Trust. The satellite maps can't tell which pond is which tank, so each pond is a best guess until the Trust checks it.
 - **Photos:** links to photos (for example in Google Drive) are downloaded automatically.
 - **Mistakes:** a row with a mistake is left off the map, and GitHub sends an email explaining why.
 
-## 6. Questions for the Trust
+## 7. Questions for the Trust
 
 1. **Water stored by the Jal Mandirs:** the papers give 1,554 crore litres (press), 156 crore and "1.55 lac litre" (brochure). Re-adding the season figures gives about 118 crore litres. No total is shown on the site until this is confirmed.
 2. **AU Small Finance Bank account:** it is not in the 2026 papers, so only the Bank of Baroda account is shown. Is the AU account closed?
@@ -147,15 +179,17 @@ After that, the site updates itself from the sheet every 3 hours.
 11. **Undated events:** the Pabasari Jal Mandir revival and the Anmol Beej Rath launch.
 12. **Village outlines:** they come from the 2001 Census, and some may have changed since.
 
-## 7. For the developer
+## 8. For the developer
 
 | Commit | What |
 |---|---|
+| *(not committed yet)* | 2D map with pin mode |
 | `857935a` | 3D map: programs open their own projects and events; month-by-month seasons |
 | `4c23685` | Real boundaries, Kutch cut to its outline in open ocean, folding month panel |
 | `50e39cf` | Find your village, projects from a Google Sheet, Support page, sharing |
 | `2be29bd` | Raw-data content, event timeline with animations, clearer 3D map (events view, pin shapes, taluka bubbles) |
 
+- **Pin changes from the Trust:** run `python3 data-src/apply_pin_changes.py <downloaded file>` (add `--check` to see the changes first), then rebuild. Once the Google Sheet is connected, make the same changes in the sheet as well.
 - **Rebuilding:** run `python3 build_new.py`, then commit and push; GitHub Pages republishes in about a minute. `README.md` has the details.
 - **Moving to kfffdt.org.in:**
   - change `SITE` in `build_new.py`, so link previews use the new address;
@@ -167,4 +201,5 @@ After that, the site updates itself from the sheet every 3 hours.
   - **District and talukas:** © OpenStreetMap contributors.
   - **Villages:** Census of India 2001 via DataMeet.
   - **Ponds and village centres:** © OpenStreetMap contributors, and EC JRC/Google Global Surface Water.
-  - All are credited on the 3D page.
+  - **2D map backgrounds:** street map © OpenStreetMap contributors; satellite photo by Esri, Maxar and Earthstar Geographics. The map itself is drawn with Leaflet (BSD-2), stored on the site in `new/vendor/leaflet/`.
+  - All are credited on the map pages.

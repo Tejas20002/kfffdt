@@ -672,6 +672,7 @@ async function init() {
     body.innerHTML = `<div class="xp-type"><i>${T.svg}</i>${esc(T.label)}${it.when ? `<span>· ${esc(it.when)}</span>` : ''}</div>`
       + `<h2 class="xp-title">${esc(it.title)}</h2>`
       + `<p class="xp-where"><span>${esc(placeTxt(it))}${it.approx ? ' <em>approximate location</em>' : ''}</span></p>`
+      + `<a class="xp-2d" href="map2d.html#${encodeURIComponent(it.id)}">See the exact spot on the 2D map →</a>`
       + (it.area ? `<p class="xp-bnd"><i></i>Outlined: ${esc(it.area.v != null ? VIL[it.area.v].n + ' village boundary' : TAL[it.area.t].n + ' taluka')}</p>` : '')
       + (it.img ? `<figure class="xp-img"><img src="${esc(it.img)}" alt="${esc(it.img_alt || it.title)}"></figure>` : '')
       + `<p class="xp-text">${esc(it.text)}</p>`

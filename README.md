@@ -13,6 +13,8 @@ For a plain-language summary of everything built so far (and the open questions 
   Run `python3 build_new.py`; it prints any map rows it left off. The build is repeatable (same input → same output).
 - `new/js/explore.js` – the "Explore in 3D" page (three.js scene + glass UI)
 - `new/vendor/three/` – three.js r187 (MIT), served from the site itself, no CDN
+- `new/js/map2d.js` – the 2D map (`map2d.html`): Leaflet street map / satellite photo with every place as a pin, and pin mode
+- `new/vendor/leaflet/` – Leaflet 1.9.4 (BSD-2) and Leaflet.markercluster 1.5.3 (MIT), from npm (checksums checked), no CDN
 - `new/data/kutch.bin` + `kutch.json` – the real Kutch ground for the 3D page (1.6 km grid: height, land cover, inside-district flag).
   Rebuild with `python3 -I data-src/make_kutch_terrain.py <cache-dir> new/data`.
   Sources: NASA SRTM via AWS Terrain Tiles, ESA WorldCover 2021 (CC BY 4.0), OpenStreetMap district boundary (ODbL) – credited on the page.
@@ -25,6 +27,7 @@ For a plain-language summary of everything built so far (and the open questions 
   seen from space (JRC Global Surface Water, 1984–2021). Rebuild with `python3 -I data-src/make_kutch_water.py <cache-dir> data-src`
   (downloads ~100 MB of satellite tiles into the cache once), then run `build_new.py` again.
 - `data-src/pin-positions.csv` – written by every build: where each pin went and how, least certain first, with a Google Maps link
+- `data-src/apply_pin_changes.py` – puts a CSV downloaded from the 2D map's pin mode into `projects.csv` (see "The 2D map")
 - `.github/workflows/update-projects.yml` – pulls the Google Sheet and rebuilds the site every 3 hours
 - `video-src/make_story_video.py` – builds the story video (working files and masters are not in git)
 - `rawdataforkfffdtwebsite/` – the Trust's source documents (brochure, spreadsheets, clippings). Local only, kept out of git
@@ -86,6 +89,29 @@ For a plain-language summary of everything built so far (and the open questions 
 Deep links: `explore.html#jal`, `#fodder/bhada-gauchar`, `#events`, `#events/<id>`, `#village/mandvi/nani-khakhar`,
 `#taluka/abdasa`; add `?month=aug` to open on a month.
 
+## The 2D map (`map2d.html`)
+
+- Same programs and places as the 3D map, on map tiles: OpenStreetMap's standard tiles
+  (tile.openstreetmap.org, credited, fine for a small site under OSM's tile policy) or Esri World Imagery with Esri's place
+  labels (credited). Carto's basemaps were tried first, but they now need an API key. Zoom snaps to whole levels, because
+  in-between levels leave hairline seams between tiles in Chrome.
+- Pins are coloured by program and shaped by type; nearby pins merge into bubbles (markercluster) until zoomed in. The panel lists
+  every place, with program/type filters and a search that also finds the 958 Census villages (`data/boundaries.json`,
+  converted from scene units with the centre and km-per-degree in `data/kutch.json`).
+- Links: `map2d.html#<id>` (a place), `#<program>`, `#events`, `#pin`, `#pin/<id>`. The 3D page links to the 2D map, and
+  each 3D card links to its place on it.
+
+**Pin mode** (`map2d.html#pin`, for the Trust's team) shows the satellite photo, makes every pin draggable and lists the
+computer-placed pins first ("rough" = Census middle, "guess" = village centre or nearest pond). A spot can also be typed or
+pasted (decimal or degrees-minutes-seconds) or taken from the phone's GPS, and "Add a place" makes a new row. Changes are
+kept in the browser's localStorage (`kfffdt-map-pins`) and never sent anywhere. They leave the browser in two ways:
+- copied into the sheet: "Copy for the sheet" puts `latitude⇥longitude` on the clipboard, so pasting into a row's Latitude
+  cell fills both. A new place copies a whole tab-separated row in the sheet's column order;
+- downloaded as a CSV ("Download changes"): a `Change` column (Moved / New) and then the sheet's columns. Apply it with
+  `python3 data-src/apply_pin_changes.py <file>` (`--check` to preview): a Moved row sets only Latitude/Longitude by ID and
+  empties "Approximate location"; a New row is appended unless its ID is already there. Then run `build_new.py`. Once the
+  sheet is connected, do the same in the sheet, or its next update undoes it.
+
 ## Updating the map (Google Sheet)
 
 The projects, events and centres on the 3D map live in a Google Sheet that the Trust's team edits.
@@ -141,7 +167,7 @@ A row with Latitude/Longitude goes exactly there. Otherwise the build looks in t
 A row that stands for several tanks gets one pin, at one of its tanks' ponds. `data-src/pin-positions.csv` lists every
 pin with how it was placed and a Google Maps link, least certain first. The satellite maps can't tell which pond is which
 tank, so a pond is a best guess until the Trust checks it. To fix a wrong one, paste the right position into the row's
-Latitude column in the sheet. On 16 Dec 2026: 116 at the pond nearest the village, 22 at the village centre, 10 at the
+Latitude column in the sheet – pin mode on the 2D map (`map2d.html#pin`) is the easy way to find it. On 16 Dec 2026: 116 at the pond nearest the village, 22 at the village centre, 10 at the
 Census middle, 29 from the sheet.
 
 A row with a problem (unknown program or taluka, a village name that isn't on the Census map, …) is left off and

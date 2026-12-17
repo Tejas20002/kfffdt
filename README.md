@@ -1,11 +1,12 @@
 # KFFFDT site preview (kfffdt.org.in)
 
-Live preview (GitHub Pages): https://tejas20002.github.io/kfffdt/ – the new design is under `new/`.
+Live preview (GitHub Pages): https://kfffdt.jaghitlabs.com/ – it opens the new design (`new/`). DNS: Cloudflare CNAME `kfffdt` → tejas20002.github.io (proxied); the domain is in `CNAME`.
 For a plain-language summary of everything built so far (and the open questions for the Trust), see `WORK-DONE.md`.
 
 ## Files
 
-- `index.html` – chooser: "Same as live" vs "New design"
+- `index.html` – made by the build: sends the bare domain to `new/` (with the home page's link-preview card)
+- `choose.html` – chooser: "Same as live" vs "New design"
 - `original/` – offline mirror of the 14 real pages (WordPress/Elementor output, static)
 - `new/` – redesigned static site (plain HTML/CSS/JS, no CMS). Everything in it except `js/`, `vendor/`, `data/`, `video/` and the
   images is generated – edit `build_new.py`, never the HTML.

@@ -6,7 +6,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "new")
 E = html.escape
 PHONE1, PHONE2, MAIL = "98258 58919", "91065 82919", "kfffdt@gmail.com"
 THIS_YEAR = datetime.date.today().year
-SITE = "https://tejas20002.github.io/kfffdt/new/"   # public address of new/: link previews (WhatsApp, Facebook) need full image links. Change it when the site moves.
+SITE = "https://kfffdt.jaghitlabs.com/new/"   # public address of new/: link previews (WhatsApp, Facebook) need full image links. Change it when the site moves.
 LEGAL_REGS = [("Trust Registration No.", "E-940 Kutch, 28.03.1989"), ("80G Certificate No.", "AAATK 7287 RF 2021401, 28.05.2021"), ("12AA Certificate No.", "AAATK 7287 RE 2021401, 28.05.2021"),
               ("80G(5) renewal", "AAATK7287R25AD02 – valid AY 2027-28 to 2031-32"), ("12AB(1)(b) renewal", "AAATK7287R25AD01 – valid AY 2027-28 to 2031-32"), ("PAN", "AAATK 7287 R"), ("CSR-1 Registration No.", "CSR00000198 / 02.04.2021"), ("NGO Darpan ID", "GJ/2021/0288976"),
               ("Annual auditor", "Jitendra Thacker & Associates"), ("Legal advisers", "I. H. Desai & Co. · Shri Atul I. Desai")]
@@ -2541,6 +2541,7 @@ def build():
     # CONTACT
     ct = contact_body()
     W("contact.html", page("contact.html", "Contact", ct))
+    root_redirect()
     print("built", len(os.listdir(OUT)), "files in", OUT, "+", n_share, "share pages in new/map/")
     left = sum(p[3] for p in X3D_PROBLEMS)
     print("projects.csv: %d on the map%s" % (len(X3D_ITEMS), ", %d left off" % left if left else ""))
@@ -2548,6 +2549,21 @@ def build():
         print("  %s row %d%s: %s%s" % ("!" if skip else "·", row, ' "%s"' % title if title else "", "left off the map – " if skip else "", msg))
     for msg in check_links():   # timeline/update links and map pins that point nowhere
         print("  ! " + msg)
+
+def root_redirect():
+    """index.html at the top of the repo (the bare domain): sends visitors to new/ and gives link previews the home page's card.
+    The old chooser (original site vs new design) is choose.html."""
+    t = "Kutch Fodder Fruit & Forest Development Trust"
+    html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{'<meta name="robots" content="noindex, nofollow">' if NOINDEX else ''}
+<title>{E(t)}</title><meta name="description" content="{E(DEFAULT_DESC)}"><link rel="canonical" href="{SITE}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{E(t)}"><meta property="og:title" content="{E(t)}"><meta property="og:url" content="{SITE}">
+<meta property="og:description" content="{E(DEFAULT_DESC)}"><meta property="og:image" content="{SITE}img/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0; url=new/"><script>location.replace("new/" + location.search + location.hash)</script>
+<style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f1e3;font:17px/1.6 system-ui,sans-serif}}a{{color:#2e5b3b}}</style></head>
+<body><p><a href="new/">{E(t)} – open the site</a></p></body></html>
+"""
+    open(os.path.join(os.path.dirname(OUT), "index.html"), "w", encoding="utf8").write(html)
+
 
 if __name__ == "__main__":
     build()

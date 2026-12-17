@@ -2,19 +2,19 @@
 
 *Status on 7 December 2026 · Kutch Fodder Fruit & Forest Development Trust (kfffdt.org.in)*
 
-Live preview: https://tejas20002.github.io/kfffdt/new/
+Live preview: https://kfffdt.jaghitlabs.com/new/
 The preview is hidden from search engines until it moves to kfffdt.org.in.
 
 | Page | Link |
 |---|---|
-| 3D map of Kutch | https://tejas20002.github.io/kfffdt/new/explore.html |
-| All events on the 3D map | https://tejas20002.github.io/kfffdt/new/explore.html#events |
-| 2D map of Kutch | https://tejas20002.github.io/kfffdt/new/map2d.html |
-| Pin mode (for the Trust's team) | https://tejas20002.github.io/kfffdt/new/map2d.html#pin |
-| Timeline | https://tejas20002.github.io/kfffdt/new/about.html#timeline |
-| Support our work | https://tejas20002.github.io/kfffdt/new/support.html |
-| Latest updates | https://tejas20002.github.io/kfffdt/new/updates.html |
-| Impact | https://tejas20002.github.io/kfffdt/new/activities.html |
+| 3D map of Kutch | https://kfffdt.jaghitlabs.com/new/explore.html |
+| All events on the 3D map | https://kfffdt.jaghitlabs.com/new/explore.html#events |
+| 2D map of Kutch | https://kfffdt.jaghitlabs.com/new/map2d.html |
+| Pin mode (for the Trust's team) | https://kfffdt.jaghitlabs.com/new/map2d.html#pin |
+| Timeline | https://kfffdt.jaghitlabs.com/new/about.html#timeline |
+| Support our work | https://kfffdt.jaghitlabs.com/new/support.html |
+| Latest updates | https://kfffdt.jaghitlabs.com/new/updates.html |
+| Impact | https://kfffdt.jaghitlabs.com/new/activities.html |
 
 ---
 

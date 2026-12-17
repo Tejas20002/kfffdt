@@ -13,7 +13,7 @@ For a plain-language summary of everything built so far (and the open questions 
   Run `python3 build_new.py`; it prints any map rows it left off. The build is repeatable (same input → same output).
 - `new/js/explore.js` – the "Explore in 3D" page (three.js scene + glass UI)
 - `new/vendor/three/` – three.js r187 (MIT), served from the site itself, no CDN
-- `new/js/map2d.js` – the 2D map (`map2d.html`): Leaflet street map / satellite photo with every place as a pin, and pin mode
+- `new/js/map2d.js` – the 2D map (`map2d.html`): Leaflet satellite photo (opens first) / street map with every place as a pin, and pin mode
 - `new/vendor/leaflet/` – Leaflet 1.9.4 (BSD-2) and Leaflet.markercluster 1.5.3 (MIT), from npm (checksums checked), no CDN
 - `new/data/kutch.bin` + `kutch.json` – the real Kutch ground for the 3D page (1.6 km grid: height, land cover, inside-district flag).
   Rebuild with `python3 -I data-src/make_kutch_terrain.py <cache-dir> new/data`.

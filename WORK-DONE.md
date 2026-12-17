@@ -67,13 +67,13 @@ The preview is hidden from search engines until it moves to kfffdt.org.in.
 A flat map of Kutch, like Google Maps, with the same 177 places as the 3D map, each pinned at its own spot (`map2d.html`).
 
 **For visitors**
-- **Street map or satellite photo:** the square button at the bottom left switches between them.
+- **Satellite photo or street map:** the map opens on the satellite photo; the square button at the bottom left switches to the street map and back.
 - **Pins:** coloured by program and shaped by type (a solid pin is a project, a white pin is an event, a diamond is a centre). When zoomed out, nearby pins merge into a numbered bubble. Zoomed in, each pin shows its name and village.
 - **List and filters:** the panel lists every place. The program and type buttons narrow it, and the search finds projects, events and any of the 958 villages.
 - **A place's card:** photo, date, description, and buttons for **Directions** (Google Maps), **See in 3D** and **Share**, plus "Support this project" and its exact latitude and longitude.
 - **Village outlines:** the chosen place's village is outlined. Village borders appear when zoomed in.
 - **Show where I am:** the target button puts a blue dot at the visitor's own position.
-- **Links between the maps:** the 3D map has "Flat 2D map with exact pins", and each 3D project card has "See the exact spot on the 2D map". The home page and the footer link to it too.
+- **Links between the maps:** the 3D map has "Flat 2D map with exact pins", and each 3D project card has "See the exact spot on the 2D map". The home page shows the two maps side by side in "Step into Kutch" – a 3D card and a 2D card, each with its own picture, text and button (the 2D picture is `img/map2d-poster.jpg`, a screenshot of the map). The footer links to the 2D map too.
 
 **Pin mode, for the Trust's team** (`map2d.html#pin`, or "Fix a pin" under the list)
 - **Satellite view:** the map switches to the satellite photo so the tank or centre itself can be seen.

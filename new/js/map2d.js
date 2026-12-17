@@ -51,7 +51,7 @@
         L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18 }),
       ]) },
   };
-  let base = '', prevBase = 'map';
+  let base = '', prevBase = 'sat';
   const baseBtn = $('.m2-base');
   function setBase(k) {
     if (k === base) return;
@@ -513,7 +513,7 @@
     else if (view !== 'list' && !e.target.closest('input,textarea,select')) closeCard();
   });
 
-  setBase('map'); zoomCls(); save();
+  setBase('sat'); zoomCls(); save();   // opens on the satellite photo; the button switches to the street map
   apply(); readHash();
   root.classList.add('m2-ready');
 })();

@@ -231,11 +231,18 @@ canvas.net{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-ev
 nav a[href="explore.html"]{box-shadow:inset 0 0 0 1.5px var(--ochre)}
 @media(min-width:901px) and (max-width:1120px){nav a{padding:8px 9px;font-size:.9rem}.bar img{height:40px}}
 .xteaser{background:radial-gradient(120% 140% at 85% 15%,#3f7a4f 0%,#1f3d29 55%,#16241a 100%);color:#e9efe6;overflow:hidden}
-.xteaser .kick{color:#f0c46f}.xteaser h2{color:#fff}.xteaser p{color:#c9d4c9}.xteaser .split{align-items:center}
-.xt-img{display:block;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.25);box-shadow:0 40px 80px -40px rgba(0,0,0,.75);transform:perspective(1200px) rotateY(-9deg) rotateX(3deg);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.xt-img:hover{transform:perspective(1200px) rotateY(0) rotateX(0) translateY(-4px)}.xt-img img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
-.xt-btns{display:flex;flex-wrap:wrap;gap:12px;margin:0}.xt-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}.xt-tags span{padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:.85rem}
-@media(prefers-reduced-motion:reduce){.xt-img{transform:none}}
+.xteaser .kick{color:#f0c46f}.xteaser h2,.xteaser h3{color:#fff}.xteaser p{color:#c9d4c9}
+.xt-head{max-width:720px}.xt-head p{font-size:1.1rem;margin:0}
+.xt-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:38px}
+.xt-card{display:flex;flex-direction:column;padding:14px;border-radius:30px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.xt-img{position:relative;display:block;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 60px -36px rgba(0,0,0,.8);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.xt-img img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.xt-3d{transform:perspective(1200px) rotateY(-8deg) rotateX(4deg)}.xt-3d:hover{transform:none}.xt-2d:hover{transform:translateY(-4px)}
+.xt-badge{position:absolute;top:12px;left:12px;z-index:1;padding:5px 11px;border-radius:99px;background:rgba(22,36,26,.82);color:#fff;font:700 .78rem/1 Inter,sans-serif;letter-spacing:.06em}
+.xt-body{display:flex;flex-direction:column;flex:1;padding:22px 12px 10px}.xt-body .kick{margin:0 0 4px}.xt-body h3{font-size:1.6rem;margin:0 0 10px}.xt-body p{margin:0}
+.xt-btns{display:flex;flex-wrap:wrap;gap:12px;margin:auto 0 0!important}.xt-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}.xt-tags span{padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:.85rem}
+@media(max-width:900px){.xt-grid{grid-template-columns:1fr;gap:22px;margin-top:28px}.xt-body h3{font-size:1.4rem}}@media(max-width:600px){.xt-card{padding:10px;border-radius:24px}.xt-img{border-radius:16px}.xt-body{padding:18px 8px 8px}}
+@media(prefers-reduced-motion:reduce){.xt-img,.xt-3d{transform:none}}
 /* --- contact page: photo + floating form --- */
 .cx{position:relative;min-height:calc(100vh - 67px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 20px 110px;overflow:hidden;color:#fff}
 .cx>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 30s ease-in-out infinite alternate}

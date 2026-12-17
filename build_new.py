@@ -316,11 +316,18 @@ canvas.net{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-ev
 nav a[href="explore.html"]{box-shadow:inset 0 0 0 1.5px var(--ochre)}
 @media(min-width:901px) and (max-width:1120px){nav a{padding:8px 9px;font-size:.9rem}.bar img{height:40px}}
 .xteaser{background:radial-gradient(120% 140% at 85% 15%,#3f7a4f 0%,#1f3d29 55%,#16241a 100%);color:#e9efe6;overflow:hidden}
-.xteaser .kick{color:#f0c46f}.xteaser h2{color:#fff}.xteaser p{color:#c9d4c9}.xteaser .split{align-items:center}
-.xt-img{display:block;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.25);box-shadow:0 40px 80px -40px rgba(0,0,0,.75);transform:perspective(1200px) rotateY(-9deg) rotateX(3deg);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.xt-img:hover{transform:perspective(1200px) rotateY(0) rotateX(0) translateY(-4px)}.xt-img img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
-.xt-btns{display:flex;flex-wrap:wrap;gap:12px;margin:0}.xt-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}.xt-tags span{padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:.85rem}
-@media(prefers-reduced-motion:reduce){.xt-img{transform:none}}
+.xteaser .kick{color:#f0c46f}.xteaser h2,.xteaser h3{color:#fff}.xteaser p{color:#c9d4c9}
+.xt-head{max-width:720px}.xt-head p{font-size:1.1rem;margin:0}
+.xt-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:38px}
+.xt-card{display:flex;flex-direction:column;padding:14px;border-radius:30px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.xt-img{position:relative;display:block;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 60px -36px rgba(0,0,0,.8);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.xt-img img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.xt-3d{transform:perspective(1200px) rotateY(-8deg) rotateX(4deg)}.xt-3d:hover{transform:none}.xt-2d:hover{transform:translateY(-4px)}
+.xt-badge{position:absolute;top:12px;left:12px;z-index:1;padding:5px 11px;border-radius:99px;background:rgba(22,36,26,.82);color:#fff;font:700 .78rem/1 Inter,sans-serif;letter-spacing:.06em}
+.xt-body{display:flex;flex-direction:column;flex:1;padding:22px 12px 10px}.xt-body .kick{margin:0 0 4px}.xt-body h3{font-size:1.6rem;margin:0 0 10px}.xt-body p{margin:0}
+.xt-btns{display:flex;flex-wrap:wrap;gap:12px;margin:auto 0 0!important}.xt-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}.xt-tags span{padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:.85rem}
+@media(max-width:900px){.xt-grid{grid-template-columns:1fr;gap:22px;margin-top:28px}.xt-body h3{font-size:1.4rem}}@media(max-width:600px){.xt-card{padding:10px;border-radius:24px}.xt-img{border-radius:16px}.xt-body{padding:18px 8px 8px}}
+@media(prefers-reduced-motion:reduce){.xt-img,.xt-3d{transform:none}}
 /* --- contact page: photo + floating form --- */
 .cx{position:relative;min-height:calc(100vh - 67px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 20px 110px;overflow:hidden;color:#fff}
 .cx>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 30s ease-in-out infinite alternate}
@@ -2041,12 +2048,21 @@ def explore_body():
             '<style>' + X3D_CSS + '</style>')
 
 
-X3D_TEASER = ('<section class="xteaser"><div class="wrap split"><div class="reveal"><div class="kick">New · Explore in 3D</div><h2>Step into Kutch</h2>'
-              '<p>Fly over the real shape of Kutch – built from satellite terrain and land-cover data – cut to its official district outline and showing every village boundary – from the white salt Rann and Banni grassland to the Gulf coast. '
-              'Find your own village to see the Trust\'s work there, pick a program to see its projects, events and centres where the work happens, and step through the year month by month: the Rann floods, then dries to white salt, and the tanks fill and run low.</p>'
-              '<div class="xt-tags"><span>Real terrain &amp; land cover</span><span>Find your village</span><span>%d programs · %d places</span><span>Month by month</span></div>'
-              '<p class="xt-btns"><a class="btn" href="explore.html">Explore in 3D →</a><a class="btn alt" href="map2d.html">Open the 2D map</a></p></div>'
-              '<div class="reveal"><a class="xt-img" href="explore.html"><img src="img/explore-poster.jpg" alt="3D view of Kutch built from real terrain data, with program pins" loading="lazy"></a></div></div></section>') % (len(X3D), len(X3D_ITEMS))
+X3D_TEASER = ('<section class="xteaser"><div class="wrap"><div class="xt-head reveal"><div class="kick">New · Two maps of our work</div><h2>Step into Kutch</h2>'
+              '<p>Two ways to see where the Trust works: fly over the land in 3D, or zoom a flat map right down to the spot.</p></div><div class="xt-grid">'
+              '<article class="xt-card reveal"><a class="xt-img xt-3d" href="explore.html"><span class="xt-badge">3D</span><img src="img/explore-poster.jpg" alt="3D view of Kutch built from real terrain data, with program pins" loading="lazy"></a>'
+              '<div class="xt-body"><div class="kick">3D map</div><h3>Fly over Kutch</h3>'
+              '<p>The real shape of Kutch, built from satellite terrain – the white salt Rann, Banni grassland and the Gulf coast. '
+              'Pick a program, find your village, and step through the year as the Rann floods and the tanks fill.</p>'
+              '<div class="xt-tags"><span>Real terrain</span><span>%d programs · %d places</span><span>Month by month</span></div>'
+              '<p class="xt-btns"><a class="btn" href="explore.html">Explore in 3D →</a></p></div></article>'
+              '<article class="xt-card reveal"><a class="xt-img xt-2d" href="map2d.html"><span class="xt-badge">2D</span><img src="img/map2d-poster.jpg" alt="Satellite photo of Kutch with the Trust\'s project pins grouped by area" loading="lazy"></a>'
+              '<div class="xt-body"><div class="kick">2D map</div><h3>Find the exact spot</h3>'
+              '<p>A satellite photo and street map, like the one on your phone. Every project, event and centre is pinned where it happens – '
+              'search for a village, open a pin for the details, and get directions to it.</p>'
+              '<div class="xt-tags"><span>Satellite &amp; street map</span><span>Search a village</span><span>Directions</span></div>'
+              '<p class="xt-btns"><a class="btn" href="map2d.html">Open the 2D map →</a></p></div></article>'
+              '</div></div></section>') % (len(X3D), len(X3D_ITEMS))
 
 
 # ---- Kutch map (2D): new/map2d.html + new/js/map2d.js, Leaflet 1.9.4 and markercluster 1.5.3 vendored in new/vendor/leaflet ----
@@ -2212,7 +2228,7 @@ def map2d_body():
     types = "".join('<button class="m2-t-%s" type="button" data-t="%s" aria-pressed="true"><i></i>%ss <em>%d</em></button>' % (k, k, v, nt[k]) for k, v in X3D_TYPES.items())
     return ('<div class="m2d" id="m2d">'
             '<aside class="m2-side" aria-label="Places on the map"><div class="m2-head"><div class="kick">Map of our work</div><h1>Kutch map</h1>'
-            '<p>Every project, event and centre of the Trust, pinned where it happens. Pick a pin for the details and directions, or switch to the satellite photo.</p>'
+            '<p>Every project, event and centre of the Trust, pinned where it happens. Pick a pin for the details and directions, or switch to the street map.</p>'
             '<div class="m2-search" role="search">' + X3D_SVG("search") + '<input id="m2-q" type="search" placeholder="Search a village, project or event" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search a village, project or event" aria-controls="m2-body">'
             '<button class="m2-qx" type="button" aria-label="Clear the search" hidden>×</button></div>'
             '<div class="m2-chips" role="group" aria-label="Programs">' + chips + '</div>'

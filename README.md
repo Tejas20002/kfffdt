@@ -29,6 +29,8 @@ For a plain-language summary of everything built so far (and the open questions 
   (downloads ~100 MB of satellite tiles into the cache once), then run `build_new.py` again.
 - `data-src/pin-positions.csv` – written by every build: where each pin went and how, least certain first, with a Google Maps link
 - `data-src/apply_pin_changes.py` – puts a CSV downloaded from the 2D map's pin mode into `projects.csv` (see "The 2D map")
+- `data-src/make_pay_qr.py` – makes the UPI payment QR on the Legal page (`new/img/pay-qr.svg` + `.png`) from the first account in `BANKS`.
+  Run `pip install segno && python3 data-src/make_pay_qr.py` after changing `BANKS`; until then `build_new.py` stops, so the page never shows a QR for an old account
 - `.github/workflows/update-projects.yml` – pulls the Google Sheet and rebuilds the site every 3 hours
 - `video-src/make_story_video.py` – builds the story video (working files and masters are not in git)
 - `rawdataforkfffdtwebsite/` – the Trust's source documents (brochure, spreadsheets, clippings). Local only, kept out of git

@@ -147,6 +147,7 @@ Updated across the site:
 - **A short form** (name, email, amount, transfer reference, PAN) that opens the donor's email app addressed to kfffdt@gmail.com.
 - **Notes for companies and overseas donors:** CSR partners are asked to write for a proposal, and donors outside India to write before they transfer.
 - **Links to it:** from the website footer and from "Fund a Jal Mandir tank".
+- **Pay by UPI from the Legal page:** a QR code beside the bank account. Any UPI app (Google Pay, PhonePe, Paytm, BHIM) can scan it, and the money goes straight to the Trust's Bank of Baroda account. On a phone, "Save the QR" downloads the image to open from the UPI app's scanner. A link leads to this page for the 80G receipt.
 
 ## 6. Keeping the map up to date (Google Sheet)
 

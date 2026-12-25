@@ -12,6 +12,23 @@ LEGAL_REGS = [("Trust Registration No.", "E-940 Kutch, 28.03.1989"), ("80G Certi
               ("Annual auditor", "Jitendra Thacker & Associates"), ("Legal advisers", "I. H. Desai & Co. · Shri Atul I. Desai")]
 # the account given in the Trust's 2026 brochure and "Brief about the KFFFDT" (an AU Small Finance Bank account on the old site is not in them)
 BANKS = [("Bank of Baroda", "Vijay Nagar Branch, Lal Tekri, Bhuj 370001", "78160100013737", "BARB0VJBHUJ", "370012063")]
+# UPI QR on the Legal page: UPI apps pay a bank account through the address "<account no.>@<IFSC>.ifsc.npci".
+# The images (new/img/pay-qr.svg + .png) are made by data-src/make_pay_qr.py; the build stops if they don't match BANKS[0].
+PAY_NAME = "Kutch Fodder Fruit and Forest Development Trust"
+
+def pay_uri():
+    from urllib.parse import quote
+    _, _, ac, ifsc, _ = BANKS[0]
+    return f"upi://pay?pa={ac}@{ifsc}.ifsc.npci&pn={quote(PAY_NAME)}&cu=INR"
+
+def check_pay_qr():
+    """A QR that pays an old account is worse than no QR, so a mismatch stops the build."""
+    import xml.etree.ElementTree as ET
+    svg, png = os.path.join(OUT, "img", "pay-qr.svg"), os.path.join(OUT, "img", "pay-qr.png")
+    desc = ET.parse(svg).getroot().find("{http://www.w3.org/2000/svg}desc") if os.path.exists(svg) else None
+    if desc is None or desc.text != pay_uri() or not os.path.exists(png):
+        sys.exit("new/img/pay-qr.svg/.png missing or not for the account in BANKS – run: pip install segno && python3 data-src/make_pay_qr.py")
+
 ADDR = "102, Kaushik Apartment, Bhanushali Nagar, Bhuj – Kutch, Gujarat 370001"
 
 NAV = [("index.html", "Home"), ("about.html", "About"), ("projects.html", "Programs"),
@@ -2251,6 +2268,25 @@ def map2d_body():
             '<noscript><style>.m2-load{display:none}</style><p style="padding:20px">The map needs JavaScript. The same places are on the <a href="projects.html">program pages</a>.</p></noscript>')
 
 
+# ---- Legal page: UPI QR beside the bank account (see pay_uri / check_pay_qr at the top) ----
+PAYQR_CSS = """
+.bankpay{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}.bankpay .tw{margin:22px 0 0}
+.payqr{margin:22px 0 0;padding:18px 18px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-align:center}
+.payqr img{width:245px;height:245px;margin:0 auto 12px}   /* 5 px per QR module (49 with the border) keeps the edges sharp */
+.payqr b{display:block;font:600 1.1rem Fraunces,serif;color:var(--ink);margin-bottom:6px}
+.payqr p{margin:0 0 10px;font-size:.86rem;line-height:1.5;color:var(--muted)}.payqr p a{font-weight:600}
+.payqr .more{font-size:.88rem;font-weight:600}
+@media(max-width:860px){.bankpay{grid-template-columns:minmax(0,1fr)}.payqr{max-width:360px}}
+"""
+
+def pay_qr_fig():
+    check_pay_qr()
+    b = E(BANKS[0][0])
+    return (f'<figure class="payqr"><img src="img/pay-qr.svg" width="245" height="245" alt="UPI QR code that pays the Trust\'s {b} account">'
+            f'<figcaption><b>Scan to pay with UPI</b><p>Google Pay, PhonePe, Paytm, BHIM or your bank\'s app. The money goes straight to the Trust\'s {b} account – before you pay, check that your app shows the Trust\'s name.</p>'
+            '<p>On your phone? <a href="img/pay-qr.png" download="KFFFDT-UPI-QR.png">Save the QR</a>, then open it from your UPI app\'s scanner.</p>'
+            '<a class="more" href="support.html">Get your 80G receipt →</a></figcaption></figure>')
+
 # ---- Support page: bank transfer, 80G, and a note to the Trust (opened from "Support this project" on the 3D map) ----
 SUPPORT_CSS = """
 .sup{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:40px;align-items:start}.sup-main,.sup-for>div{min-width:0}
@@ -2534,9 +2570,9 @@ def build():
     bank = [("Account name", "Kutch Fodder Fruit & Forest Development Trust")] + [(b, "%s · SB A/c %s · IFSC %s · MICR %s" % (br, ac, ifsc, micr)) for b, br, ac, ifsc, micr in BANKS]
     tr = [("1","Dhirubhai Dabhi","74","Trustee & Chairman","Bachelor of Rural Studies"),("2","Jayeshkumar Lalka","54","Managing Trustee & Director","M.Sc Geology, PG Diploma Ecology & Environment"),("3","Rajubhai Chavda","42","Trustee & Project Manager","Bachelor of Rural Studies"),("4","Rajubhai Chauhan","61","Trustee & Financial Controller","B.Com"),("5","Anand Thacker","60","Trustee","B.Com"),("6","Dalesh Meisheri","60","Trustee","B.E. Instrumentation"),("7","Vikram Lalka","52","Trustee","B.Sc Botany")]
     st = [("1","Jayeshkumar Lalka","Project Director","M.Sc","30 yrs"),("2","Rajubhai Chavda","Project Manager","B.R.S","19 yrs"),("3","Dhruti Panchani","Agri Expert","B.Sc Agri","2 yrs"),("4","Nimisha Pindoriya","Accountant","B.Com","2 yrs"),("5","Shivji Matang","Para Professional – Agriculture","10th","12 yrs"),("6","Nanandlal Bambhaniya","Para Professional – Animal Health","10th","3 yrs"),("7","Hirabhai Sosa","Office Assistant","8th","15 yrs")]
-    legal = hero_page("Legal details", "Registrations, bank details, trustees and staff – transparency for donors and CSR partners.") + f"""<section><div class="wrap"><h2>Registrations</h2>{table(["", "Details"], leg, 9)}<h2 style="margin-top:44px">Bank accounts</h2>{table(["", "Details"], bank, 9)}
+    legal = hero_page("Legal details", "Registrations, bank details, trustees and staff – transparency for donors and CSR partners.") + f"""<section><div class="wrap"><h2>Registrations</h2>{table(["", "Details"], leg, 9)}<h2 style="margin-top:44px">Bank accounts</h2><div class="bankpay">{table(["", "Details"], bank, 9)}{pay_qr_fig()}</div>
 <h2 style="margin-top:44px">Trustees</h2>{table(["No.", "Name", "Age", "Designation", "Qualification"], tr, 9)}<h2 style="margin-top:44px">Staff</h2>{table(["No.", "Name", "Designation", "Qualification", "Experience"], st, 9)}</div></section>"""
-    W("legal.html", page("legal.html", "Legal", legal))
+    W("legal.html", page("legal.html", "Legal", legal, head=f"<style>{PAYQR_CSS}</style>"))
 
     # CONTACT
     ct = contact_body()
